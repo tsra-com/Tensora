@@ -12,7 +12,7 @@ const CONFIG = {
   CONTRACT: "0x0000000000000000000000000000000000000000",
   CHAIN: "Hyperliquid",
   BUILT_ON: "Elysium",
-  SUPPORT_EMAIL: "support@example.com",
+  SUPPORT_EMAIL: "support@entertensora.com",
   links: { x: "#", telegram: "#", elysium: "#", hyperliquid: "https://hyperliquid.xyz", x402: "https://www.x402.org/" }
 };
 

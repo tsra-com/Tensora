@@ -260,7 +260,7 @@ sealed into a root; anyone can fetch a receipt with its proof and verify it. Pos
 Example:
 
 ```bash
-curl -H "Authorization: Bearer $TENSORA_KEY" https://your-domain/v1/models
+curl -H "Authorization: Bearer $TENSORA_KEY" https://entertensora.com/v1/models
 ```
 
 ---
@@ -293,7 +293,7 @@ Any Node.js host with managed PostgreSQL works. One process serves both the webs
 5. Add the environment variables from [Configuration](#configuration): at least `NODE_ENV=production`,
    `SESSION_SECRET`, `PUBLIC_URL`, `TREASURY_ADDRESS`, plus provider keys when ready.
 6. Add your domain under *Settings → Domains*, then set `PUBLIC_URL` to it.
-7. Check `https://your-domain/healthz` returns OK.
+7. Check `https://entertensora.com/healthz` returns OK.
 
 **Render:** Web Service (Node, root `server`, build `npm ci`, start `npm start`) + Render PostgreSQL.
 **Fly.io:** `fly launch` with the Dockerfile, `fly postgres create`, `fly postgres attach`, `fly secrets set …`.

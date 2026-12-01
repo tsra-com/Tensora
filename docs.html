@@ -8,6 +8,12 @@
 <meta property="og:title" content="Docs — Tensora">
 <meta property="og:description" content="Use Tensora step by step, from your first signature to a GPU over SSH.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://entertensora.com/docs.html">
+<meta property="og:url" content="https://entertensora.com/docs.html">
+<meta property="og:image" content="https://entertensora.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -169,8 +175,8 @@
           <table>
             <thead><tr><th>Item</th><th>Value</th></tr></thead>
             <tbody>
-              <tr><td>Base URL</td><td><code class="i">https://api.tensora.example/v1</code></td></tr>
-              <tr><td>Auth header</td><td><code class="i">Authorization: Bearer vk_live_…</code></td></tr>
+              <tr><td>Base URL</td><td><code class="i">https://entertensora.com/v1</code></td></tr>
+              <tr><td>Auth header</td><td><code class="i">Authorization: Bearer tsra_live_…</code></td></tr>
               <tr><td>Format</td><td>JSON in, JSON out</td></tr>
               <tr><td>Rate limit</td><td>600 requests per minute per key</td></tr>
             </tbody>
@@ -246,7 +252,7 @@
 
         <section class="doc-sec" id="support">
           <h2>Support</h2>
-          <p>The Support button on every page answers from these docs. Once you sign in, it can also read your credits, instances, outputs, and receipts to help with your account. For anything else, email <a href="mailto:support@example.com" data-cfg-mail>support@example.com</a>.</p>
+          <p>The Support button on every page answers from these docs. Once you sign in, it can also read your credits, instances, outputs, and receipts to help with your account. For anything else, email <a href="mailto:support@entertensora.com" data-cfg-mail>support@entertensora.com</a>.</p>
         </section>
 
         <section class="doc-sec" id="contracts">
@@ -307,12 +313,12 @@
   const put = (id, code, lang) => { const el = document.getElementById(id) || document.querySelector(`[data-code="${id}"]`); if (el) el.innerHTML = codeBlock(hl(code), lang); };
 
   put("sshCode", `ssh root@203.0.113.24 -p 22041\n# Jupyter is served on port 8888 of the same host`, "bash");
-  put("curl", `curl https://api.tensora.example/v1/outputs \\\n  -H "Authorization: Bearer $TSRA_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model": "flux-schnell", "prompt": "a glass cube in mint light"}'`, "bash");
-  put("js", `const res = await fetch("https://api.tensora.example/v1/outputs", {\n  method: "POST",\n  headers: {\n    "Authorization": \`Bearer \${process.env.TENSORA_KEY}\`,\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ model: "flux-schnell", prompt: "a glass cube in mint light" })\n});\nconst output = await res.json(); // { id, status, url, cost }`, "js");
-  put("py", `import os, requests\n\nres = requests.post(\n    "https://api.tensora.example/v1/outputs",\n    headers={"Authorization": f"Bearer {os.environ['TENSORA_KEY']}"},\n    json={"model": "flux-schnell", "prompt": "a glass cube in mint light"},\n)\nprint(res.json())  # {'id': ..., 'status': ..., 'url': ..., 'cost': ...}`, "python");
-  put("mcpCode", `{\n  "mcpServers": {\n    "tensora": {\n      "url": "https://mcp.tensora.example/sse",\n      "headers": { "Authorization": "Bearer vk_live_..." }\n    }\n  }\n}`, "json");
+  put("curl", `curl https://entertensora.com/v1/outputs \\\n  -H "Authorization: Bearer $TSRA_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model": "flux-schnell", "prompt": "a glass cube in mint light"}'`, "bash");
+  put("js", `const res = await fetch("https://entertensora.com/v1/outputs", {\n  method: "POST",\n  headers: {\n    "Authorization": \`Bearer \${process.env.TENSORA_KEY}\`,\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ model: "flux-schnell", prompt: "a glass cube in mint light" })\n});\nconst output = await res.json(); // { id, status, url, cost }`, "js");
+  put("py", `import os, requests\n\nres = requests.post(\n    "https://entertensora.com/v1/outputs",\n    headers={"Authorization": f"Bearer {os.environ['TENSORA_KEY']}"},\n    json={"model": "flux-schnell", "prompt": "a glass cube in mint light"},\n)\nprint(res.json())  # {'id': ..., 'status': ..., 'url': ..., 'cost': ...}`, "python");
+  put("mcpCode", `{\n  "mcpServers": {\n    "tensora": {\n      "url": "https://entertensora.com/mcp",\n      "headers": { "Authorization": "Bearer tsra_live_..." }\n    }\n  }\n}`, "json");
   put("skillCode", `npx tensora-skill install\n# then ask your agent: "make four images of a neon wave with Tensora"`, "bash");
-  put("x402Code", `→ POST /v1/outputs {"model":"flux-schnell","prompt":"..."}\n← 402 Payment Required\n  {"price":"0.0042","asset":"USDC","network":"hyperliquid","payTo":"0x000…"}\n\n→ POST /v1/outputs\n  X-PAYMENT: <base64 signed USDC authorization>\n← 200 OK\n  X-PAYMENT-RESPONSE: <settlement tx>\n  {"id":"out_8f2c","url":"https://cdn.tensora.example/out_8f2c.png"}`, "http");
+  put("x402Code", `→ POST /v1/outputs {"model":"flux-schnell","prompt":"..."}\n← 402 Payment Required\n  {"price":"0.0042","asset":"USDC","network":"hyperliquid","payTo":"0x000…"}\n\n→ POST /v1/outputs\n  X-PAYMENT: <base64 signed USDC authorization>\n← 200 OK\n  X-PAYMENT-RESPONSE: <settlement tx>\n  {"id":"out_8f2c","url":"https://v3.fal.media/files/…/out_8f2c.png"}`, "http");
   put("receiptCode", `import { keccak256 } from "viem";\n\n// receipt: the JSON receipt, proof: array of sibling hashes, root: hourly root\nfunction verify(receipt, proof, root) {\n  let h = keccak256(new TextEncoder().encode(JSON.stringify(receipt)));\n  for (const sib of proof) {\n    h = h < sib ? keccak256(h + sib.slice(2)) : keccak256(sib + h.slice(2));\n  }\n  return h === root;\n}`, "js");
 
   $("#contractRows").innerHTML = [

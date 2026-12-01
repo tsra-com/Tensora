@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API &amp; x402 — Tensora</title>
 <meta name="description" content="Create Tensora API keys, let agents pay per request with x402, connect over MCP, and set a budget for each agent.">
+<link rel="canonical" href="https://entertensora.com/api.html">
+<meta property="og:url" content="https://entertensora.com/api.html">
+<meta property="og:image" content="https://entertensora.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="API &amp; x402 — Tensora">
+<meta property="og:description" content="Create Tensora API keys, let agents pay per request with x402, connect over MCP, and set a budget for each agent.">
+<meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -128,8 +137,8 @@
 
   /* keys */
   let keys = store.get('apikeys', null) || [
-    { id: hex(6), name: 'render-bot', prefix: 'vk_live_8f2a', scope: 'Outputs only', created: Date.now() - 6 * 864e5, used: Date.now() - 36e5 },
-    { id: hex(6), name: 'ci-gpu-runner', prefix: 'vk_live_c41e', scope: 'Rentals only', created: Date.now() - 19 * 864e5, used: Date.now() - 2 * 864e5 }
+    { id: hex(6), name: 'render-bot', prefix: 'tsra_live_8f2a', scope: 'Outputs only', created: Date.now() - 6 * 864e5, used: Date.now() - 36e5 },
+    { id: hex(6), name: 'ci-gpu-runner', prefix: 'tsra_live_c41e', scope: 'Rentals only', created: Date.now() - 19 * 864e5, used: Date.now() - 2 * 864e5 }
   ];
   const d = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never';
   function renderKeys() {
@@ -142,7 +151,7 @@
   document.getElementById('newKeyBtn').onclick = () => { document.getElementById('kName').value = ''; document.getElementById('mNew').classList.add('open'); setTimeout(() => document.getElementById('kName').focus(), 50); };
   document.getElementById('fNew').addEventListener('submit', e => {
     e.preventDefault();
-    const full = 'vk_live_' + hex(40), name = document.getElementById('kName').value.trim();
+    const full = 'tsra_live_' + hex(40), name = document.getElementById('kName').value.trim();
     keys.unshift({ id: hex(6), name, prefix: full.slice(0, 12), scope: document.getElementById('kScope').value, created: Date.now(), used: null });
     renderKeys();
     document.getElementById('mNew').classList.remove('open');
@@ -183,7 +192,7 @@ curl -X POST https://api.tensora.xyz/v1/outputs \\
     <span class="tk-k">"tensora"</span>: {
       <span class="tk-k">"url"</span>: <span class="tk-s">"https://mcp.tensora.xyz/sse"</span>,
       <span class="tk-k">"headers"</span>: {
-        <span class="tk-k">"Authorization"</span>: <span class="tk-s">"Bearer vk_live_…"</span>
+        <span class="tk-k">"Authorization"</span>: <span class="tk-s">"Bearer tsra_live_…"</span>
       }
     }
   }

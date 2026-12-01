@@ -1,6 +1,6 @@
 # Tensora API reference (v1)
 
-Base URL: same origin as the website (the server serves both), e.g. `https://app.tensora.example`.
+Base URL: same origin as the website (the server serves both), e.g. `https://entertensora.com`.
 All bodies are JSON. Credits are returned as strings with 4 decimals, truncated (never rounded up).
 
 **Auth.** Browser: sign in with SIWE (below). The server sets an httpOnly cookie `tensora_session`; send requests with `credentials: "include"`.
@@ -109,7 +109,7 @@ Tools: `get_balance`, `list_models`, `create_output`, `get_output`, `list_gpus`,
 
 Example client config:
 ```json
-{ "mcpServers": { "tensora": { "type": "http", "url": "https://app.tensora.example/mcp", "headers": { "Authorization": "Bearer tsra_live_..." } } } }
+{ "mcpServers": { "tensora": { "type": "http", "url": "https://entertensora.com/mcp", "headers": { "Authorization": "Bearer tsra_live_..." } } } }
 ```
 
 ## Admin (wallets in `ADMIN_ADDRESSES`, session only)
