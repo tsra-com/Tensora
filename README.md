@@ -12,7 +12,7 @@
 
 <p align="center">
   <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D20-00c99a">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-45%20passing-2fd4ff">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-65%20passing-2fd4ff">
   <img alt="Status" src="https://img.shields.io/badge/status-pre--launch-ffcf4a">
   <img alt="Token" src="https://img.shields.io/badge/%24TSRA-not%20launched-a6f04a">
 </p>
@@ -51,7 +51,7 @@ balance of **credits**:
 | **GPU rental** | A whole NVIDIA GPU (RTX 2000 Ada → B300) with SSH and Jupyter (via [Runpod](https://runpod.io)) | Per second while it runs |
 
 **Credits:** 1 credit = $1 of listed prices. At launch a credit costs **0.70 USDC**, so everything is 30% off.
-Users top up by sending USDC on the Elysium network; the server verifies the transfer onchain and adds credits.
+Users top up by sending USDC or HYPE on Elysium (a Hyperliquid L2); the server verifies the transfer onchain and adds credits. HYPE is priced with the Hyperliquid mid price minus a 2% haircut.
 
 **Agents** get their own API keys with daily/total budgets and a kill switch, can connect over **MCP**, or pay each
 request with **x402** (HTTP 402 Payment Required) without an account.
@@ -75,7 +75,9 @@ burns, Earn) is switched off and clearly labelled "launching soon".
 
 - Sign-In With Ethereum (EIP-4361), httpOnly session cookie, API keys (hashed, shown once)
 - Double-entry credits ledger in integer micro-credits; balances can never go negative; idempotent operations
-- USDC deposit verification onchain (viem), refund requests with an admin payout queue
+- USDC and HYPE deposit verification onchain (viem), HYPE priced from Hyperliquid, refund requests with an admin payout queue
+- Image uploads to fal storage for 3D (type checked by magic bytes, size-capped)
+- Serverless endpoints on Runpod Serverless (Hugging Face model with the vLLM worker, or your own worker image), per-second job billing
 - fal.ai outputs: reserve credits → generate → charge on success / release on failure
 - Runpod GPU pods: create / start / stop / terminate, per-second metering, auto-stop on empty balance, budget cap or idle GPU, no charge if a pod never starts
 - Agent budgets (daily cap, total cap, kill switch)
@@ -83,7 +85,7 @@ burns, Earn) is switched off and clearly labelled "launching soon".
 - MCP server over streamable HTTP (`/mcp`) and stdio
 - Receipts for every charge, sealed hourly into OpenZeppelin-compatible Merkle roots with proofs
 - Public stats endpoint powering the Analytics page
-- Dockerfile, docker-compose, migrations, 45 automated tests
+- Dockerfile, docker-compose, migrations, 65 automated tests
 
 ---
 
@@ -196,8 +198,10 @@ All settings are environment variables. The full, commented list is in [`server/
 | `PUBLIC_URL` | always | Public https URL of the site (used as the sign-in domain) |
 | `TREASURY_ADDRESS` | deposits | Wallet that receives USDC — **use a multisig such as Safe** |
 | `CHAIN_ID` / `CHAIN_RPC_URL` / `USDC_ADDRESS` | deposits | Defaults to Elysium mainnet (chain 99901) and its USDC |
-| `FAL_KEY` | outputs | fal.ai API key |
-| `RUNPOD_API_KEY` | GPU rental | Runpod API key |
+| `FAL_KEY` | outputs, uploads | fal.ai API key |
+| `RUNPOD_API_KEY` | GPU rental, Serverless | Runpod API key |
+| `HYPE_PRICE_HAIRCUT` | HYPE deposits | Fraction off the Hyperliquid mid (default 0.02) |
+| `SERVERLESS_MARKUP` | Serverless | Credits/second = pool $/hour × markup / 3600 (default 2.2) |
 | `X402_FACILITATOR_URL` / `X402_PAY_TO` / `X402_ASSET` | x402 | Facilitator and where agent payments go |
 | `ADMIN_ADDRESSES` | refunds | Wallets allowed to process refund payouts |
 | `CREDIT_PRICE_USDC` | pricing | USDC per credit (default 0.70) |
@@ -269,7 +273,7 @@ curl -H "Authorization: Bearer $TENSORA_KEY" https://entertensora.com/v1/models
 
 ```bash
 cd server
-npm test                                                        # 45 tests on embedded PGlite
+npm test                                                        # 65 tests on embedded PGlite
 TEST_DATABASE_URL=postgres://user@localhost:5432/postgres npm test   # same tests on a real PostgreSQL
 npm run smoke                                                   # end-to-end check against a running server
 ```
@@ -323,15 +327,17 @@ Migrations run automatically on start. Health check: `GET /healthz`.
 
 | Area | Status |
 |---|---|
-| Website (23 pages, live + demo modes) | ✅ Done |
-| Wallet sign-in, credits ledger, USDC deposits, refunds queue | ✅ Done, tested |
-| fal.ai outputs, Runpod GPU rental with metering | ✅ Done, tested against mocks — needs real keys |
-| API keys, agent budgets, MCP, x402 | ✅ Done, tested |
-| Hourly Merkle receipts, public stats | ✅ Done (offchain) |
-| Serverless endpoints | ⏳ Planned |
-| File upload for 3D (currently image URL) | ⏳ Planned |
-| Smart contracts: receipt roots onchain | ⏳ Phase 2 |
-| $TSRA token: pay with token, hourly burns, Earn | ⏳ After the contract address is published |
+| Website (23 pages, live + demo modes, truthful copy) | ✅ Done |
+| Wallet sign-in, credits ledger, USDC and HYPE deposits, refunds queue | ✅ Done, tested |
+| fal.ai outputs, 3D from uploaded images | ✅ Done, tested against mocks — needs `FAL_KEY` |
+| Runpod GPU rental with metering, Serverless endpoints | ✅ Done, tested against mocks — needs `RUNPOD_API_KEY` |
+| API keys, agent budgets, MCP, x402 | ✅ Done, tested — x402 needs a facilitator |
+| Hourly Merkle receipts, public stats | ✅ Done (roots published by the API) |
+| Receipt roots posted onchain | ⏳ Next |
+| kHYPE and UBTC payments | ⏳ Next |
+| Automatic GPU routing from the saved preference | ⏳ Next |
+| Image-to-video from uploads | ⏳ Next |
+| $TSRA token: pay with token, burns, Earn | ⏳ After the contract address is published |
 | P-Image, Pruna Video, Seedance 2.5 models | ⏸ Disabled until a fal.ai model id is mapped |
 
 ---

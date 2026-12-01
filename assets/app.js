@@ -368,11 +368,11 @@ if (!$("#chat") && !document.body.hasAttribute("data-nochat")) {
 }
 const ANSWERS = [
   [/credit|price|cost|harga/i, `One credit pays for $1 of outputs and rentals at listed prices. At launch a credit costs 0.70 USDC, so everything is 30% off. See <a href="docs.html#credits">Docs → Credits</a>.`],
-  [/pay|usdc|hype|khype|buy|deposit|top ?up/i, `Top up in <a href="billing.html">Billing</a> with USDC, HYPE, kHYPE, or $${CONFIG.TICKER} on ${CONFIG.CHAIN}.`],
+  [/pay|usdc|hype|khype|buy|deposit|top ?up/i, `Top up in <a href="billing.html">Billing</a> with USDC or HYPE on Elysium. kHYPE and UBTC are coming later.`],
   [/gpu|rent|instance|ssh|jupyter/i, `Pick a GPU in the <a href="marketplace.html">Marketplace</a>. Every instance has SSH and Jupyter and is billed per second.`],
   [/agent|x402|mcp|api/i, `Agents can pay per request with x402 or connect once over MCP. Keys live in <a href="api.html">API &amp; x402</a>.`],
-  [/refund|fail/i, `If a GPU fails to start, you are moved to another one or your credits come back automatically.`],
-  [/token|contract|burn|earn/i, `$${CONFIG.TICKER} used for credits is burned every hour, and holders receive HYPE through Earn. See <a href="analytics.html">Analytics</a>.`]
+  [/refund|fail/i, `If a GPU does not start within 10 minutes you are not charged for it. Unused credits can be refunded from Billing.`],
+  [/token|contract|burn|earn/i, `$${CONFIG.TICKER} has not launched and no contract address is published. Burns and Earn are planned for after launch. See <a href="docs.html#token">Docs → $TSRA token</a>.`]
 ];
 document.addEventListener("click", e => {
   if (e.target.closest("#supportBtn")) $("#chat").classList.toggle("open");

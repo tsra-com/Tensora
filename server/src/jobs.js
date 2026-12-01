@@ -2,7 +2,7 @@
 // app instances is safe: only one instance runs a given job at a time.
 import { sealHours } from "./services/receipts.js";
 
-const LOCKS = { outputs: 70_001, gpus: 70_002, receipts: 70_003 };
+const LOCKS = { outputs: 70_001, gpus: 70_002, receipts: 70_003, serverless: 70_004 };
 
 export function startJobs(ctx) {
   const { db, log } = ctx;
@@ -25,6 +25,7 @@ export function startJobs(ctx) {
   };
   if (ctx.fal.configured) every(5_000, "outputs", () => ctx.outputs.pollOpen());
   if (ctx.runpod.configured) every(60_000, "gpus", () => ctx.gpus.tick());
+  if (ctx.runpod.configured) every(10_000, "serverless", () => ctx.serverless.pollOpen());
   every(5 * 60_000, "receipts", () => sealHours(db, { log }));
   return () => timers.forEach(clearInterval);
 }

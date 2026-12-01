@@ -102,8 +102,9 @@ export function createApp(ctx) {
       token: cfg.tokenLaunched ? { symbol: cfg.TOKEN_SYMBOL, address: cfg.TOKEN_ADDRESS, launched: true } : { symbol: cfg.TOKEN_SYMBOL, launched: false },
       chain: { id: cfg.CHAIN_ID, name: cfg.CHAIN_NAME, explorer: cfg.CHAIN_EXPLORER_URL, rpcUrl: cfg.PUBLIC_CHAIN_RPC_URL || null, usdc: cfg.USDC_ADDRESS || null, usdcDecimals: cfg.USDC_DECIMALS, treasury: cfg.TREASURY_ADDRESS || null },
       creditPriceUsdc: cfg.CREDIT_PRICE_USDC,
-      providers: { models: outputs && ctx.fal.configured, gpus: ctx.runpod.configured },
+      providers: { models: outputs && ctx.fal.configured, gpus: ctx.runpod.configured, serverless: ctx.runpod.configured, uploads: ctx.fal.configured },
       deposits: cfg.depositsEnabled,
+      depositAssets: { usdc: cfg.depositsEnabled, hype: cfg.hypeDepositsEnabled, khype: false, ubtc: false },
       x402: cfg.x402Enabled ? { network: cfg.X402_NETWORK, asset: cfg.X402_ASSET } : false,
     }),
   );
@@ -252,11 +253,17 @@ export function createApp(ctx) {
 
   // ---------- deposits & refunds ----------
   app.get("/v1/deposits/info", (c) => c.json(deposits.info()));
+  // Indicative HYPE quote (Hyperliquid mid minus the haircut). The price actually used is fetched again at claim time.
+  app.get("/v1/deposits/hype-price", async (c) => {
+    if (!cfg.hypeDepositsEnabled) throw new AppError(503, "deposits_not_configured", "HYPE deposits are not configured yet.");
+    const mid = await deposits.hypePrice();
+    return c.json({ mid, haircut: cfg.HYPE_PRICE_HAIRCUT, priceUsd: +(mid * (1 - cfg.HYPE_PRICE_HAIRCUT)).toFixed(6), creditPriceUsdc: cfg.CREDIT_PRICE_USDC });
+  });
   app.get("/v1/deposits", async (c) => c.json({ deposits: await deposits.list((await who(c)).uid) }));
   app.post("/v1/deposits", async (c) => {
     const w = await who(c);
-    const b = parse(z.object({ txHash: z.string() }), await json(c));
-    return c.json(await deposits.claim(w.uid, w.address, b.txHash), 201);
+    const b = parse(z.object({ txHash: z.string(), asset: z.enum(["usdc", "hype", "khype", "ubtc"]).default("usdc") }), await json(c));
+    return c.json(await deposits.claim(w.uid, w.address, b.txHash, b.asset), 201);
   });
   app.post("/v1/refunds", async (c) => {
     const w = await who(c);
@@ -291,6 +298,36 @@ export function createApp(ctx) {
     const o = await outputs.create({ uid: w.uid, apiKeyId: w.apiKeyId, modelId: model, params, idempotencyKey: c.req.header("idempotency-key") });
     return c.json(o, 202);
   });
+
+  // ---------- uploads (images for 3D) ----------
+  // Body: the raw image bytes (PNG, JPEG or WebP), up to UPLOAD_MAX_MB. Read with a hard cap so an
+  // oversized or chunked body is cut off early instead of being buffered.
+  async function readCapped(c, max) {
+    const len = Number(c.req.header("content-length") || 0);
+    if (len > max) throw new AppError(413, "too_large", `Images are limited to ${cfg.UPLOAD_MAX_MB} MB.`);
+    const reader = c.req.raw.body?.getReader();
+    if (!reader) return Buffer.alloc(0);
+    const parts = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > max) {
+        await reader.cancel().catch(() => {});
+        throw new AppError(413, "too_large", `Images are limited to ${cfg.UPLOAD_MAX_MB} MB.`);
+      }
+      parts.push(value);
+    }
+    return Buffer.concat(parts.map((p) => Buffer.from(p)));
+  }
+  app.post("/v1/uploads", async (c) => {
+    const w = await who(c);
+    if (!ctx.fal.configured) throw err.providerNotConfigured("fal.ai");
+    const buf = await readCapped(c, ctx.uploads.maxBytes);
+    return c.json(await ctx.uploads.create(w.uid, buf), 201);
+  });
+  app.get("/v1/uploads", async (c) => c.json({ uploads: await ctx.uploads.list((await who(c)).uid) }));
   app.get("/v1/outputs", async (c) => c.json({ outputs: await outputs.list((await who(c)).uid) }));
   app.get("/v1/outputs/:id", async (c) => c.json(await outputs.get((await who(c)).uid, c.req.param("id"))));
 
@@ -318,6 +355,40 @@ export function createApp(ctx) {
   });
 
   // ---------- GPU instances ----------
+  // ---------- serverless (Runpod Serverless) ----------
+  const slCreate = z.object({
+    name: z.string().max(60).optional(),
+    source: z.enum(["image", "huggingface"]),
+    image: z.string().max(200).optional(),
+    model: z.string().max(200).optional(),
+    gpuPool: z.string().min(1).max(40),
+    workersMax: z.number().int().min(1).max(10).optional(),
+    idleTimeout: z.number().int().min(5).max(600).optional(),
+  });
+  app.get("/v1/serverless/pools", async (c) => {
+    await who(c);
+    return c.json({ pools: (await ctx.serverless.pools()).map(({ _usd, ...p }) => p) });
+  });
+  app.get("/v1/serverless", async (c) => c.json({ endpoints: await ctx.serverless.list((await who(c)).uid) }));
+  app.post("/v1/serverless", async (c) => {
+    const w = await who(c);
+    return c.json(await ctx.serverless.create(w.uid, parse(slCreate, await json(c))), 201);
+  });
+  app.get("/v1/serverless/:id", async (c) => c.json(await ctx.serverless.get((await who(c)).uid, c.req.param("id"))));
+  app.delete("/v1/serverless/:id", async (c) => c.json(await ctx.serverless.remove((await who(c)).uid, c.req.param("id"))));
+  app.get("/v1/serverless/:id/jobs", async (c) => c.json({ jobs: await ctx.serverless.jobs((await who(c)).uid, c.req.param("id")) }));
+  const slInput = z.object({ input: z.record(z.any()) });
+  app.post("/v1/serverless/:id/run", async (c) => {
+    const w = await who(c);
+    return c.json(await ctx.serverless.invoke(w.uid, w.apiKeyId, c.req.param("id"), parse(slInput, await json(c)).input), 202);
+  });
+  app.post("/v1/serverless/:id/runsync", async (c) => {
+    const w = await who(c);
+    return c.json(await ctx.serverless.invoke(w.uid, w.apiKeyId, c.req.param("id"), parse(slInput, await json(c)).input, { sync: true }));
+  });
+  app.get("/v1/serverless/jobs/:job", async (c) => c.json(await ctx.serverless.job((await who(c)).uid, c.req.param("job"))));
+  app.post("/v1/serverless/jobs/:job/cancel", async (c) => c.json(await ctx.serverless.cancel((await who(c)).uid, c.req.param("job"))));
+
   app.get("/v1/instances", async (c) => c.json({ instances: await gpus.list((await who(c)).uid) }));
   app.post("/v1/instances", async (c) => {
     const w = await who(c);

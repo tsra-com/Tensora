@@ -1,111 +1,102 @@
 /* Artikel blog TENSORA — dipakai oleh blog.html dan blog-post.html.
-   Tambah artikel baru: salin satu objek, beri slug unik. Urutan = terbaru dulu. */
+   Tambah artikel baru: salin satu objek, beri slug unik. Urutan = terbaru dulu.
+   Aturan: tulis hanya hal yang benar-benar sudah berjalan, atau tandai jelas sebagai rencana. */
 window.TENSORA_POSTS = [
 {
   slug: "introducing-tensora", title: "Introducing Tensora: the onchain GPU cloud on Hyperliquid",
-  tag: "Product", date: "2026-11-28", read: 4, author: "Tensora Team", featured: true,
-  excerpt: "One balance, every GPU, and outputs priced one at a time. Here is what Tensora is, who it is for, and what ships today.",
+  tag: "Product", date: "2026-12-02", read: 4, author: "Tensora Team", featured: true,
+  excerpt: "One balance for AI outputs, whole GPUs and serverless models, paid from your wallet. Here is what Tensora is, who it is for, and exactly what works today.",
   body: `
 <p>AI work runs on GPUs, but renting one still feels like opening a bank account. You create an account, add a card, pick a region, commit to a plan, and hope you remember to shut everything down. Agents have it worse: they cannot fill in a sign-up form at all.</p>
-<p><strong>Tensora</strong> is our answer. It is a GPU cloud where your wallet is your account and every second of compute is paid onchain. It is built on Elysium and settles on Hyperliquid.</p>
-<h2>Two products, one balance</h2>
-<p><strong>Models</strong> sells finished outputs from ready models: images, video clips, voice files, and 3D assets. Each output has its own price. You send a prompt, receive the file, and pay for that one file.</p>
-<p><strong>GPU rental</strong> gives you a whole NVIDIA GPU, from an RTX 2000 Ada to a B300, as an instance with SSH and Jupyter. The meter runs per second and stops when you stop.</p>
-<p>Both draw from the same balance of Tensora credits. One credit covers $1 of listed prices, and during launch a credit costs 0.70 USDC, so everything is 30% off.</p>
+<p><strong>Tensora</strong> is our answer: a GPU cloud where your wallet is your account. You top up on Elysium, a Hyperliquid L2, and spend one balance of credits on compute. We launched on December 2, 2026, so this post is also an honest list of what works and what does not yet.</p>
+<h2>Three ways to use compute, one balance</h2>
+<p><strong>Outputs</strong> are finished files from ready models: images, video clips, voice files and 3D assets, made through fal.ai. Each output has its own price. Credits are held while the model works and charged only when the file is ready.</p>
+<p><strong>GPU rental</strong> gives you a whole NVIDIA GPU with SSH and Jupyter, through Runpod. The meter runs per second and stops when you stop, when the GPU goes idle, or when your credits run out.</p>
+<p><strong>Serverless</strong> runs your own model behind one endpoint, either a Hugging Face model on the vLLM worker or your own worker image. Workers scale to zero, and you pay for each job's execution seconds.</p>
+<p>All three draw from the same balance. One credit covers $1 of listed prices, and during launch a credit costs 0.70 USDC, so everything is 30% off.</p>
 <h2>Made for agents, too</h2>
-<p>Every feature in the dashboard is also an API call. Agents can connect over MCP, or skip accounts entirely and pay each request with x402. You give each agent its own budget and a switch that stops it, and only you can change either.</p>
-<h2>Trust you can check</h2>
-<p>Every output and rental gets a signed receipt. Each hour, receipts are sealed into a Merkle root posted to Hyperliquid, so anyone can verify that a charge matches what ran. Burns, buybacks, and Earn payouts are all listed with their transactions in Analytics.</p>
-<h2>What is live today</h2>
-<ul><li>Fourteen ready models across image, video, voice, and 3D.</li><li>28 GPUs billed per second, with automatic routing and refunds if a GPU fails to start.</li><li>Payments in USDC, HYPE, kHYPE, UBTC, and $TSRA.</li><li>A REST API, an MCP server, and x402 per request.</li></ul>
-<p>Connect a wallet, top up a few credits, and make your first output. We would love to hear what you build.</p>`
+<p>Everything in the dashboard is also an API call. Agents can use an API key with its own daily and total budget and a kill switch, connect over MCP, or pay for a single output with x402.</p>
+<h2>What works today</h2>
+<ul><li>Sign in with your wallet, and top up with USDC or HYPE on Elysium.</li><li>Outputs, GPU rental and Serverless, each turned on as soon as its provider key is connected on the server.</li><li>A receipt for every charge and deposit, sealed every hour into a Merkle root you can verify.</li><li>A REST API, an MCP server and x402 pay-per-request.</li></ul>
+<h2>What is not live yet</h2>
+<ul><li>The $TSRA token has not launched. Paying with it, burns and Earn are planned for after launch.</li><li>kHYPE and UBTC payments, and posting receipt roots onchain, are next on the <a href="roadmap.html">roadmap</a>.</li></ul>
+<p>Connect a wallet, top up a few credits, and try it. We would love to hear what you build.</p>`
 },
 {
   slug: "why-elysium", title: "Why we built on Elysium",
-  tag: "Engineering", date: "2026-11-21", read: 4, author: "Engineering",
-  excerpt: "Per-second billing needs a chain that can keep up. Elysium gives us HyperEVM compatibility, fast blocks, and HYPE as gas.",
+  tag: "Engineering", date: "2026-12-02", read: 4, author: "Engineering",
+  excerpt: "Deposits happen on Elysium, a Hyperliquid L2. Here is why, and what that means for your wallet.",
   body: `
-<p>Most of what Tensora does happens in tiny increments. A rental is charged every second. An agent may pay for hundreds of outputs in a minute. Receipts are sealed every hour. A slow or expensive chain would turn each of those into a cost that is larger than the thing being paid for.</p>
-<h2>What we needed</h2>
-<ul><li><strong>Fast confirmation</strong>, so credits appear before a user has time to wonder.</li><li><strong>Cheap execution</strong>, so posting receipts and settling x402 payments costs a fraction of a cent.</li><li><strong>Native access to Hyperliquid liquidity</strong>, so HYPE, kHYPE, and UBTC can be swapped to USDC inside the same transaction.</li><li><strong>EVM tooling</strong>, so we can use audited contracts and the wallets people already have.</li></ul>
-<h2>Why Elysium fits</h2>
-<p>Elysium is a high-throughput chain that settles to Hyperliquid. It is EVM compatible, uses HYPE for gas, and produces blocks fast enough that a payment feels instant. Because it sits next to the Hyperliquid core, reading prices and moving assets does not require a slow bridge hop.</p>
-<p>That lets us keep the credits contract, the receipts registry, and the Serverless registry onchain without making users pay for the privilege. A rental that costs $0.17 an hour should not carry a $0.50 fee to start.</p>
-<h2>What stays on Hyperliquid</h2>
-<p>Settlement, the $TSRA token, the hourly receipt roots, and Earn payouts live on Hyperliquid itself. That keeps the public record in one place that explorers, wallets, and analysts already index.</p>
-<h2>Trade-offs we accept</h2>
-<p>Elysium is young. Its data availability layer starts with a small operator set, and we treat that as a trust assumption, not a footnote. Our contracts are written so that funds can always be withdrawn to Hyperliquid, and we will publish audits before any limit is raised.</p>
-<p>We think the trade is worth it: compute paid by the second, verified onchain, at a cost nobody notices.</p>`
+<p>Tensora needs a place where people and agents can move value cheaply and quickly, close to where the HYPE community already is. We chose <strong>Elysium</strong>, a Hyperliquid L2 built by Kinetiq.</p>
+<h2>What Elysium is</h2>
+<p>Elysium is an EVM chain (chain id 99901) that settles to HyperEVM and uses <strong>HYPE</strong> as its gas token. Any EVM wallet such as MetaMask or Rabby can use it, and Tensora asks your wallet to add and switch to it when you top up.</p>
+<h2>Why it fits</h2>
+<ul><li><strong>HYPE is native.</strong> Because HYPE is the gas token, paying with HYPE is a plain transfer from your wallet, with nothing to approve.</li><li><strong>USDC is available.</strong> USDC on Elysium lets you top up with a stable amount.</li><li><strong>Close to Hyperliquid.</strong> We price HYPE deposits with the Hyperliquid mid price, the same market most HYPE holders already watch.</li></ul>
+<h2>How deposits are checked</h2>
+<p>When you send USDC or HYPE to the treasury, the server reads the transaction from Elysium: it must succeed, come from your signed-in wallet, go to the treasury, have three confirmations, and not have been used before. Only then are credits added. For HYPE, the price used is saved with the deposit so you can see exactly how your credits were calculated.</p>
+<h2>What is not onchain</h2>
+<p>We want to be precise. Your credit balance is kept in Tensora's ledger, not in a smart contract. Receipts are sealed into hourly Merkle roots that the API publishes; posting those roots to a contract on Elysium is next on the roadmap.</p>`
 },
 {
   slug: "x402-agents", title: "How x402 lets agents pay for compute",
-  tag: "Agents", date: "2026-11-14", read: 5, author: "Developer Relations",
-  excerpt: "No account, no API key, no gas. An agent signs one authorization and gets its output in the same request.",
+  tag: "Agents", date: "2026-12-02", read: 5, author: "Developer Relations",
+  excerpt: "An agent can pay for one output with a single USDC signature, without an account or API key. Here is how the flow works on Tensora.",
   body: `
-<p>Agents are good at calling APIs and bad at signing up for them. Every account, key, and billing page is a step a human has to do on their behalf. x402 removes those steps for Tensora.</p>
-<h2>The idea</h2>
-<p>HTTP has had a status code for payments since the nineties: <code class="i">402 Payment Required</code>. x402 finally gives it a job. When a client calls a paid endpoint without paying, the server replies 402 with the price. The client signs a payment for exactly that amount and tries again.</p>
-<h2>The flow on Tensora</h2>
-<ol><li>The agent calls <code class="i">POST /v1/outputs</code> with no credentials.</li><li>Tensora answers 402 with the price in USDC, the network, and the address to pay.</li><li>The agent signs one USDC authorization and repeats the call with an <code class="i">X-PAYMENT</code> header.</li><li>Tensora settles the payment on Hyperliquid and returns the output in the same response.</li></ol>
-<p>The agent never holds an API key that can leak, and it never pays gas: the authorization is settled by Tensora.</p>
-<h2>Why per request matters</h2>
-<p>Prepaid balances are great for people. For agents, they are a liability: a bug can drain a balance in minutes. With x402, every request carries its own price and its own signature, so the most an agent can spend is what it explicitly signs.</p>
-<h2>Budgets still apply</h2>
-<p>If you prefer credits, you can connect an agent over MCP or the API with a key instead. Each agent then gets its own balance, a daily spend cap, and a kill switch. Only the wallet that owns the agent can change them.</p>
-<h2>Try it</h2>
-<p>The Docs include a full example. Any x402 client library works, and our MCP server speaks x402 out of the box. Point your agent at Tensora and let it buy its own GPUs.</p>`
+<p>Most APIs assume a human set up an account first. That breaks for agents that need to buy one thing, once, from a service they have never used. <a href="https://www.x402.org/" target="_blank" rel="noopener">x402</a> fixes that by bringing the old HTTP status code 402 Payment Required back to life.</p>
+<h2>The flow</h2>
+<ol><li>The agent calls <code>POST /v1/x402/outputs</code> with a model and a prompt, and no credentials.</li><li>Tensora answers <strong>402</strong> with a <code>PAYMENT-REQUIRED</code> header: the price in USDC, the network, and where to pay.</li><li>The agent signs a USDC authorization for exactly that amount and repeats the request with the signed payment.</li><li>Tensora verifies and settles the payment through an x402 facilitator, starts the output, and returns its id.</li></ol>
+<h2>Where it settles</h2>
+<p>x402 payments use USDC on HyperEVM, because that USDC supports the signed transfer authorizations (EIP-3009) the standard "exact" scheme relies on. Top-ups for your normal balance happen on Elysium instead.</p>
+<h2>Safety</h2>
+<ul><li>Each signed authorization can be used once; replays are refused.</li><li>The price is fixed in the 402 answer, so the agent knows the cost before signing.</li><li>x402 is only switched on when the operator has configured a facilitator. Without one, the endpoint answers 503 instead of pretending.</li></ul>
+<h2>When to use an API key instead</h2>
+<p>For an agent that will make many requests, an API key with a daily and total budget is simpler: it spends from your credits and you can stop it with one switch. x402 is best for one-off purchases by agents that do not have an account.</p>`
 },
 {
   slug: "per-second-billing", title: "Per-second GPU billing, explained",
-  tag: "Product", date: "2026-11-07", read: 4, author: "Tensora Team",
-  excerpt: "Hourly billing rounds your work up. Per-second billing charges for what ran. Here is how the meter works.",
+  tag: "Product", date: "2026-12-02", read: 4, author: "Tensora Team",
+  excerpt: "How a rental is metered, what stops the meter, and why you pay nothing for a GPU that never starts.",
   body: `
-<p>Most clouds bill GPUs by the hour, or by the minute with an hour minimum. Run a job for 61 minutes and you pay for two hours. On Tensora, you pay for 61 minutes, down to the second.</p>
-<h2>How the meter runs</h2>
-<p>Each GPU has a single hourly rate. When your instance starts, we divide that rate by 3,600 and charge it every second from your credits. An H100 SXM at $2.79 an hour costs about $0.000776 a second. Stop the instance and the meter stops in the same second.</p>
-<h2>What counts as running</h2>
-<ul><li><strong>Starting:</strong> not billed. If a GPU fails to start, you are moved to another one or refunded.</li><li><strong>Running:</strong> billed per second.</li><li><strong>Idle:</strong> billed until the idle stop triggers. The default window is 30 minutes and you can shorten it.</li><li><strong>Stopped:</strong> not billed. The disk is wiped, so save your work first.</li></ul>
-<h2>Balances are truncated</h2>
-<p>Fractions of a cent add up. We always truncate balances and never round them up, so the number you see is never more than what you actually have.</p>
-<h2>Proof, not promises</h2>
-<p>Every rental produces a receipt with its start time, end time, GPU, and cost. Receipts are sealed into an hourly Merkle root on Hyperliquid. If you want to check a charge, you can verify the receipt yourself in the browser.</p>
-<h2>An example</h2>
-<p>You fine-tune a small model on an RTX 4090 for 47 minutes and 12 seconds. At $0.62 an hour, that is 2,832 seconds × $0.000172 ≈ $0.49, paid with about 0.49 credits. No rounding, no minimum, no surprise.</p>`
+<p>When you rent a GPU on Tensora, you pay for the seconds it runs and nothing else. Here is exactly how that works.</p>
+<h2>The rate</h2>
+<p>Each GPU's hourly rate comes live from the provider and is shown in credits before you rent. The per-second rate is that hourly rate divided by 3,600. While an instance runs, the seconds since the last charge are billed every minute, and each charge gets a receipt.</p>
+<h2>What stops the meter</h2>
+<ul><li><strong>You stop it.</strong> Billing stops at once.</li><li><strong>It goes idle.</strong> An instance with almost no GPU activity for 30 minutes stops on its own.</li><li><strong>Your credits run out.</strong> The instance stops instead of running up a debt. Balances can never go below zero.</li><li><strong>An agent hits its budget.</strong> Instances started with an API key stop when that key's daily or total cap is reached.</li></ul>
+<h2>When it never starts</h2>
+<p>Sometimes a GPU is not available or a pod fails to boot. If an instance has not started within 10 minutes, it is terminated and you are not charged for it.</p>
+<h2>Before you start</h2>
+<p>Your balance needs to cover about 10 minutes at the GPU's rate to start an instance. Add your SSH public key first, and keep important data outside the instance: its disk is wiped when the rental ends.</p>`
 },
 {
-  slug: "burns-and-earn", title: "Hourly burns and Earn: how $TSRA connects to usage",
-  tag: "Token", date: "2026-10-31", read: 5, author: "Tensora Team",
-  excerpt: "Credits bought with $TSRA are burned as they are used, and holders receive HYPE through Earn. Both are public.",
+  slug: "token-plans", title: "Where $TSRA fits, and what is not live yet",
+  tag: "Token", date: "2026-12-02", read: 4, author: "Tensora Team",
+  excerpt: "$TSRA has not launched. Here is what we plan to connect it to, and the rules we will follow before any of it goes live.",
   body: `
-<p>$TSRA is tied to real usage in two ways: credits paid with $TSRA are burned as they are spent, and holders receive HYPE through Earn. Here is how each works.</p>
-<h2>Paying with $TSRA</h2>
-<p>When you buy credits with $TSRA, a credit still costs the same 0.70 USDC. The amount of $TSRA is set by the lower of its spot price and its 30-minute average, in the block of your payment. Using the lower of the two protects the system from short price spikes.</p>
-<h2>The hourly burn</h2>
-<p>Credits bought with $TSRA are spent before any others. At minute 15 of every UTC hour, the credits contract sends the $TSRA behind credits used in the previous period to the dead address. An output counts ten minutes after it is made, and a rental counts once it ends, so refunds can settle first.</p>
-<p>Every burn is listed in Analytics with its amount, the price at the time, and its transaction.</p>
-<h2>Earn</h2>
-<p>Earn sends HYPE to every wallet that holds $TSRA, split by how much each wallet holds at the snapshot. Top-ups are funded from protocol revenue. There is nothing to stake and nothing to claim: HYPE arrives in your wallet directly.</p>
-<p>Contracts, liquidity pools, and the dead address are excluded so that payouts reach people, not plumbing.</p>
-<h2>Free outputs for holders</h2>
-<p>A wallet holding 1,000 $TSRA also gets 50 images and 2 videos free every UTC day in the Playground.</p>
-<h2>What this is not</h2>
-<p>None of this is a promise of returns. Burns depend on how many credits are paid in $TSRA, and Earn depends on revenue. Both can go down. We publish every number so you can judge for yourself.</p>`
+<p>We get asked about $TSRA a lot, so here is a straight answer: <strong>$TSRA has not launched, and no contract address has been published.</strong> Any address you see elsewhere is not ours. When it launches, the address will appear on entertensora.com and in the docs.</p>
+<h2>What works without the token</h2>
+<p>Everything you need to use Tensora works today without $TSRA: top up with USDC or HYPE, make outputs, rent GPUs, run Serverless endpoints, and use the API, MCP and x402.</p>
+<h2>What we plan to connect it to</h2>
+<ul><li><strong>Pay with $TSRA.</strong> Buy credits with the token.</li><li><strong>Burns.</strong> Burn the tokens behind credits that have been used, on a published schedule.</li><li><strong>Earn.</strong> Share HYPE with holders, split by holdings.</li><li><strong>Free daily outputs</strong> for holders in the Playground.</li></ul>
+<p>These are plans, not promises of value. None of them is live, and the server keeps every token feature switched off until the contract address is set.</p>
+<h2>Our rules before anything goes live</h2>
+<ul><li>Exact amounts, schedules and addresses are published in the docs and changelog first.</li><li>Every burn or payout will be listed with its transaction.</li><li>Contracts that hold funds are reviewed before launch.</li></ul>
+<p>Holding a token is risky and $TSRA is not an investment product. Use Tensora for its compute, and judge the token on what is actually shipped.</p>`
 },
 {
   slug: "serverless", title: "Running your own model on Tensora Serverless",
-  tag: "Engineering", date: "2026-10-24", read: 4, author: "Engineering",
-  excerpt: "Bring a Hugging Face model or a container. GPUs start with requests, stop when they end, and an idle model costs nothing.",
+  tag: "Engineering", date: "2026-12-02", read: 4, author: "Engineering",
+  excerpt: "Deploy a Hugging Face model or your own worker image, let it scale to zero, and pay per execution second.",
   body: `
-<p>Ready models cover a lot, but sometimes you need your own: a fine-tuned checkpoint, a custom pipeline, or a model nobody hosts yet. Serverless puts it behind one endpoint without a GPU running all day.</p>
-<h2>How it works</h2>
-<ol><li>Create an endpoint with a Hugging Face model ID or a container image.</li><li>Pick a GPU and set minimum and maximum workers. Minimum zero means the endpoint sleeps when idle.</li><li>Call the endpoint over HTTPS with your API key, or let an agent pay per call with x402.</li></ol>
-<p>When a request arrives and no worker is warm, Tensora starts one. When requests stop, workers shut down after a short grace period. You pay per second of worker time, from your credits.</p>
-<h2>Cold starts</h2>
-<p>A sleeping endpoint takes time to wake, depending on the model size. If latency matters, keep one worker warm. If cost matters more, let it scale to zero. You can change this at any time without redeploying.</p>
-<h2>Receipts for every call</h2>
-<p>Each request gets an onchain receipt, just like outputs and rentals. That makes Serverless a good fit for agents that resell inference: they can prove what ran and what it cost.</p>
-<h2>Good first projects</h2>
-<ul><li>A LoRA-tuned image model for a brand style.</li><li>A speech model in a language the catalog does not cover.</li><li>A private embedding model for retrieval.</li></ul>
-<p>Open Serverless in the dashboard to create your first endpoint. The Docs walk through each field.</p>`
+<p>Outputs cover common models, and a full GPU covers everything else. Serverless sits in between: your own model, behind one endpoint, that only runs when there is work.</p>
+<h2>Two ways to deploy</h2>
+<ul><li><strong>A Hugging Face model.</strong> Give a repo id such as <code>Qwen/Qwen2.5-0.5B-Instruct</code>. It is served with Runpod's official vLLM worker, which accepts OpenAI-style chat messages.</li><li><strong>Your own worker image.</strong> Any public container that runs a Runpod queue worker.</li></ul>
+<p>You pick a GPU pool and up to three workers. The minimum is always zero workers, so an endpoint with no traffic costs nothing.</p>
+<h2>Calling it</h2>
+<p>Send a job with your API key to <code>/v1/serverless/{id}/run</code> and poll <code>/v1/serverless/jobs/{job}</code>, or use <code>/runsync</code> to wait for the answer in one request. Finished jobs show their execution time, their charge and a receipt.</p>
+<h2>How it is billed</h2>
+<p>You pay for each job's execution seconds, rounded up, at the pool's rate shown before you deploy. That rate includes a margin for the cold starts and idle seconds the provider also bills. Your balance needs to cover about one minute to submit a job, and agent budgets apply.</p>
+<h2>Good to know</h2>
+<ul><li>The first job on a new model can take several minutes while the weights download.</li><li>Serverless needs the GPU provider to be connected on the server; if it is not, the page says so and nothing is deployed.</li></ul>
+<p>Open Serverless in the dashboard to create your first endpoint.</p>`
 }
 ];

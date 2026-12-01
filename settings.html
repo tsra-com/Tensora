@@ -73,7 +73,7 @@
           </div>
 
           <div class="set">
-            <div><h3>Default routing</h3><p>What <code class="i">tensora/auto</code> optimizes for when you or your agent do not say.</p></div>
+            <div><h3>Default routing</h3><p>Your saved preference. Using it to pick a GPU for you automatically is coming next.</p></div>
             <div><div class="routes" id="routes">
               <button class="route" data-r="cheapest"><svg class="ico"><use href="#i-tag"/></svg><b>Cheapest</b><span>Lowest rate per hour that fits the VRAM.</span></button>
               <button class="route" data-r="fastest"><svg class="ico"><use href="#i-bolt"/></svg><b>Fastest</b><span>Newest GPU class with the most throughput.</span></button>
@@ -88,13 +88,13 @@
               <div class="opt"><div><b>Low balance</b><span>When credits drop under 5.</span></div><label class="switch"><input type="checkbox" data-pref="n_low"><span></span></label></div>
               <div class="opt"><div><b>Instance started or stopped</b><span>Including auto-stops and failed starts.</span></div><label class="switch"><input type="checkbox" data-pref="n_inst"><span></span></label></div>
               <div class="opt"><div><b>Agent hit its cap</b><span>When any agent reaches its daily budget.</span></div><label class="switch"><input type="checkbox" data-pref="n_agent"><span></span></label></div>
-              <div class="opt"><div><b>Earn payouts</b><span>When HYPE from Earn reaches your wallet.</span></div><label class="switch"><input type="checkbox" data-pref="n_earn"><span></span></label></div>
+              <div class="opt"><div><b>Earn payouts (after launch)</b><span>Earn is not live yet. When HYPE from Earn reaches your wallet.</span></div><label class="switch"><input type="checkbox" data-pref="n_earn"><span></span></label></div>
               <div class="opt"><div><b>Product updates</b><span>New GPUs, models, and features.</span></div><label class="switch"><input type="checkbox" data-pref="n_news"><span></span></label></div>
             </div>
           </div>
 
           <div class="set">
-            <div><h3>Data &amp; privacy</h3><p>Outputs are kept in this browser. Receipts live onchain.</p></div>
+            <div><h3>Data &amp; privacy</h3><p>Demo: outputs are kept in this browser. On entertensora.com your outputs and receipts are stored by the server.</p></div>
             <div>
               <div class="opt"><div><b>Export your data</b><span>Settings, keys metadata, agents, and activity as JSON.</span></div><button class="btn btn-line btn-sm" id="exportBtn" style="margin-left:auto"></button></div>
               <div class="opt"><div><b>Clear local data</b><span>Removes demo balance, outputs, and history from this browser.</span></div><button class="btn btn-line btn-sm" id="clearBtn" style="margin-left:auto">Clear</button></div>

@@ -197,7 +197,7 @@
     cancelAnimationFrame(anim);
     $("#go").disabled = true; $("#stageActions").innerHTML = "";
     $("#stageT").textContent = "Generating…";
-    await steps(["Payment authorized · " + fmt(c, 4) + " credits", "Routing to the cheapest GPU that fits", "Running " + m[1], "Sealing the receipt on Hyperliquid"]);
+    await steps(["Payment authorized · " + fmt(c, 4) + " credits", "Routing to the cheapest GPU that fits", "Running " + m[1], "Writing the receipt"]);
     const [w, h] = m[2] === "Voice" ? [1200, 400] : sizeVal();
     const scale = Math.min(1, 900 / Math.max(w, h)), W = Math.round(w * scale), H = Math.round(h * scale);
     $("#stage").innerHTML = `<span class="lbl-prev">PREVIEW — CONNECT THE API FOR REAL OUTPUTS</span><canvas id="cv" width="${W}" height="${H}"></canvas>`;

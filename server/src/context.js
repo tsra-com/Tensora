@@ -11,6 +11,8 @@ import { outputsService } from "./services/outputs.js";
 import { gpusService } from "./services/gpus.js";
 import { depositsService } from "./services/deposits.js";
 import { x402Service } from "./services/x402.js";
+import { serverlessService } from "./services/serverless.js";
+import { uploadsService } from "./services/uploads.js";
 
 export async function createContext(overrides = {}) {
   const cfg = overrides.cfg || loadConfig(overrides.env);
@@ -30,11 +32,13 @@ export async function createContext(overrides = {}) {
         : null;
   const fal = overrides.fal || falClient(cfg, fetchImpl);
   const runpod = overrides.runpod || runpodClient(cfg, fetchImpl);
-  const ctx = { cfg, db, log, fal, runpod, chainClient };
+  const ctx = { cfg, db, log, fal, runpod, chainClient, fetch: fetchImpl };
   ctx.auth = authService(ctx);
   ctx.outputs = outputsService(ctx);
   ctx.gpus = gpusService(ctx);
   ctx.deposits = depositsService(ctx);
   ctx.x402 = x402Service({ db, cfg, fetchImpl });
+  ctx.serverless = serverlessService(ctx);
+  ctx.uploads = uploadsService(ctx);
   return ctx;
 }

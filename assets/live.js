@@ -111,63 +111,102 @@ R.billing = async () => {
   const m = mount(appHead("Billing", `One credit pays for $1 of listed prices and costs ${price} USDC. Balance: <b>${esc(V.me.credits)}</b> credits.`) + `
     <div class="g2">
       <div class="card rv">
-        <h3>Buy credits with USDC</h3><p>Send USDC on ${esc(info.chainName)} from your signed-in wallet. Credits arrive after ${info.minConfirmations} confirmations.</p>
-        ${info.enabled ? "" : notice("Deposits are not open on this server yet: the operator has not set the USDC and treasury addresses.")}
-        <div class="field mt"><label for="l-amt">Amount (USDC)</label><input class="inp" id="l-amt" type="number" min="${info.minUsdc}" max="${info.maxUsdc}" step="0.01" value="${Math.max(info.minUsdc, 20)}"><span class="hint">Between ${info.minUsdc} and ${info.maxUsdc} USDC.</span></div>
-        <dl class="kv"><dt>You get</dt><dd id="l-get">—</dd><dt>Treasury</dt><dd class="mono small">${info.treasury ? esc(V.short(info.treasury)) : "not set"}</dd></dl>
-        <button class="btn btn-dark mt" id="l-send" style="width:100%" ${info.enabled ? "" : "disabled"}>Send USDC</button>
+        <h3>Buy credits</h3><p>Send USDC or HYPE on ${esc(info.chainName)} (the Hyperliquid L2) from your signed-in wallet. Credits arrive after ${info.minConfirmations} confirmations.</p>
+        <div class="seg mt" id="l-asset"><button data-as="usdc" class="on">USDC</button><button data-as="hype">HYPE</button><button data-as="khype" disabled title="Coming soon">kHYPE · soon</button><button data-as="ubtc" disabled title="Coming soon">UBTC · soon</button></div>
+        <div id="l-anote"></div>
+        <div class="field mt"><label for="l-amt" id="l-amtl">Amount (USDC)</label><input class="inp" id="l-amt" type="number" step="0.01"><span class="hint" id="l-amth"></span></div>
+        <dl class="kv"><dt>You get</dt><dd id="l-get">—</dd><dt id="l-pxk" style="display:none">HYPE price</dt><dd id="l-pxv" style="display:none">—</dd><dt>Treasury</dt><dd class="mono small">${info.treasury ? esc(V.short(info.treasury)) : "not set"}</dd></dl>
+        <button class="btn btn-dark mt" id="l-send" style="width:100%">Send USDC</button>
         <p class="small muted mt" id="l-dstat"></p>
         <details class="mt"><summary class="small" style="cursor:pointer">Already sent? Claim with a transaction hash</summary>
-          <div class="row mt"><input class="inp mono" id="l-txh" placeholder="0x…" style="flex:1"><button class="btn btn-line" id="l-claim" ${info.enabled ? "" : "disabled"}>Claim</button></div></details>
+          <div class="row mt"><input class="inp mono" id="l-txh" placeholder="0x…" style="flex:1"><button class="btn btn-line" id="l-claim">Claim</button></div></details>
       </div>
       <div class="card rv">
-        <h3>Pay with $${esc(T)}</h3><p>Credits bought with $${esc(T)} are spent first, and the tokens behind used credits are burned every hour.</p>
+        <h3>Pay with $${esc(T)}</h3><p>Planned for after $${esc(T)} launches. It is not available today.</p>
         ${tokenLaunched() ? "" : notice(esc(SOON), false)}
         <h3 class="mt2">Refund unused credits</h3><p>Unused credits go back to the wallet that bought them. Requests are paid out manually by the team.</p>
         <div class="row mt"><input class="inp" id="l-rcr" type="number" min="0.0001" step="0.0001" placeholder="Credits" style="flex:1"><button class="btn btn-line" id="l-refund">Request refund</button></div>
       </div>
     </div>
     <div class="section-t"><b>Deposits</b></div>
-    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>When</th><th>Transaction</th><th class="num">USDC</th><th class="num">Credits</th></tr></thead><tbody>
-      ${deps.deposits.length ? deps.deposits.map(d => `<tr><td>${when(d.createdAt)}</td><td class="mono">${d.explorer ? `<a href="${esc(d.explorer)}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(d.txHash))}</a>` : esc(V.short(d.txHash))}</td><td class="num">${esc(d.usdc)}</td><td class="num up">+${esc(d.credits)}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-card", "No deposits yet", "Your USDC deposits show up here with a link to the explorer.")}</td></tr>`}
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>When</th><th>Transaction</th><th>Asset</th><th class="num">Amount</th><th class="num">USD</th><th class="num">Credits</th></tr></thead><tbody>
+      ${deps.deposits.length ? deps.deposits.map(d => `<tr><td>${when(d.createdAt)}</td><td class="mono">${d.explorer ? `<a href="${esc(d.explorer)}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(d.txHash))}</a>` : esc(V.short(d.txHash))}</td><td>${esc((d.asset || "usdc").toUpperCase())}</td><td class="num">${esc(d.amount ?? d.usdc)}</td><td class="num">${d.usd != null ? "$" + esc(Number(d.usd).toFixed(2)) : "—"}${d.priceUsd ? `<div class="small muted">@ $${esc(Number(d.priceUsd).toFixed(4))}</div>` : ""}</td><td class="num up">+${esc(d.credits)}</td></tr>`).join("") : `<tr><td colspan="6">${empty("i-card", "No deposits yet", "Your USDC and HYPE deposits show up here with a link to the explorer.")}</td></tr>`}
     </tbody></table></div>
     <div class="section-t"><b>Refund requests</b></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>When</th><th>Status</th><th class="num">Credits</th><th class="num">USDC</th><th>Payout</th></tr></thead><tbody>
       ${refs.refunds.length ? refs.refunds.map(r => `<tr><td>${when(r.createdAt)}</td><td>${statusBadge(r.status)}</td><td class="num">${esc(r.credits)}</td><td class="num">${esc(r.usdc)}</td><td class="mono">${r.payoutTx ? esc(V.short(r.payoutTx)) : "—"}</td></tr>`).join("") : `<tr><td colspan="5">${empty("i-refresh", "No refund requests", "Request a refund of unused credits above.")}</td></tr>`}
     </tbody></table></div>`);
-  const amt = $("#l-amt", m), get = $("#l-get", m), dstat = $("#l-dstat", m);
-  const upd = () => { const v = parseFloat(amt.value) || 0; get.textContent = (Math.floor(v / price * 10000) / 10000).toFixed(4) + " credits"; };
-  amt.oninput = upd; upd();
+  const amt = $("#l-amt", m), get = $("#l-get", m), dstat = $("#l-dstat", m), sendBtn = $("#l-send", m), claimBtn = $("#l-claim", m);
+  const A = info.assets || { usdc: { enabled: info.enabled }, hype: { enabled: false } };
+  let asset = "usdc", hypeUsd = null;
+  async function loadHypePrice() {
+    try {
+      const q = await api("/v1/deposits/hype-price", { quiet: true });
+      hypeUsd = q.priceUsd;
+      $("#l-pxv", m).textContent = `$${q.priceUsd.toFixed(4)} (Hyperliquid mid $${q.mid.toFixed(4)} − ${(q.haircut * 100).toFixed(1)}%)`;
+    } catch (e) { hypeUsd = null; $("#l-pxv", m).textContent = "unavailable right now"; }
+    upd();
+  }
+  function upd() {
+    const v = parseFloat(amt.value) || 0;
+    const usd = asset === "hype" ? (hypeUsd ? v * hypeUsd : null) : v;
+    get.textContent = usd == null ? "—" : (Math.floor(usd / price * 10000) / 10000).toFixed(4) + " credits" + (asset === "hype" ? ` (≈ $${usd.toFixed(2)})` : "");
+  }
+  function setAsset(a) {
+    asset = a;
+    $$("#l-asset button", m).forEach(b => b.classList.toggle("on", b.dataset.as === a));
+    const on = !!(A[a] && A[a].enabled);
+    sendBtn.disabled = claimBtn.disabled = !on;
+    sendBtn.textContent = a === "hype" ? "Send HYPE" : "Send USDC";
+    $("#l-amtl", m).textContent = a === "hype" ? "Amount (HYPE)" : "Amount (USDC)";
+    $("#l-pxk", m).style.display = $("#l-pxv", m).style.display = a === "hype" ? "" : "none";
+    if (a === "hype") {
+      amt.min = "0.01"; amt.removeAttribute("max"); amt.step = "0.01"; amt.value = "1";
+      $("#l-amth", m).textContent = `Worth between ${info.minUsdc} and ${info.maxUsdc} USD. Priced with the Hyperliquid mid when you claim. Send directly from your wallet, not through a contract.`;
+      if (on) loadHypePrice();
+    } else {
+      amt.min = info.minUsdc; amt.max = info.maxUsdc; amt.step = "0.01"; amt.value = Math.max(info.minUsdc, 20);
+      $("#l-amth", m).textContent = `Between ${info.minUsdc} and ${info.maxUsdc} USDC.`;
+    }
+    $("#l-anote", m).innerHTML = on ? "" : notice(a === "hype" ? "HYPE deposits are not open on this server yet: the operator has not set the treasury address." : "USDC deposits are not open on this server yet: the operator has not set the USDC and treasury addresses.");
+    upd();
+  }
+  $$("#l-asset button", m).forEach(b => b.onclick = () => { if (!b.disabled) setAsset(b.dataset.as); });
+  amt.oninput = upd; setAsset("usdc");
   async function claim(txHash) {
     for (let i = 0; i < 60; i++) {
       try {
-        const r = await api("/v1/deposits", { method: "POST", body: { txHash }, quiet: true, timeout: 30000 });
+        const r = await api("/v1/deposits", { method: "POST", body: { txHash, asset }, quiet: true, timeout: 30000 });
         V.toast(`+${r.credited} credits`); await V.refreshMe(); setTimeout(() => location.reload(), 900); return;
       } catch (e) {
         if (e.code === "not_confirmed") { dstat.textContent = `Waiting for ${info.minConfirmations} confirmations… (${i + 1})`; await new Promise(r => setTimeout(r, 6000)); continue; }
+        if (e.code === "price_unavailable") { dstat.textContent = "The HYPE price is unavailable right now. Your HYPE is in the treasury; claim again in a minute with the transaction hash."; return; }
         dstat.textContent = errMsg(e); V.toast(errMsg(e), "i-warn"); return;
       }
     }
     dstat.textContent = "Still not confirmed. Claim again later with the transaction hash.";
   }
-  $("#l-send", m).onclick = async () => {
+  const toUnits = (v, dec) => { const [w, f = ""] = String(v).split("."); return BigInt(w || "0") * 10n ** BigInt(dec) + BigInt((f + "0".repeat(dec)).slice(0, dec) || "0"); };
+  sendBtn.onclick = async () => {
     const v = parseFloat(amt.value);
-    if (!(v >= info.minUsdc && v <= info.maxUsdc)) return V.toast(`Enter between ${info.minUsdc} and ${info.maxUsdc} USDC.`, "i-warn");
+    if (asset === "usdc" && !(v >= info.minUsdc && v <= info.maxUsdc)) return V.toast(`Enter between ${info.minUsdc} and ${info.maxUsdc} USDC.`, "i-warn");
+    if (asset === "hype" && !(v > 0)) return V.toast("Enter an amount of HYPE.", "i-warn");
+    if (asset === "hype" && hypeUsd && v * hypeUsd < info.minUsdc) return V.toast(`The minimum deposit is worth ${info.minUsdc} USD.`, "i-warn");
     if (!window.ethereum) return V.toast("No browser wallet found.", "i-warn");
     try {
       await V.ensureChain();
       const [from] = await window.ethereum.request({ method: "eth_requestAccounts" });
       if (from.toLowerCase() !== V.me.address.toLowerCase()) return V.toast("Switch your wallet to the signed-in account first.", "i-warn");
-      const [w, f = ""] = String(v).split(".");
-      const units = BigInt(w) * 10n ** BigInt(info.decimals) + BigInt((f + "0".repeat(info.decimals)).slice(0, info.decimals) || "0");
-      const data = "0xa9059cbb" + info.treasury.slice(2).toLowerCase().padStart(64, "0") + units.toString(16).padStart(64, "0");
+      const tx = asset === "hype"
+        ? { from, to: info.treasury, value: "0x" + toUnits(amt.value, 18).toString(16) }
+        : { from, to: info.asset, data: "0xa9059cbb" + info.treasury.slice(2).toLowerCase().padStart(64, "0") + toUnits(amt.value, info.decimals).toString(16).padStart(64, "0") };
       dstat.textContent = "Confirm the transfer in your wallet…";
-      const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from, to: info.asset, data }] });
+      const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
       dstat.textContent = "Sent. Waiting for confirmations…";
       await claim(txHash);
     } catch (e) { dstat.textContent = e && e.code === 4001 ? "Transfer rejected in the wallet." : errMsg(e); }
   };
-  $("#l-claim", m).onclick = () => { const h = $("#l-txh", m).value.trim(); if (!/^0x[0-9a-fA-F]{64}$/.test(h)) return V.toast("Paste a valid transaction hash.", "i-warn"); claim(h); };
+  claimBtn.onclick = () => { const h = $("#l-txh", m).value.trim(); if (!/^0x[0-9a-fA-F]{64}$/.test(h)) return V.toast("Paste a valid transaction hash.", "i-warn"); claim(h); };
   $("#l-refund", m).onclick = async () => {
     const c = $("#l-rcr", m).value.trim(); if (!(parseFloat(c) > 0)) return V.toast("Enter the credits to refund.", "i-warn");
     try { await api("/v1/refunds", { method: "POST", body: { credits: c } }); V.toast("Refund requested"); setTimeout(() => location.reload(), 800); } catch (e) {}
@@ -233,7 +272,7 @@ R.settings = async () => {
   const m = mount(appHead("Settings", "Your wallet, your defaults, and your data.") + `
     <div class="g2">
       <div class="card rv"><h3>Wallet</h3><p>This wallet is your account.</p><div class="mono small mt" style="word-break:break-all">${esc(V.me.address)}</div>${V.me.admin ? `<span class="badge-s live mt" style="display:inline-flex">Admin</span>` : ""}<div class="row mt"><button class="btn btn-danger" id="l-out">Sign out</button></div></div>
-      <div class="card rv"><h3>Default routing</h3><p>How tensora/auto picks a GPU when you do not choose one.</p>
+      <div class="card rv"><h3>Default routing</h3><p>Your saved preference. Using it to pick a GPU for you automatically is coming next.</p>
         <div class="seg mt" id="l-route">${["cheapest", "fastest", "secure"].map(r => `<button data-lr="${r}" class="${(s.routing || "cheapest") === r ? "on" : ""}">${r[0].toUpperCase() + r.slice(1)}</button>`).join("")}</div></div>
     </div>
     <div class="card rv mt"><h3>Notifications</h3>${NOTI.map(([k, t, d]) => `<div class="spread" style="padding:12px 0;border-bottom:1px solid var(--border)"><div><div>${t}</div><div class="small muted">${d}</div></div><label class="switch"><input type="checkbox" data-ln="${k}" ${n[k] ? "checked" : ""}><span></span></label></div>`).join("")}</div>
@@ -359,7 +398,7 @@ R.marketplace = async () => {
 };
 
 /* ---------- playground & 3D ---------- */
-function outputPage({ title, sub, filter, fields }) {
+function outputPage({ title, sub, filter, fields, afterFields }) {
   return async () => {
     if (!gate(title, sub)) return;
     const { models } = await api("/v1/models");
@@ -382,7 +421,7 @@ function outputPage({ title, sub, filter, fields }) {
     const body = () => { const b = { model: md.value }; $$("[data-lf]", m).forEach(i => { const v = i.value.trim(); if (v !== "") b[i.dataset.lf] = i.type === "number" || i.dataset.lnum ? Number(v) : v; }); return b; };
     let qtTimer;
     const quote = () => { clearTimeout(qtTimer); qtTimer = setTimeout(async () => { try { const q = await api("/v1/outputs/quote", { method: "POST", body: body(), quiet: true }); qt.textContent = `${q.credits} credits`; } catch (e) { qt.textContent = e.code === "bad_request" ? "—" : errMsg(e); } }, 350); };
-    const drawFields = () => { const x = cur(); if (!x) return; $("#l-mdesc", m).textContent = x.description || ""; $("#l-fields", m).innerHTML = fields(x); $$("[data-lf]", m).forEach(i => i.addEventListener("input", quote)); quote(); };
+    const drawFields = () => { const x = cur(); if (!x) return; $("#l-mdesc", m).textContent = x.description || ""; $("#l-fields", m).innerHTML = fields(x); $$("[data-lf]", m).forEach(i => i.addEventListener("input", quote)); if (afterFields) afterFields(m, quote); quote(); };
     md.onchange = drawFields; drawFields();
     $("#l-gen", m).onclick = async () => {
       const g = $("#l-gen", m); g.disabled = true;
@@ -410,8 +449,38 @@ R.playground = outputPage({
 R["3d"] = outputPage({
   title: "3D", sub: "Turn one image into a textured 3D asset (GLB).",
   filter: x => x.type === "3d",
-  fields: () => `<div class="field"><label for="l-iu">Image URL</label><input class="inp" id="l-iu" data-lf="image_url" type="url" placeholder="https://…/object.png"><span class="hint">A public https link to one image of a single object on a plain background.</span></div>`
+  fields: () => `<div class="field"><label>Image</label>
+      <label id="l-drop" class="card" style="display:block;border-style:dashed;text-align:center;padding:26px 14px;cursor:pointer">
+        <input type="file" id="l-file" accept="image/png,image/jpeg,image/webp" style="display:none">
+        <div id="l-dropin"><div class="ic" style="margin:0 auto 10px">${svg("i-upload")}</div><b>Drop an image or tap to choose</b><div class="small muted mt">PNG, JPEG or WebP, up to 10 MB. One object on a plain background works best.</div></div>
+      </label>
+      <span class="hint" id="l-upst"></span></div>
+    <div class="field"><label for="l-iu">Or paste an image URL</label><input class="inp" id="l-iu" data-lf="image_url" type="url" placeholder="https://…/object.png"></div>`,
+  afterFields: (m, quote) => {
+    const drop = $("#l-drop", m), file = $("#l-file", m), st = $("#l-upst", m), iu = $("#l-iu", m), inner = $("#l-dropin", m);
+    if (!drop) return;
+    async function send(f) {
+      if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return V.toast("Use a PNG, JPEG or WebP image.", "i-warn");
+      if (f.size > 10 * 1024 * 1024) return V.toast("Images are limited to 10 MB.", "i-warn");
+      st.textContent = "Uploading…";
+      try {
+        const res = await fetch("/v1/uploads", { method: "POST", body: f, credentials: "include", headers: { "Content-Type": f.type } });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw (j.error || { message: `Upload failed (${res.status})` });
+        iu.value = j.url; st.textContent = `Uploaded ${(j.bytes / 1024).toFixed(0)} KB.`;
+        inner.innerHTML = `<img src="${esc(URL.createObjectURL(f))}" alt="" style="max-height:180px;max-width:100%;border-radius:10px"><div class="small muted mt">${esc(f.name)} · tap to replace</div>`;
+        quote();
+      } catch (e) { st.textContent = errMsg(e); V.toast(errMsg(e), "i-warn"); }
+    }
+    file.onchange = () => send(file.files[0]);
+    ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor = "var(--g1)"; }));
+    ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.style.borderColor = ""; }));
+    drop.addEventListener("drop", e => send(e.dataTransfer.files[0]));
+    if (!V.config.providers.uploads) st.textContent = "Uploads need the model provider to be connected on the server. You can still paste a public image URL.";
+  }
 });
+
 
 /* ---------- outputs ---------- */
 R.outputs = async () => {
@@ -427,9 +496,69 @@ R.outputs = async () => {
       : `<div class="card rv">${empty("i-img", "No outputs yet", "Make an image, a clip, or a voice file in the Playground.", `<a href="playground.html" class="btn btn-dark">Open Playground</a>`)}</div>`));
 };
 
-/* ---------- serverless (not built in the backend yet) ---------- */
+/* ---------- serverless (Runpod Serverless) ---------- */
 R.serverless = async () => {
-  mount(appHead("Serverless", "Run your own model behind one endpoint.") + `<div class="card rv center" style="padding:56px 20px"><div class="ic" style="margin:0 auto 16px">${svg("i-layers")}</div><h3>Coming soon</h3><p style="max-width:520px;margin:6px auto 18px">Deploy a Hugging Face model or your own container, pay per second of GPU time, and get a receipt for every request. Serverless is not live yet; outputs and GPU rental are.</p><div class="row" style="justify-content:center"><a href="playground.html" class="btn btn-dark">Open Playground</a><a href="marketplace.html" class="btn btn-line">Rent a GPU</a></div></div>`);
+  if (!gate("Serverless", "Run your own model behind one endpoint, billed per second of execution.")) return;
+  const live = V.config.providers.serverless;
+  let pools = [];
+  if (live) { try { pools = (await api("/v1/serverless/pools", { quiet: true })).pools; } catch (e) { pools = []; } }
+  const draw = async () => {
+    const { endpoints } = await api("/v1/serverless");
+    const base = location.origin;
+    const m = mount(appHead("Serverless", "Run your own model behind one endpoint, billed per second of execution.") +
+      (live ? "" : notice("Serverless is not live on this server yet: the operator has not connected the GPU provider. Nothing can be deployed or charged.")) + `
+      <div class="g2" style="align-items:start">
+        <div class="card rv"><h3>Deploy an endpoint</h3><p>Workers scale to zero when idle, so an unused endpoint costs nothing. You pay per execution second at the pool's rate.</p>
+          <div class="seg mt" id="l-src"><button data-src="huggingface" class="on">Hugging Face model (vLLM)</button><button data-src="image">Container image</button></div>
+          <div class="field mt" id="l-fm"><label for="l-model">Model</label><input class="inp mono" id="l-model" placeholder="Qwen/Qwen2.5-0.5B-Instruct"><span class="hint">A Hugging Face repo id. Served with Runpod's official vLLM worker (OpenAI-compatible input).</span></div>
+          <div class="field mt" id="l-fi" style="display:none"><label for="l-image">Image</label><input class="inp mono" id="l-image" placeholder="yourname/worker:1.0"><span class="hint">A public image that runs a Runpod queue worker (runpod.serverless.start).</span></div>
+          <div class="g2"><div class="field"><label for="l-pool">GPU pool</label><select class="sel" id="l-pool">${pools.length ? pools.map(p => `<option value="${esc(p.id)}">${esc(p.id)} · ${esc(p.vramGb)} GB · ${esc(p.creditsPerHour)} cr/h</option>`).join("") : `<option value="">${live ? "No pools available" : "Provider not connected"}</option>`}</select></div>
+          <div class="field"><label for="l-wmax">Max workers</label><select class="sel" id="l-wmax"><option>1</option><option>2</option><option>3</option></select></div></div>
+          <div class="field"><label for="l-name">Name</label><input class="inp" id="l-name" maxlength="60" placeholder="my-endpoint"></div>
+          <button class="btn btn-dark" id="l-dep" style="width:100%" ${live && pools.length ? "" : "disabled"}>${svg("i-plus")}Deploy</button>
+          <p class="small muted mt">A minimum balance of about one minute of the pool's rate is needed to start a job. Cold starts can take a few minutes the first time a model loads.</p>
+        </div>
+        <div class="card rv"><h3>Call it</h3><p>Use your API key. Jobs return an id you can poll; finished jobs show their execution time, charge and receipt.</p>
+          ${V.codeBlock(esc(`curl ${base}/v1/serverless/ENDPOINT_ID/runsync \\\n  -H "Authorization: Bearer tsra_live_..." \\\n  -H "Content-Type: application/json" \\\n  -d '{"input":{"messages":[{"role":"user","content":"Hello"}]}}'`), "bash")}
+          ${V.codeBlock(esc(`# async\ncurl -X POST ${base}/v1/serverless/ENDPOINT_ID/run -H "Authorization: Bearer tsra_live_..." -d '{"input":{...}}'\ncurl ${base}/v1/serverless/jobs/JOB_ID -H "Authorization: Bearer tsra_live_..."`), "bash")}
+        </div>
+      </div>
+      <div class="section-t"><b>Your endpoints</b><span>${endpoints.length}</span></div>
+      ${endpoints.length ? `<div class="g2">${endpoints.map(e => `<div class="card rv" data-ep="${esc(e.id)}"><div class="spread"><b>${esc(e.name)}</b>${statusBadge(e.status === "active" ? "ready" : e.status)}</div>
+        <dl class="kv mt"><dt>Endpoint id</dt><dd class="mono small">${esc(e.id)}</dd><dt>Source</dt><dd class="small">${esc(e.model || e.image)}</dd><dt>Pool</dt><dd>${esc(e.gpuPool)} · up to ${esc(e.workersMax)} workers</dd><dt>Rate</dt><dd>${esc(e.creditsPerSecond)} cr/s</dd><dt>Charged</dt><dd>${esc(e.chargedTotal)} cr</dd></dl>
+        <div class="field mt"><label>Test input (JSON)</label><textarea class="ta mono" data-ein style="min-height:80px">${esc(JSON.stringify(e.model ? { messages: [{ role: "user", content: "Say hello in five words." }] } : { prompt: "hello" }, null, 2))}</textarea></div>
+        <div class="row"><button class="btn btn-dark btn-sm" data-erun>${svg("i-play")}Run</button><button class="btn btn-line btn-sm" data-ejobs>Jobs</button><button class="btn btn-danger btn-sm" data-edel style="margin-left:auto">${svg("i-trash")}Delete</button></div>
+        <div data-eout class="mt"></div></div>`).join("")}</div>`
+        : `<div class="card rv">${empty("i-layers", "No endpoints yet", "Deploy a Hugging Face model or your own worker image above.")}</div>`}`);
+    let src = "huggingface";
+    $$("#l-src button", m).forEach(b => b.onclick = () => { src = b.dataset.src; $$("#l-src button", m).forEach(x => x.classList.toggle("on", x === b)); $("#l-fm", m).style.display = src === "huggingface" ? "" : "none"; $("#l-fi", m).style.display = src === "image" ? "" : "none"; });
+    $("#l-dep", m).onclick = async () => {
+      const body = { source: src, gpuPool: $("#l-pool", m).value, workersMax: Number($("#l-wmax", m).value), name: $("#l-name", m).value.trim() || undefined };
+      if (src === "huggingface") body.model = $("#l-model", m).value.trim(); else body.image = $("#l-image", m).value.trim();
+      const b = $("#l-dep", m); b.disabled = true;
+      try { await api("/v1/serverless", { method: "POST", body }); V.toast("Endpoint deployed"); await draw(); } catch (e) { V.toast(errMsg(e), "i-warn"); b.disabled = false; }
+    };
+    $$("[data-ep]", m).forEach(card => {
+      const eid = card.dataset.ep, out = $("[data-eout]", card);
+      const showJob = j => { out.innerHTML = `<dl class="kv"><dt>Job</dt><dd class="mono small">${esc(j.id)}</dd><dt>Status</dt><dd>${statusBadge(String(j.status).toLowerCase())}</dd><dt>Execution</dt><dd>${j.executionMs != null ? (j.executionMs / 1000).toFixed(2) + " s" : "—"}</dd><dt>Charged</dt><dd>${esc(j.charged)} cr</dd>${j.receipt ? `<dt>Receipt</dt><dd><a href="receipts.html?id=${encodeURIComponent(j.receipt)}" style="color:var(--g1)">${esc(j.receipt.slice(0, 12))}…</a></dd>` : ""}</dl>${j.output !== undefined ? `<pre class="code" style="padding:12px;white-space:pre-wrap;max-height:220px;overflow:auto">${esc(JSON.stringify(j.output, null, 2))}</pre>` : ""}${j.error ? notice(esc(j.error)) : ""}`; };
+      $("[data-erun]", card).onclick = async () => {
+        let input; try { input = JSON.parse($("[data-ein]", card).value); } catch (e) { return V.toast("Input must be valid JSON.", "i-warn"); }
+        out.innerHTML = `<div class="small muted">Submitting…</div>`;
+        try {
+          let j = await api(`/v1/serverless/${eid}/run`, { method: "POST", body: { input }, quiet: true });
+          showJob(j);
+          for (let i = 0; i < 120 && !["COMPLETED", "FAILED", "CANCELLED", "TIMED_OUT"].includes(j.status); i++) { await new Promise(r => setTimeout(r, 4000)); j = await api(`/v1/serverless/jobs/${j.id}`, { quiet: true }); showJob(j); }
+          await V.refreshMe();
+        } catch (e) { out.innerHTML = notice(esc(errMsg(e))); }
+      };
+      $("[data-ejobs]", card).onclick = async () => {
+        const { jobs } = await api(`/v1/serverless/${eid}/jobs`);
+        out.innerHTML = jobs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Status</th><th class="num">Exec</th><th class="num">Charged</th></tr></thead><tbody>${jobs.map(j => `<tr><td>${when(j.createdAt)}</td><td>${esc(j.status)}</td><td class="num">${j.executionMs != null ? (j.executionMs / 1000).toFixed(1) + " s" : "—"}</td><td class="num">${esc(j.charged)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="small muted">No jobs yet.</p>`;
+      };
+      $("[data-edel]", card).onclick = async () => { if (!confirm("Delete this endpoint? It stops on the provider and cannot be restored.")) return; try { await api(`/v1/serverless/${eid}`, { method: "DELETE" }); V.toast("Endpoint deleted"); await draw(); } catch (e) { V.toast(errMsg(e), "i-warn"); } };
+    });
+  };
+  await draw();
 };
 
 /* ---------- analytics ---------- */
@@ -443,7 +572,7 @@ R.analytics = async () => {
       <div class="stat"><div class="k">Outputs made</div><div class="v">${V.fmt(totalOut, 0)}</div><div class="d">Images, video, voice, and 3D</div></div>
       <div class="stat"><div class="k">Wallets</div><div class="v">${V.fmt(s.wallets, 0)}</div><div class="d">Signed in at least once</div></div>
       <div class="stat"><div class="k">Deposits</div><div class="v">${V.fmt(s.deposits.count, 0)}</div><div class="d">${esc(s.deposits.credits)} credits bought</div></div>
-      <div class="stat"><div class="k">$${esc(T)} burned</div><div class="v" style="font-size:18px">${tokenLaunched() ? "Phase 2" : "Not launched"}</div><div class="d">${tokenLaunched() ? "Onchain burns ship with the contracts" : esc(SOON)}</div></div>
+      <div class="stat"><div class="k">$${esc(T)} burned</div><div class="v" style="font-size:18px">${tokenLaunched() ? "Coming later" : "Not launched"}</div><div class="d">${tokenLaunched() ? "Onchain burns ship with the contracts" : esc(SOON)}</div></div>
     </div>
     <div class="g2 mt">
       <div class="card rv"><h3>Receipts per hour</h3><div id="l-ch"></div></div>
@@ -451,7 +580,7 @@ R.analytics = async () => {
     </div>
     <div class="section-t"><b>Latest sealed receipt roots</b><a href="receipts.html" style="color:var(--g1)">Verify a receipt</a></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Hour</th><th class="num">Receipts</th><th>Merkle root</th><th>Onchain</th></tr></thead><tbody>
-      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(V.short(r.root))}</td><td class="mono small">${r.tx ? esc(V.short(r.tx)) : "pending (phase 2)"}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots are sealed every hour once there are receipts.")}</td></tr>`}
+      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(V.short(r.root))}</td><td class="mono small">${r.tx ? esc(V.short(r.tx)) : "not yet (coming next)"}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots are sealed every hour once there are receipts.")}</td></tr>`}
     </tbody></table></div>
     <p class="small muted mt">Updated ${when(s.generatedAt)}.</p>`);
   const ch = $("#l-ch", m);
@@ -464,11 +593,11 @@ R.analytics = async () => {
 /* ---------- receipts ---------- */
 R.receipts = async () => {
   const s = await api("/v1/stats").catch(() => ({ latestRoots: [] }));
-  const m = mount(pubHead("Receipts", "Every second, <span class=\"grad\">on the record</span>", "Each rental and output gets a signed receipt. Every hour the receipts are sealed into one Merkle root. Look one up and check its proof.") + `
+  const m = mount(pubHead("Receipts", "Every second, <span class=\"grad\">on the record</span>", "Each rental and output gets a receipt. Every hour the receipts are sealed into one Merkle root. Look one up and check its proof.") + `
     <div class="card rv"><h3>Look up a receipt</h3><div class="row mt"><input class="inp mono" id="l-rid" placeholder="Receipt ID" style="flex:1"><button class="btn btn-dark" id="l-look">${svg("i-search")}Look up</button></div><div id="l-res" class="mt"></div></div>
     <div class="section-t"><b>Latest sealed roots</b></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Hour</th><th class="num">Receipts</th><th>Merkle root</th><th>Onchain</th></tr></thead><tbody>
-      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(r.root)}</td><td class="mono small">${r.tx ? esc(V.short(r.tx)) : "pending (phase 2)"}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots appear every hour once there are receipts.")}</td></tr>`}
+      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(r.root)}</td><td class="mono small">${r.tx ? esc(V.short(r.tx)) : "not yet (coming next)"}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots appear every hour once there are receipts.")}</td></tr>`}
     </tbody></table></div>`);
   const res = $("#l-res", m), rid = $("#l-rid", m);
   const look = async () => {

@@ -60,12 +60,20 @@ Nonces expire after 10 minutes and work once. Smart-contract wallets are verifie
 
 ## Credits: deposits and refunds
 
-1. Read `/v1/deposits/info`. Send USDC on that chain from the signed-in wallet to `treasury`.
-2. `POST /v1/deposits { txHash }` → 201 `{ credited, usdc, receipt }`. 409 `not_confirmed` means wait and retry.
-   The server checks: tx succeeded, ≥ `minConfirmations`, a USDC `Transfer` from **your** wallet to the treasury, not used before.
-   Credits = USDC / `creditPriceUsdc`.
-3. `GET /v1/deposits` history with explorer links.
-4. `POST /v1/refunds { credits }` *session* → moves unused credits to the payout queue (status `pending`); `GET /v1/refunds`.
+1. Read `/v1/deposits/info` (`assets.usdc.enabled`, `assets.hype.enabled`, `treasury`, `minConfirmations`, limits in USD).
+2. Send **USDC** (ERC-20 transfer) or **HYPE** (native transfer, the gas token on Elysium) from the signed-in wallet to `treasury`.
+3. `POST /v1/deposits { txHash, asset: "usdc" | "hype" }` → 201. 409 `not_confirmed` means wait and retry.
+   - USDC: a `Transfer` log of `USDC_ADDRESS` from **your** wallet to the treasury. Credits = USDC / `creditPriceUsdc`.
+     Response `{ credited, asset: "usdc", usdc, receipt }`.
+   - HYPE: the transaction itself must be from your wallet to the treasury with `value > 0` (transfers made inside a contract call
+     are not detected). Priced at claim time with Hyperliquid `POST /info {"type":"allMids"}` → `HYPE`, minus `HYPE_PRICE_HAIRCUT`.
+     The price used is stored on the deposit. Response `{ credited, asset: "hype", hype, priceUsd, usd, receipt }`.
+     503 `price_unavailable` if the price cannot be fetched (nothing is credited; claim again later).
+   - Both: success, ≥ `minConfirmations`, not used before, worth between `MIN_DEPOSIT_USDC` and `MAX_DEPOSIT_USDC` USD.
+   - `asset: "khype" | "ubtc"` → 409 `coming_soon`.
+4. `GET /v1/deposits/hype-price` → `{ mid, haircut, priceUsd, creditPriceUsdc }` (indicative; the claim fetches a fresh price).
+5. `GET /v1/deposits` history: `{ txHash, asset, amount, usd, priceUsd?, credits, explorer }`.
+6. `POST /v1/refunds { credits }` *session* → moves unused credits to the payout queue (status `pending`); `GET /v1/refunds`.
 
 ## Outputs (images, video, voice, 3D via fal.ai)
 
@@ -80,6 +88,12 @@ Nonces expire after 10 minutes and work once. Smart-contract wallets are verifie
 Poll `GET /v1/outputs/:id` until `status` is `completed` (`urls` holds the files) or `failed`. `GET /v1/outputs` lists recent ones.
 `image_size` presets: square_hd, square, portrait_4_3, portrait_16_9, landscape_4_3, landscape_16_9.
 
+## Uploads (images for 3D, stored on fal storage)
+
+`POST /v1/uploads` with the **raw image bytes** as the body (any `Content-Type`; the type is detected from the file's magic bytes).
+PNG, JPEG or WebP up to `UPLOAD_MAX_MB` (default 10). → 201 `{ id, url, contentType, bytes }`; pass `url` as `image_url`.
+413 `too_large`, 415 `unsupported_type`, 503 `provider_not_configured` without `FAL_KEY`. `GET /v1/uploads` lists recent ones.
+
 ## GPU instances (Runpod)
 
 | Method | Path | Body / notes |
@@ -92,6 +106,24 @@ Billing is per second while `running`, charged every minute. Pods stop automatic
 (`stopReason: balance_empty`), when an agent key reaches its budget (`agent_budget`), or after `POD_IDLE_STOP_MIN`
 minutes under `POD_IDLE_UTIL_PCT`% GPU use (`idle`). A pod that is not running within `POD_START_TIMEOUT_MIN` is terminated
 at no charge. Stopped pods are terminated after `STOPPED_POD_TERMINATE_MIN` (the disk is wiped).
+
+## Serverless (Runpod Serverless)
+
+| Method | Path | Body / notes |
+|---|---|---|
+| GET | `/v1/serverless/pools` | `{ pools: [{ id, vramGb, gpus, creditsPerHour, creditsPerSecond }] }` (pool price = most expensive member × `SERVERLESS_MARKUP`) |
+| POST | `/v1/serverless` | `{ source: "huggingface", model: "owner/repo", gpuPool, workersMax?, idleTimeout?, name? }` (vLLM worker `RUNPOD_VLLM_IMAGE`, env `MODEL_NAME`) or `{ source: "image", image: "owner/worker:tag", gpuPool, ... }` → 201. Workers min is always 0 |
+| GET | `/v1/serverless`, `/v1/serverless/:id` | endpoints (deleted ones hidden from the list) |
+| DELETE | `/v1/serverless/:id` | deletes it on Runpod |
+| POST | `/v1/serverless/:id/run` | `{ input: {...} }` → 202 job `{ id, status, ... }` |
+| POST | `/v1/serverless/:id/runsync` | `{ input: {...} }` → job with `output` when it finishes within Runpod's wait |
+| GET | `/v1/serverless/jobs/:job` | refreshes from Runpod: `{ status, executionMs, delayMs, output, error, charged, receipt }` |
+| POST | `/v1/serverless/jobs/:job/cancel` | |
+| GET | `/v1/serverless/:id/jobs` | last 50 jobs |
+
+Billing: when a job finishes, `ceil(executionTime / 1000)` seconds (min 1) × the endpoint's rate, once per job, with a
+`serverless_seconds` receipt. Submitting needs a balance (and agent budget) covering `SERVERLESS_MIN_BALANCE_SECONDS`.
+Open jobs are polled every 10 s in the background. Limits: `SERVERLESS_MAX_ENDPOINTS_PER_USER`, `SERVERLESS_MAX_WORKERS`.
 
 ## x402 (pay per request, no account)
 

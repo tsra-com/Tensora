@@ -55,7 +55,7 @@
 
         <!-- x402 -->
         <div class="section-t rv" id="x402"><b>Pay per request with x402</b><a href="https://www.x402.org/" target="_blank" rel="noopener" class="small" style="color:var(--g1)">x402 spec ↗</a></div>
-        <p class="muted small rv" style="max-width:680px">No account, no API key, no gas. The agent asks for an output, receives a <code class="i">402 Payment Required</code> with the exact price, signs one USDC authorization on Hyperliquid, and gets the result in the same call.</p>
+        <p class="muted small rv" style="max-width:680px">No account, no API key, no gas. The agent asks for an output, receives a <code class="i">402 Payment Required</code> with the exact price, signs one USDC authorization on HyperEVM, and gets the result in the same call.</p>
         <div class="flowx rv">
           <div class="card"><div class="n">01</div><h4>Request</h4><p>Agent sends <code class="i">POST /v1/outputs</code> with no payment.</p></div>
           <div class="card"><div class="n">02</div><h4>402 + price</h4><p>Tensora replies with the price, asset, and payee.</p></div>
@@ -190,7 +190,7 @@ curl -X POST https://api.tensora.xyz/v1/outputs \\
   const mcp = `{
   <span class="tk-k">"mcpServers"</span>: {
     <span class="tk-k">"tensora"</span>: {
-      <span class="tk-k">"url"</span>: <span class="tk-s">"https://mcp.tensora.xyz/sse"</span>,
+      <span class="tk-k">"url"</span>: <span class="tk-s">"https://entertensora.com/mcp"</span>,
       <span class="tk-k">"headers"</span>: {
         <span class="tk-k">"Authorization"</span>: <span class="tk-s">"Bearer tsra_live_…"</span>
       }

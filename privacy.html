@@ -53,7 +53,7 @@
 
     <div class="sum rv">
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-wallet"/></svg></div><h3>No email, no password</h3><p>Your wallet is your account. We do not ask for your name, email, or ID to use the Services.</p></div>
-      <div class="card"><div class="ic"><svg class="ico"><use href="#i-globe"/></svg></div><h3>Onchain is public</h3><p>Payments, burns, and sealed receipt roots on Hyperliquid are public and permanent by design.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-globe"/></svg></div><h3>Onchain is public</h3><p>Deposits you send on Elysium are public and permanent by design.</p></div>
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-lock"/></svg></div><h3>We do not sell data</h3><p>We never sell your information or use your prompts to train models.</p></div>
     </div>
 
@@ -68,7 +68,7 @@
           <thead><tr><th>Category</th><th>Examples</th><th>Source</th></tr></thead>
           <tbody>
             <tr><td>Wallet data</td><td>Wallet address, sign-in signatures, connected network</td><td>Your wallet</td></tr>
-            <tr><td>Onchain data</td><td>Credit purchases, swaps, $<span data-cfg="TICKER">TSRA</span> balances for Earn, x402 authorisations</td><td>Hyperliquid and Elysium</td></tr>
+            <tr><td>Onchain data</td><td>Deposits to the treasury, x402 authorisations</td><td>Elysium and HyperEVM</td></tr>
             <tr><td>Usage data</td><td>Rentals, GPU seconds, outputs, spend, receipts, agent budgets, API key metadata</td><td>The Services</td></tr>
             <tr><td>Content</td><td>Prompts, uploaded images, generated outputs, SSH public keys</td><td>You</td></tr>
             <tr><td>Technical data</td><td>IP address, browser type, device, approximate location, error logs</td><td>Your browser</td></tr>
@@ -80,8 +80,8 @@
         <h2 id="use">How we use information</h2>
         <ul>
           <li><strong>To provide the Services:</strong> sign you in, run rentals, make outputs, meter usage, and charge Credits.</li>
-          <li><strong>To create receipts:</strong> sign a receipt for each rental and output and seal each hour of receipts on Hyperliquid.</li>
-          <li><strong>To run token features:</strong> process burns, buybacks, and Earn distributions to $<span data-cfg="TICKER">TSRA</span> holders.</li>
+          <li><strong>To create receipts:</strong> record a receipt for each charge and deposit and seal each hour of receipts into a Merkle root.</li>
+          <li><strong>Token features:</strong> none are live. If $<span data-cfg="TICKER">TSRA</span> launches, we will update this policy before processing any token data.</li>
           <li><strong>For safety and abuse prevention:</strong> detect fraud, enforce the <a href="terms.html">Terms</a>, scan for prohibited content, and screen sanctioned addresses.</li>
           <li><strong>To improve the Services:</strong> measure performance, fix bugs, and plan GPU capacity, using aggregated data where possible.</li>
           <li><strong>To communicate:</strong> answer support requests and announce material changes.</li>
@@ -90,7 +90,7 @@
         <p>We do not use your prompts, inputs, or outputs to train machine learning models.</p>
 
         <h2 id="onchain">Onchain data is public and permanent</h2>
-        <p>Transactions on Hyperliquid and Elysium, including credit purchases, burns, and sealed receipt roots, are recorded on public ledgers. Anyone can see them, and neither we nor you can change or delete them. Receipt roots do not reveal receipt contents, but an individual receipt you share can be linked to your wallet address.</p>
+        <p>Transactions on Elysium and HyperEVM, including deposits and x402 payments, are recorded on public ledgers. Anyone can see them, and neither we nor you can change or delete them. Receipt roots do not reveal receipt contents, but an individual receipt you share can be linked to your wallet address.</p>
 
         <h2 id="sharing">How we share information</h2>
         <p>We share information only as needed to run the Services:</p>

@@ -38,7 +38,7 @@ cd server
 npm install
 cp .env.example .env      # leave DATABASE_URL empty to use embedded PGlite (in-memory)
 npm run dev               # http://localhost:8787  (serves the website too)
-npm test                  # 45 tests on PGlite
+npm test                  # 65 tests on PGlite
 TEST_DATABASE_URL=postgres://user@localhost:5432/postgres npm test   # same tests on a real PostgreSQL
 npm run smoke             # against a running server (BASE_URL=...)
 ```
@@ -115,12 +115,14 @@ When building the Docker image from the website root, add a `.dockerignore` ther
 
 ## Status
 
-Works and is tested (45 tests, PGlite and real Postgres 16): SIWE auth, sessions, API keys with budgets and kill switch,
-ledger invariants, USDC deposit verification, refund queue, fal.ai outputs (reserve/settle/refund), Runpod pods
-(create/start/stop/terminate, metering, empty-balance/budget/idle stop, start timeout, queued-pod cancel), x402 v2 (402 shape,
-verify/settle, replay protection), receipts with Merkle proofs, MCP over HTTP and stdio, `/v1/config`.
+Works and is tested (65 tests, PGlite and real Postgres 16): SIWE auth, sessions, API keys with budgets and kill switch,
+ledger invariants, USDC and HYPE deposit verification (HYPE priced from Hyperliquid allMids with a haircut), refund queue,
+fal.ai outputs (reserve/settle/refund), image uploads to fal storage, Runpod pods (create/start/stop/terminate, metering,
+empty-balance/budget/idle stop, start timeout, queued-pod cancel), Runpod Serverless endpoints (create/delete, run/runsync,
+status polling, per-job billing with receipts, budgets), x402 v2 (402 shape, verify/settle, replay protection), receipts
+with Merkle proofs, MCP over HTTP and stdio, `/v1/config`.
 The website pages are wired to this API (`assets/live.js`) and fall back to demo mode when the API is unreachable.
 
-Not done yet: token contract features (pay with $TSRA, hourly burns, Earn), posting receipt roots onchain
-(`RECEIPTS_CONTRACT`), Serverless endpoints, and direct file upload for 3D (image URL only).
+Not done yet: token contract features (pay with $TSRA, burns, Earn), posting receipt roots onchain (`RECEIPTS_CONTRACT`),
+kHYPE/UBTC payments, automatic GPU routing, image-to-video from uploads.
 Provider calls were tested against mocks shaped from the official docs; do one real run with small amounts after adding keys.

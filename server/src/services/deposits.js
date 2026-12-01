@@ -1,12 +1,18 @@
-// USDC deposits: the user sends USDC to TREASURY_ADDRESS on CHAIN_ID, then submits the tx hash.
-// We verify the receipt onchain: success, enough confirmations, a USDC Transfer log from the
-// user's own wallet to the treasury, not used before. Credits = amount / CREDIT_PRICE_USDC.
+// Deposits: the user sends USDC or native HYPE to TREASURY_ADDRESS on CHAIN_ID, then submits the tx hash.
+// USDC: we verify the receipt onchain (success, confirmations, a USDC Transfer log from the user's own
+// wallet to the treasury, not used before). Credits = amount / CREDIT_PRICE_USDC.
+// HYPE (the native gas token on Elysium, https://elysium.kinetiq.xyz/docs/connecting-to-elysium): we verify the
+// transaction itself (from = user, to = treasury, value > 0, success, confirmations, not used before) and price it
+// with Hyperliquid's public info API: POST {HYPERLIQUID_INFO_URL} {"type":"allMids"} -> { "HYPE": "<mid>" , ... }
+// (https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint). We apply HYPE_PRICE_HAIRCUT
+// and store the price used on the deposit row. If the price cannot be fetched the claim is refused (retry later).
+// Only direct transfers are recognised: HYPE sent through a contract call (internal transfer) is not detected.
 import { parseEventLogs, erc20Abi, getAddress } from "viem";
 import { err, MICRO, fmtCredits, AppError, big } from "../lib/util.js";
 import * as L from "./ledger.js";
 import { createReceipt } from "./receipts.js";
 
-export function depositsService({ db, cfg, chainClient }) {
+export function depositsService({ db, cfg, chainClient, fetch: fetchImpl = fetch }) {
   function info() {
     return {
       enabled: cfg.depositsEnabled,
@@ -21,6 +27,12 @@ export function depositsService({ db, cfg, chainClient }) {
       maxUsdc: cfg.MAX_DEPOSIT_USDC,
       minConfirmations: cfg.MIN_CONFIRMATIONS,
       payWithToken: cfg.tokenLaunched ? "coming_soon" : "token_not_launched",
+      assets: {
+        usdc: { enabled: cfg.depositsEnabled, address: cfg.USDC_ADDRESS || null, decimals: cfg.USDC_DECIMALS },
+        hype: { enabled: cfg.hypeDepositsEnabled, native: true, decimals: 18, haircut: cfg.HYPE_PRICE_HAIRCUT, priceSource: "Hyperliquid info API (allMids)" },
+        khype: { enabled: false, status: "coming_soon" },
+        ubtc: { enabled: false, status: "coming_soon" },
+      },
     };
   }
 
@@ -31,7 +43,7 @@ export function depositsService({ db, cfg, chainClient }) {
     return (usdcMicro * MICRO) / priceMicro;
   };
 
-  async function claim(uid, userAddress, txHash) {
+  async function claimUsdc(uid, userAddress, txHash) {
     if (!cfg.depositsEnabled || !chainClient) throw new AppError(503, "deposits_not_configured", "Deposits are not configured yet (CHAIN_RPC_URL, USDC_ADDRESS, TREASURY_ADDRESS).");
     if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) throw err.badRequest("txHash must be a 0x-prefixed 32-byte hash.");
     const dup = await db.query("SELECT id, credits FROM deposits WHERE chain_id=$1 AND lower(tx_hash)=lower($2)", [cfg.CHAIN_ID, txHash]);
@@ -62,9 +74,9 @@ export function depositsService({ db, cfg, chainClient }) {
 
     return db.tx(async (q) => {
       const ins = await q.query(
-        `INSERT INTO deposits(user_id, chain_id, tx_hash, log_index, asset, amount_raw, credits, block_number)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id`,
-        [uid, cfg.CHAIN_ID, txHash.toLowerCase(), match.logIndex, usdc.toLowerCase(), raw.toString(), credits.toString(), receipt.blockNumber.toString()],
+        `INSERT INTO deposits(user_id, chain_id, tx_hash, log_index, asset, amount_raw, credits, block_number, kind, usd_value)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'usdc',$9) ON CONFLICT DO NOTHING RETURNING id`,
+        [uid, cfg.CHAIN_ID, txHash.toLowerCase(), match.logIndex, usdc.toLowerCase(), raw.toString(), credits.toString(), receipt.blockNumber.toString(), usdcAmount.toFixed(6)],
       );
       if (!ins.rows.length) throw err.conflict("This transaction was already credited.");
       await L.post(q, {
@@ -75,15 +87,99 @@ export function depositsService({ db, cfg, chainClient }) {
         entries: [{ account: L.acct.deposits, amount: -credits }, { account: L.acct.user(uid), amount: credits }],
       });
       const rc = await createReceipt(q, { userId: uid, kind: "deposit", body: { chainId: cfg.CHAIN_ID, txHash: txHash.toLowerCase(), usdc: String(usdcAmount), credits: fmtCredits(credits), user: String(uid) } });
-      return { credited: fmtCredits(credits), usdc: usdcAmount, txHash, receipt: rc.id };
+      return { credited: fmtCredits(credits), asset: "usdc", usdc: usdcAmount, txHash, receipt: rc.id };
     });
   }
 
+  /** Current HYPE/USD mid from Hyperliquid, or throws a 503 (never guesses a price). */
+  async function hypePrice() {
+    let res, body;
+    try {
+      res = await fetchImpl(cfg.HYPERLIQUID_INFO_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "allMids" }) });
+      body = await res.json();
+    } catch {
+      throw new AppError(503, "price_unavailable", "The HYPE price is unavailable right now. Your HYPE is safe in the treasury; retry the claim in a minute.");
+    }
+    const p = Number(body?.[cfg.HYPE_PRICE_KEY]);
+    if (!res.ok || !Number.isFinite(p) || p <= 0) throw new AppError(503, "price_unavailable", "The HYPE price is unavailable right now. Retry the claim in a minute.");
+    return p;
+  }
+
+  /** wei (18 decimals) at priceUsd (already after haircut) -> { usdMicro, credits } truncated. */
+  const hypeCredits = (wei, priceUsd) => {
+    const priceMicro = BigInt(Math.floor(priceUsd * 1e6)); // USD micro per HYPE
+    const usdMicro = (wei * priceMicro) / 10n ** 18n;
+    const creditPriceMicro = BigInt(Math.round(cfg.CREDIT_PRICE_USDC * 1e6));
+    return { usdMicro, credits: (usdMicro * MICRO) / creditPriceMicro };
+  };
+
+  async function claimHype(uid, userAddress, txHash) {
+    if (!cfg.hypeDepositsEnabled || !chainClient) throw new AppError(503, "deposits_not_configured", "HYPE deposits are not configured yet (CHAIN_RPC_URL, TREASURY_ADDRESS).");
+    if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) throw err.badRequest("txHash must be a 0x-prefixed 32-byte hash.");
+    const dup = await db.query("SELECT id FROM deposits WHERE chain_id=$1 AND lower(tx_hash)=lower($2)", [cfg.CHAIN_ID, txHash]);
+    if (dup.rows.length) throw err.conflict("This transaction was already credited.");
+    let tx, receipt;
+    try {
+      [tx, receipt] = await Promise.all([chainClient.getTransaction({ hash: txHash }), chainClient.getTransactionReceipt({ hash: txHash })]);
+    } catch {
+      throw err.notFound("Transaction not found on this chain yet. Wait a few seconds and retry.");
+    }
+    if (receipt.status !== "success") throw err.badRequest("Transaction failed onchain.");
+    const head = await chainClient.getBlockNumber();
+    const confs = Number(head - receipt.blockNumber) + 1;
+    if (confs < cfg.MIN_CONFIRMATIONS) throw new AppError(409, "not_confirmed", `Waiting for confirmations (${confs}/${cfg.MIN_CONFIRMATIONS}).`, { confirmations: confs });
+    if (!tx.to || getAddress(tx.to) !== getAddress(cfg.TREASURY_ADDRESS)) throw err.badRequest("This transaction does not send HYPE to the treasury.");
+    if (getAddress(tx.from) !== getAddress(userAddress)) throw err.badRequest("This transaction was not sent from your signed-in wallet.");
+    const wei = BigInt(tx.value);
+    if (wei <= 0n) throw err.badRequest("This transaction sends no HYPE.");
+
+    const mid = await hypePrice();
+    const price = mid * (1 - cfg.HYPE_PRICE_HAIRCUT);
+    const { usdMicro, credits } = hypeCredits(wei, price);
+    const usd = Number(usdMicro) / 1e6;
+    if (usd < cfg.MIN_DEPOSIT_USDC) throw err.badRequest(`Minimum deposit is worth ${cfg.MIN_DEPOSIT_USDC} USD (this one is worth ${usd.toFixed(2)} USD).`);
+    if (usd > cfg.MAX_DEPOSIT_USDC) throw err.badRequest(`Maximum deposit is worth ${cfg.MAX_DEPOSIT_USDC} USD. Contact support for larger amounts.`);
+    const hype = Number(wei) / 1e18;
+
+    return db.tx(async (q) => {
+      const ins = await q.query(
+        `INSERT INTO deposits(user_id, chain_id, tx_hash, log_index, asset, amount_raw, credits, block_number, kind, price_usd, usd_value)
+         VALUES ($1,$2,$3,-1,'native',$4,$5,$6,'hype',$7,$8) ON CONFLICT DO NOTHING RETURNING id`,
+        [uid, cfg.CHAIN_ID, txHash.toLowerCase(), wei.toString(), credits.toString(), receipt.blockNumber.toString(), price.toFixed(8), usd.toFixed(6)],
+      );
+      if (!ins.rows.length) throw err.conflict("This transaction was already credited.");
+      await L.post(q, {
+        key: `deposit:${cfg.CHAIN_ID}:${txHash.toLowerCase()}:native`,
+        kind: "deposit",
+        userId: uid,
+        meta: { txHash, hype: String(hype), priceUsd: price.toFixed(8), usd: usd.toFixed(6) },
+        entries: [{ account: L.acct.deposits, amount: -credits }, { account: L.acct.user(uid), amount: credits }],
+      });
+      const rc = await createReceipt(q, {
+        userId: uid,
+        kind: "deposit",
+        body: { chainId: cfg.CHAIN_ID, txHash: txHash.toLowerCase(), asset: "HYPE", hype: String(hype), priceUsd: price.toFixed(8), usd: usd.toFixed(6), credits: fmtCredits(credits), user: String(uid) },
+      });
+      return { credited: fmtCredits(credits), asset: "hype", hype, priceUsd: +price.toFixed(8), usd: +usd.toFixed(6), txHash, receipt: rc.id };
+    });
+  }
+
+  async function claim(uid, userAddress, txHash, asset = "usdc") {
+    if (asset === "hype") return claimHype(uid, userAddress, txHash);
+    if (asset === "usdc") return claimUsdc(uid, userAddress, txHash);
+    if (asset === "khype" || asset === "ubtc") throw new AppError(409, "coming_soon", `Paying with ${asset.toUpperCase()} is not available yet.`);
+    throw err.badRequest("asset must be usdc or hype.");
+  }
+
   async function list(uid) {
-    const { rows } = await db.query("SELECT tx_hash, amount_raw, credits, block_number, created_at FROM deposits WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100", [uid]);
+    const { rows } = await db.query("SELECT tx_hash, amount_raw, credits, block_number, created_at, kind, price_usd, usd_value FROM deposits WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100", [uid]);
     return rows.map((r) => ({
       txHash: r.tx_hash,
-      usdc: Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
+      asset: r.kind || "usdc",
+      amount: r.kind === "hype" ? Number(r.amount_raw) / 1e18 : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
+      usdc: r.kind === "hype" ? null : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
+      usd: r.usd_value !== null && r.usd_value !== undefined ? Number(r.usd_value) : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
+      priceUsd: r.price_usd !== null && r.price_usd !== undefined ? Number(r.price_usd) : undefined,
       credits: fmtCredits(r.credits),
       explorer: cfg.CHAIN_EXPLORER_URL ? `${cfg.CHAIN_EXPLORER_URL.replace(/\/$/, "")}/tx/${r.tx_hash}` : undefined,
       createdAt: new Date(r.created_at).toISOString(),
@@ -126,5 +222,5 @@ export function depositsService({ db, cfg, chainClient }) {
     });
   }
 
-  return { info, claim, list, requestRefund, resolveWithdrawal, creditsFor };
+  return { info, claim, list, requestRefund, resolveWithdrawal, creditsFor, hypeCredits, hypePrice };
 }

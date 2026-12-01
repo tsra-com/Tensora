@@ -91,7 +91,7 @@
         <div class="g3 rv" style="margin-top:14px">
           <div class="card"><div class="ic"><svg class="ico"><use href="#i-img"/></svg></div><h3>Use a clean image</h3><p>One object, plain background, even light. Busy scenes make noisy meshes.</p></div>
           <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Game- and web-ready</h3><p>GLB opens in Blender, Unity, Unreal, three.js, and model viewers.</p></div>
-          <div class="card"><div class="ic"><svg class="ico"><use href="#i-receipt"/></svg></div><h3>Receipt for every asset</h3><p>Each asset gets a signed receipt, sealed hourly on Hyperliquid.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-receipt"/></svg></div><h3>Receipt for every asset</h3><p>Each asset gets a receipt, sealed hourly into a Merkle root.</p></div>
         </div>
       </section>
     </div>
@@ -182,7 +182,7 @@
     if (!img) return;
     if (!spend(COST, "TRELLIS 3D asset")) return;
     $("#go").disabled = true; $("#acts").innerHTML = ""; $("#vt").textContent = "Building…";
-    const list = ["Payment authorized · 0.021 credits", "Removing the background", "Reconstructing geometry", "Baking " + $("#tex .on").dataset.v + " px textures", "Sealing the receipt on Hyperliquid"];
+    const list = ["Payment authorized · 0.021 credits", "Removing the background", "Reconstructing geometry", "Baking " + $("#tex .on").dataset.v + " px textures", "Writing the receipt"];
     $("#area").innerHTML = `<div class="gen-steps">${list.map(s => `<div class="st"><span class="dot"></span>${s}</div>`).join("")}<div class="progress mt"><i id="pb" style="width:0"></i></div></div>`;
     const els = $$("#area .st");
     for (let i = 0; i < els.length; i++) { els[i].className = "st on"; $("#pb").style.width = ((i + 1) / els.length * 100) + "%"; await new Promise(r => setTimeout(r, 600 + Math.random() * 500)); els[i].className = "st done"; }

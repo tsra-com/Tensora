@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Receipts — Tensora</title>
-<meta name="description" content="Every Tensora rental and output gets a signed receipt. Each hour of receipts is sealed into one Merkle root on Hyperliquid, and anyone can verify a receipt in the browser.">
+<meta name="description" content="Every Tensora rental and output gets a receipt. Each hour of receipts is sealed into one Merkle root, and anyone can verify a receipt in the browser.">
 <meta property="og:title" content="Receipts — Tensora">
-<meta property="og:description" content="Signed receipts for every GPU second and output, sealed hourly on Hyperliquid.">
+<meta property="og:description" content="Receipts for every GPU second and output, sealed hourly into a Merkle root.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://entertensora.com/receipts.html">
@@ -61,22 +61,22 @@
     <div class="page-head rv">
       <span class="eyebrow grad">Receipts</span>
       <h1>A receipt for every GPU second</h1>
-      <p class="lead">Each rental and output gets a receipt signed by <span data-cfg="NAME">Tensora</span>. Every hour, the receipts of that hour are sealed into one Merkle root on Hyperliquid, so anyone can check that a charge is real and was never changed.</p>
+      <p class="lead">Each charge and deposit gets a receipt. Every hour, the receipts of that hour are sealed into one Merkle root, so anyone can check that a receipt was included and never changed. Posting the roots onchain is coming next.</p>
     </div>
 
     <!-- explainer -->
     <div class="g4 rv">
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-receipt"/></svg></div><h3>What it records</h3><p>The wallet, the GPU or model, the seconds or units used, the rate, and the credits charged.</p></div>
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-key"/></svg></div><h3>Signed</h3><p>The metering service signs each receipt, so its fields cannot be edited after the fact.</p></div>
-      <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Sealed hourly</h3><p>At the end of each UTC hour, all receipts become leaves of one Merkle tree, and its root is posted on Hyperliquid.</p></div>
-      <div class="card"><div class="ic"><svg class="ico"><use href="#i-shield"/></svg></div><h3>Verifiable by anyone</h3><p>A short proof links any receipt to its onchain root. No account and no trust in <span data-cfg="NAME">Tensora</span> needed.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Sealed hourly</h3><p>At the end of each UTC hour, all receipts become leaves of one Merkle tree. The root is published by the API; posting it onchain is coming next.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-shield"/></svg></div><h3>Verifiable by anyone</h3><p>A short proof links any receipt to its hourly root. No account and no trust in <span data-cfg="NAME">Tensora</span> needed.</p></div>
     </div>
 
     <!-- verify -->
     <div class="section-t rv"><b>Verify a receipt</b><span class="demo-note">Demo data</span></div>
     <div class="verify rv">
       <div class="card">
-        <h3>Check a receipt against its onchain root</h3>
+        <h3>Check a receipt against its hourly root</h3>
         <p>Paste a receipt ID (<code class="i">rcpt_…</code>) or the transaction hash of a sealed root (<code class="i">0x…</code>, 64 hex characters).</p>
         <form class="vform" id="vform">
           <input class="inp mono" id="vin" placeholder="rcpt_01jf8k2m9x4q7v3t or 0x…" autocomplete="off" spellcheck="false">
@@ -87,7 +87,7 @@
           <li data-s="0"><span class="st-ic"></span><div>Fetch the receipt<div class="d"></div></div></li>
           <li data-s="1"><span class="st-ic"></span><div>Hash it into a leaf<div class="d"></div></div></li>
           <li data-s="2"><span class="st-ic"></span><div>Walk the Merkle proof<div class="d"></div></div></li>
-          <li data-s="3"><span class="st-ic"></span><div>Compare with the root on Hyperliquid<div class="d"></div></div></li>
+          <li data-s="3"><span class="st-ic"></span><div>Compare with the hour's published root<div class="d"></div></div></li>
         </ol>
         <div class="vresult" id="vres"></div>
       </div>

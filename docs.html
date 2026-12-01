@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docs — Tensora</title>
-<meta name="description" content="Everything you need to use Tensora: credits, outputs, GPU rental, the API, MCP, x402, Serverless, and onchain receipts.">
+<meta name="description" content="Everything you need to use Tensora: credits, outputs, GPU rental, the API, MCP, x402, Serverless, and verifiable receipts.">
 <meta property="og:title" content="Docs — Tensora">
 <meta property="og:description" content="Use Tensora step by step, from your first signature to a GPU over SSH.">
 <meta property="og:type" content="website">
@@ -58,13 +58,13 @@
         <h5>Start</h5>
         <a href="#get-started">Get started</a><a href="#credits">Tensora credits</a><a href="#billing">Billing</a>
         <h5>Models</h5>
-        <a href="#outputs">Make outputs</a><a href="#3d">Make 3D assets</a><a href="#free-outputs">Free outputs</a>
+        <a href="#outputs">Make outputs</a><a href="#3d">Make 3D assets</a>
         <h5>GPUs</h5>
         <a href="#rent-gpu">Rent a GPU</a><a href="#serverless">Serverless</a>
         <h5>Build</h5>
-        <a href="#api">API</a><a href="#mcp">MCP server</a><a href="#skill">Tensora skill</a><a href="#x402">x402</a>
+        <a href="#api">API</a><a href="#mcp">MCP server</a><a href="#x402">x402</a>
         <h5>Token &amp; trust</h5>
-        <a href="#earn">Earn</a><a href="#receipts">Receipts</a><a href="#contracts">Contracts</a>
+        <a href="#token">$TSRA token</a><a href="#receipts">Receipts</a><a href="#contracts">Addresses</a>
         <h5>Help</h5>
         <a href="#support">Support</a><a href="#faq">FAQ</a><a href="#glossary">Glossary</a>
         <div class="none" id="noHit" hidden>No matching section.</div>
@@ -76,97 +76,95 @@
           <h2 style="margin-top:0">Get started</h2>
           <p>Your wallet is your Tensora account. There is no email, no password, and nothing to remember besides the wallet you already use.</p>
           <ol class="steps">
-            <li>Open the <a href="overview.html">dashboard</a> and press <strong>Connect wallet</strong>. Choose a browser wallet such as MetaMask or Rabby, or WalletConnect for a wallet on your phone.</li>
+            <li>Open the <a href="overview.html">dashboard</a> and press <strong>Connect wallet</strong>. Choose a browser wallet such as MetaMask or Rabby. On a phone, open entertensora.com inside your wallet app's browser.</li>
             <li>Press <strong>Sign in</strong> and sign one message. Signing is free: it uses no gas and moves no funds.</li>
             <li>Top up <a href="#credits">credits</a> in <a href="billing.html">Billing</a>, then make your first output in the <a href="playground.html">Playground</a> or rent a GPU in the <a href="marketplace.html">Marketplace</a>.</li>
           </ol>
-          <div class="callout"><svg class="ico"><use href="#i-info"/></svg><div>Tensora is built on Elysium and settles on Hyperliquid. When you buy credits, your wallet is asked to switch to the right network automatically.</div></div>
+          <div class="callout"><svg class="ico"><use href="#i-info"/></svg><div>Tensora deposits happen on Elysium, a Hyperliquid L2 (chain 99901) that uses HYPE for gas. When you buy credits, your wallet is asked to switch to Elysium automatically.</div></div>
         </section>
 
         <section class="doc-sec" id="credits">
           <h2>Tensora credits</h2>
-          <p>Credits are the single balance behind everything on Tensora. <strong>One credit pays for $1 of outputs and rentals at their listed prices.</strong> At launch a credit costs <strong>0.70 USDC</strong>, which makes every output and rental 30% cheaper than its listed price.</p>
+          <p>Credits are the single balance behind everything on Tensora. <strong>One credit pays for $1 of outputs and rentals at their listed prices.</strong> During launch a credit costs <strong>0.70 USDC</strong>, which makes every output and rental 30% cheaper than its listed price.</p>
           <table>
-            <thead><tr><th>Pay with</th><th>How it works</th></tr></thead>
+            <thead><tr><th>Pay with</th><th>How it works</th><th>Status</th></tr></thead>
             <tbody>
-              <tr><td>USDC</td><td>Sent straight to the credits contract on Hyperliquid. Your wallet pays the network fee.</td></tr>
-              <tr><td>HYPE, kHYPE, UBTC</td><td>Swapped to USDC in the same transaction. Anything the swap does not use stays in your wallet.</td></tr>
-              <tr><td>$TSRA</td><td>Priced at the lower of its spot price and its 30-minute average, in the block of your payment. These credits are spent first and their $TSRA is burned.</td></tr>
+              <tr><td>USDC on Elysium</td><td>Send USDC to the treasury from your signed-in wallet. The server reads the transfer onchain and adds credits after the confirmations.</td><td>Live</td></tr>
+              <tr><td>HYPE on Elysium</td><td>Send HYPE (the network's gas token) to the treasury. It is priced with the Hyperliquid mid price minus a 2% haircut at the moment you claim, and that price is saved with the deposit.</td><td>Live</td></tr>
+              <tr><td>kHYPE, UBTC</td><td>Not accepted yet. They will be added once their onchain pricing is verified.</td><td>Next</td></tr>
+              <tr><td>$TSRA</td><td>Not launched. Paying with $TSRA, and burning the tokens behind used credits, start only after the contract address is published.</td><td>Planned</td></tr>
             </tbody>
           </table>
           <ul>
-            <li>Balances are always truncated, never rounded up.</li>
-            <li>Credits you never use can be refunded to the wallet that bought them, in the asset you paid with (swapped assets refund in USDC).</li>
-            <li>Every deposit in your history links to the Hyperliquid explorer.</li>
+            <li>Credits are kept in Tensora's ledger, not in a smart contract. Balances are truncated, never rounded up, and can never go below zero.</li>
+            <li>Unused credits can be refunded. A refund request is reviewed by the team and paid in USDC to your wallet.</li>
+            <li>Every deposit in your history links to the Elysium explorer.</li>
+            <li>Send directly from your wallet. HYPE sent through a contract call (for example from a smart wallet or a bridge) is not detected automatically; contact support if that happens.</li>
           </ul>
           <div class="callout warn"><svg class="ico"><use href="#i-warn"/></svg><div>Credits are a prepaid balance for compute, not an investment. They do not earn yield and have no value outside Tensora.</div></div>
         </section>
 
         <section class="doc-sec" id="billing">
           <h2>Billing</h2>
-          <p>Open <a href="billing.html">Billing</a> to top up, see every charge, and request refunds.</p>
+          <p>Open <a href="billing.html">Billing</a> to top up, see your deposits, and request refunds.</p>
           <ol class="steps">
-            <li>Choose an amount between 5 and 1,000 USDC. The <em>You get</em> box shows exactly how many credits it buys: 7 USDC buys 10 credits at launch.</li>
-            <li>Pick what to pay with under <strong>Pay with</strong>.</li>
-            <li>Press <strong>Buy credits</strong> and confirm in your wallet. Credits appear once Hyperliquid confirms the transaction, usually within a second.</li>
+            <li>Choose USDC or HYPE under <strong>Buy credits</strong> and enter an amount. Deposits must be worth between 5 and 10,000 USD. The <em>You get</em> line shows the credits it buys.</li>
+            <li>Press <strong>Send</strong> and confirm in your wallet. Your wallet is asked to switch to Elysium if needed.</li>
+            <li>The page waits for 3 confirmations and then adds your credits. If you close it, paste the transaction hash under <em>Already sent?</em> to claim later.</li>
           </ol>
-          <p>Outputs are charged when they finish. Rentals are charged every second while the instance runs. You can export your full history as CSV at any time.</p>
+          <p>Outputs are charged when they finish. Rentals are charged for every second they run, settled each minute. Serverless jobs are charged for their execution seconds when they finish.</p>
         </section>
 
         <section class="doc-sec" id="outputs">
           <h2>Make outputs</h2>
-          <p>Outputs are images, video clips, voice files, and 3D assets made by ready models. Each one has its own price, taken from your credits when it finishes. Browse every model and price in the <a href="catalog.html">Catalog</a>.</p>
+          <p>Outputs are images, video clips, voice files and 3D assets made by ready models through fal.ai. Each one has its own price. Browse every model and price in the <a href="catalog.html">Catalog</a>.</p>
           <ol class="steps">
             <li>Open the <a href="playground.html">Playground</a> and choose a model.</li>
             <li>Write a prompt, and pick a size or duration if the model has one. The price updates as you change settings.</li>
-            <li>Press <strong>Make</strong> (or <code class="i">Ctrl</code> + <code class="i">Enter</code>). Finished outputs appear in <a href="outputs.html">Outputs</a>.</li>
+            <li>Press <strong>Generate</strong>. Credits are held while the model works and charged only when the output is ready. Finished outputs appear in <a href="outputs.html">Outputs</a>.</li>
           </ol>
-          <p>If a model fails to produce an output, you are not charged.</p>
+          <p>If a model fails, the held credits are released and you pay nothing. Outputs need the model provider to be connected on the server; if it is not, the page says so and nothing is charged.</p>
         </section>
 
         <section class="doc-sec" id="3d">
           <h2>Make 3D assets</h2>
-          <p>The <a href="3d.html">3D</a> page turns one image into a textured 3D asset, delivered as a single <code class="i">.glb</code> file you can drop into Blender, Unity, Unreal, or a web viewer.</p>
+          <p>The <a href="3d.html">3D</a> page turns one image into a textured 3D asset, delivered as a <code class="i">.glb</code> file you can open in Blender, Unity, Unreal or a web viewer.</p>
           <ul>
-            <li>Use a clear image of one object on a plain background for the best result.</li>
-            <li>PNG, JPG, and WEBP up to 10 MB are accepted.</li>
-            <li>Each asset is priced per asset, whatever the image size.</li>
+            <li>Upload a PNG, JPEG or WebP up to 10 MB, or paste a public https image link. Uploads are checked by their file contents, not their name.</li>
+            <li>A clear image of one object on a plain background works best.</li>
+            <li>Each asset has one price, whatever the image size.</li>
           </ul>
-        </section>
-
-        <section class="doc-sec" id="free-outputs">
-          <h2>Free outputs</h2>
-          <p>A wallet holding at least <strong>1,000 $TSRA</strong> gets <strong>50 images and 2 videos free every UTC day</strong> in the Playground. The allowance resets at 00:00 UTC and does not roll over.</p>
-          <p>Your holding is read when you make an output, so the allowance follows your balance in real time. Free outputs never touch your credits.</p>
+          <p>Over the API, upload with <code class="i">POST /v1/uploads</code> (the raw image as the body) and pass the returned <code class="i">url</code> as <code class="i">image_url</code>.</p>
         </section>
 
         <section class="doc-sec" id="rent-gpu">
           <h2>Rent a GPU</h2>
-          <p>A rental gives you a whole NVIDIA GPU as an instance with SSH and Jupyter, from an RTX 2000 Ada to a B300. It is billed by the second in credits.</p>
+          <p>A rental gives you a whole NVIDIA GPU as an instance with SSH and Jupyter, through Runpod. It is billed by the second in credits. The GPUs you can pick, and their rates, come live from the provider.</p>
           <ol class="steps">
             <li>Add your public key in <a href="ssh-keys.html">SSH keys</a>.</li>
-            <li>Choose a GPU in the <a href="marketplace.html">Marketplace</a>, or let <code class="i">tensora/auto</code> choose for you.</li>
+            <li>Choose a GPU in the <a href="marketplace.html">Marketplace</a>. Each one shows its VRAM and hourly rate.</li>
             <li>Press <strong>Rent</strong>. When the instance is ready, connect with the SSH command shown in <a href="instances.html">My instances</a>.</li>
           </ol>
           <div id="sshCode"></div>
-          <h3>Routing with tensora/auto</h3>
-          <p>Tell <code class="i">tensora/auto</code> how much VRAM you need and what matters most — <strong>cheapest</strong>, <strong>fastest</strong>, or <strong>secure</strong> (isolated, audited hosts only) — and it picks the best available GPU that fits.</p>
           <h3>Safety nets</h3>
           <ul>
-            <li><strong>Refund if it fails.</strong> If a GPU does not start, you are moved to another one or your credits come back.</li>
-            <li><strong>Idle stop.</strong> An instance with no GPU activity for the idle window you set (default 30 minutes) stops on its own.</li>
+            <li><strong>No charge if it never starts.</strong> A pod that does not start within 10 minutes is terminated and you pay nothing for it.</li>
+            <li><strong>Idle stop.</strong> An instance with almost no GPU activity for 30 minutes stops on its own.</li>
+            <li><strong>Empty balance or budget.</strong> An instance stops when your credits or the agent's budget run out.</li>
             <li><strong>Disk is temporary.</strong> The disk is wiped when a rental ends. Keep data you need in your own storage.</li>
           </ul>
+          <p>Saving a preference (cheapest, fastest or secure) in Settings works today; using it to pick a GPU for you automatically is <a href="roadmap.html">coming next</a>.</p>
         </section>
 
         <section class="doc-sec" id="serverless">
           <h2>Serverless</h2>
-          <p>Serverless runs your own model — from Hugging Face or your own container image — behind one HTTPS endpoint. GPUs start when requests arrive and stop when they end, so an idle model costs nothing.</p>
+          <p>Serverless runs your own model behind one endpoint on Runpod Serverless. Workers start when jobs arrive and scale back to zero when idle, so an endpoint with no traffic costs nothing.</p>
           <ol class="steps">
-            <li>Open <a href="serverless.html">Serverless</a> and press <strong>New endpoint</strong>.</li>
-            <li>Give it a Hugging Face model ID or a container image, choose a GPU, and set minimum and maximum workers.</li>
-            <li>Call the endpoint with your API key. Every request is billed per second and gets an onchain receipt.</li>
+            <li>Open <a href="serverless.html">Serverless</a>. Choose a Hugging Face model (served with Runpod's official vLLM worker) or your own public worker image, a GPU pool, and up to 3 workers.</li>
+            <li>Send jobs with your API key to <code class="i">POST /v1/serverless/{id}/run</code> (returns a job id) or <code class="i">/runsync</code> (waits for the result).</li>
+            <li>Poll <code class="i">GET /v1/serverless/jobs/{job}</code>. Finished jobs show the execution time, the charge and a receipt.</li>
           </ol>
+          <p>You pay for each job's execution seconds (rounded up, at least 1) at the pool's rate shown before you deploy. A balance that covers about one minute is needed to submit a job, and agent budgets apply. The first job on a new model can take several minutes while the model downloads.</p>
         </section>
 
         <section class="doc-sec" id="api">
@@ -177,8 +175,8 @@
             <tbody>
               <tr><td>Base URL</td><td><code class="i">https://entertensora.com/v1</code></td></tr>
               <tr><td>Auth header</td><td><code class="i">Authorization: Bearer tsra_live_…</code></td></tr>
-              <tr><td>Format</td><td>JSON in, JSON out</td></tr>
-              <tr><td>Rate limit</td><td>600 requests per minute per key</td></tr>
+              <tr><td>Format</td><td>JSON in, JSON out (uploads take the raw image)</td></tr>
+              <tr><td>Rate limit</td><td>120 requests per minute per key</td></tr>
             </tbody>
           </table>
           <h3>Endpoints</h3>
@@ -187,11 +185,14 @@
             <tbody>
               <tr><td><span class="method m-get">GET</span></td><td><code class="i">/models</code></td><td>List models and prices</td></tr>
               <tr><td><span class="method m-post">POST</span></td><td><code class="i">/outputs</code></td><td>Make an output</td></tr>
-              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/outputs/{id}</code></td><td>Get an output and its file URL</td></tr>
-              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/gpus</code></td><td>List GPUs, rates, and availability</td></tr>
-              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/rentals</code></td><td>Start a rental</td></tr>
-              <tr><td><span class="method m-del">DELETE</span></td><td><code class="i">/rentals/{id}</code></td><td>Stop a rental</td></tr>
-              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/balance</code></td><td>Credits and spend</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/outputs/{id}</code></td><td>Get an output and its file URLs</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/uploads</code></td><td>Upload an image for 3D</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/gpus</code></td><td>List GPUs, rates and availability</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/instances</code></td><td>Rent a GPU</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/instances/{id}/stop</code></td><td>Stop an instance</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/serverless</code></td><td>Deploy a serverless endpoint</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/serverless/{id}/run</code></td><td>Submit a serverless job</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/balance</code></td><td>Your credits</td></tr>
               <tr><td><span class="method m-get">GET</span></td><td><code class="i">/receipts/{id}</code></td><td>A receipt with its Merkle proof</td></tr>
             </tbody>
           </table>
@@ -202,64 +203,62 @@
             <div class="pane-c" data-code="js"></div>
             <div class="pane-c" data-code="py"></div>
           </div>
-          <p>Errors use standard HTTP codes with a JSON body: <code class="i">{"error": {"code": "insufficient_credits", "message": "…"}}</code>.</p>
+          <p>Errors use standard HTTP codes with a JSON body: <code class="i">{"error": {"code": "insufficient_credits", "message": "…"}}</code>. A provider that is not connected yet answers <code class="i">503 provider_not_configured</code>.</p>
         </section>
 
         <section class="doc-sec" id="mcp">
           <h2>MCP server</h2>
-          <p>Connect an agent once over the Model Context Protocol and it can make outputs, rent and stop GPUs, and check its spend on its own — always inside the budget you set.</p>
+          <p>Connect an agent over the Model Context Protocol (streamable HTTP) and it can make outputs, rent and stop GPUs, and check its balance on its own, always inside the budget of its API key.</p>
           <div id="mcpCode"></div>
-          <p>Tools exposed: <code class="i">list_models</code>, <code class="i">make_output</code>, <code class="i">list_gpus</code>, <code class="i">rent_gpu</code>, <code class="i">stop_rental</code>, <code class="i">get_balance</code>.</p>
-        </section>
-
-        <section class="doc-sec" id="skill">
-          <h2>Tensora skill</h2>
-          <p>The Tensora skill is a small instruction pack for coding agents. Install it once and any compatible agent knows how to call Tensora, pick a model, and stay within its budget.</p>
-          <div id="skillCode"></div>
+          <p>Tools: <code class="i">get_balance</code>, <code class="i">list_models</code>, <code class="i">create_output</code>, <code class="i">get_output</code>, <code class="i">list_gpus</code>, <code class="i">rent_gpu</code>, <code class="i">list_instances</code>, <code class="i">stop_instance</code>.</p>
         </section>
 
         <section class="doc-sec" id="x402">
           <h2>x402</h2>
-          <p><a href="https://www.x402.org/" target="_blank" rel="noopener">x402</a> lets an agent pay for a single request with a signature, with no account, no API key, and no gas.</p>
+          <p><a href="https://www.x402.org/" target="_blank" rel="noopener">x402</a> lets an agent pay for a single output with a USDC signature, without an account or API key. Payments settle in USDC on HyperEVM through an x402 facilitator.</p>
           <ol class="steps">
-            <li>The agent calls an endpoint without credentials.</li>
-            <li>Tensora answers <code class="i">402 Payment Required</code> with the price and the payment details.</li>
-            <li>The agent signs one USDC authorization for that exact amount and repeats the call with an <code class="i">X-PAYMENT</code> header.</li>
-            <li>Tensora settles the payment on Hyperliquid and returns <code class="i">200</code> with the output in the same response.</li>
+            <li>The agent calls <code class="i">POST /v1/x402/outputs</code> without credentials.</li>
+            <li>Tensora answers <code class="i">402 Payment Required</code> with the price and payment details in the <code class="i">PAYMENT-REQUIRED</code> header.</li>
+            <li>The agent signs one USDC authorization for that amount and repeats the call with the signed payment header.</li>
+            <li>Tensora verifies and settles the payment through the facilitator, then starts the output.</li>
           </ol>
           <div id="x402Code"></div>
+          <p>x402 is available only when the operator has configured a facilitator; otherwise the endpoint answers <code class="i">503</code>.</p>
         </section>
 
-        <section class="doc-sec" id="earn">
-          <h2>Earn</h2>
-          <p>Earn sends HYPE on Hyperliquid to every wallet that holds $TSRA, split pro rata by how much each wallet holds at the snapshot. Top-ups are funded from protocol revenue and posted publicly in <a href="analytics.html">Analytics</a> with their transactions.</p>
+        <section class="doc-sec" id="token">
+          <h2>$TSRA token</h2>
+          <p>$TSRA has <strong>not launched</strong>, and no contract address has been published. Until it is, every token feature is switched off on the server. Do not trust any address you see elsewhere.</p>
+          <p>Planned once the token launches, and not live today:</p>
           <ul>
-            <li>No staking or claiming: HYPE arrives in your wallet directly.</li>
-            <li>Wallets on the exclusion list (the credits contract, liquidity pools, and the dead address) are skipped.</li>
+            <li><strong>Pay with $TSRA</strong>, with the tokens behind used credits burned on a schedule.</li>
+            <li><strong>Earn</strong>: HYPE shared with holders, split by holdings.</li>
+            <li><strong>Free daily outputs</strong> in the Playground for holders.</li>
           </ul>
+          <p>Details such as amounts and schedules will be published in these docs and the <a href="changelog.html">changelog</a> before anything goes live.</p>
         </section>
 
         <section class="doc-sec" id="receipts">
           <h2>Receipts</h2>
-          <p>Every output and rental produces a signed receipt: what ran, for how long, and what it cost. Each UTC hour, all receipts are hashed into a Merkle tree and its root is posted to Hyperliquid. Anyone can check that a receipt was included.</p>
+          <p>Every charge and deposit produces a receipt: what ran, for how long, and what it cost. The receipt's leaf is the SHA-256 of its canonical JSON. Every UTC hour, the hour's leaves are sealed into an OpenZeppelin <code class="i">StandardMerkleTree</code> and the root is saved. Posting those roots onchain is <a href="roadmap.html">coming next</a>; until then the roots are published by the API.</p>
           <ol class="steps">
-            <li>Fetch the receipt and its proof from <code class="i">GET /receipts/{id}</code> or the <a href="receipts.html">Receipts</a> page.</li>
-            <li>Hash the receipt, then fold in each sibling hash from the proof.</li>
-            <li>Compare the result with the root posted for that hour.</li>
+            <li>Fetch the receipt, its proof and its hour's root from <code class="i">GET /v1/receipts/{id}</code> or the <a href="receipts.html">Receipts</a> page. A receipt from the current hour has no proof yet.</li>
+            <li>Compute the leaf from the receipt body, then check the proof against the root.</li>
+            <li>Or send it to <code class="i">POST /v1/receipts/verify</code>.</li>
           </ol>
           <div id="receiptCode"></div>
         </section>
 
         <section class="doc-sec" id="support">
           <h2>Support</h2>
-          <p>The Support button on every page answers from these docs. Once you sign in, it can also read your credits, instances, outputs, and receipts to help with your account. For anything else, email <a href="mailto:support@entertensora.com" data-cfg-mail>support@entertensora.com</a>.</p>
+          <p>The Support button on every page answers common questions from these docs. It does not read your account. For anything else, email <a href="mailto:support@entertensora.com" data-cfg-mail>support@entertensora.com</a>.</p>
         </section>
 
         <section class="doc-sec" id="contracts">
-          <h2>Contracts</h2>
-          <p>Always confirm addresses here before you send funds. The values below are placeholders until launch.</p>
+          <h2>Addresses</h2>
+          <p>Always confirm addresses here before you send funds. The treasury shown below comes live from the server when you are on entertensora.com.</p>
           <table>
-            <thead><tr><th>Contract</th><th>Network</th><th>Address</th></tr></thead>
+            <thead><tr><th>What</th><th>Network</th><th>Address</th></tr></thead>
             <tbody id="contractRows"></tbody>
           </table>
         </section>
@@ -267,27 +266,28 @@
         <section class="doc-sec" id="faq">
           <h2>FAQ</h2>
           <h3>Do I need an account?</h3><p>No. Your wallet is your account.</p>
-          <h3>What happens to my data after a rental?</h3><p>The instance disk is wiped when the rental ends. Outputs you make are kept until you delete them.</p>
-          <h3>Can I get my credits back?</h3><p>Yes. Unused credits can be refunded to the wallet that bought them from Billing.</p>
-          <h3>Which GPUs are available?</h3><p>28 NVIDIA GPUs from 16 GB to 288 GB of VRAM. Live availability is shown in the <a href="marketplace.html">Marketplace</a>.</p>
-          <h3>Is there a minimum rental?</h3><p>No. Billing is per second with no minimum term.</p>
+          <h3>What happens to my data after a rental?</h3><p>The instance disk is wiped when the rental ends. Outputs you make stay in your list; their files are hosted by the model provider.</p>
+          <h3>Can I get my credits back?</h3><p>Yes. Request a refund of unused credits in Billing. The team reviews it and pays it out in USDC.</p>
+          <h3>Which GPUs are available?</h3><p>Whatever the GPU provider has available right now, with live rates in the <a href="marketplace.html">Marketplace</a>.</p>
+          <h3>Is there a minimum rental?</h3><p>No term, but your balance must cover about 10 minutes to start an instance. Billing is per second.</p>
+          <h3>Is $TSRA live?</h3><p>No. See <a href="#token">$TSRA token</a>.</p>
         </section>
 
         <section class="doc-sec" id="glossary">
           <h2>Glossary</h2>
           <dl>
             <dt>Credit</dt><dd>The prepaid unit of Tensora. One credit covers $1 of listed prices.</dd>
-            <dt>Output</dt><dd>One image, clip, voice file, or 3D asset made by a model.</dd>
+            <dt>Output</dt><dd>One image, clip, voice file or 3D asset made by a model.</dd>
             <dt>Instance</dt><dd>A rented GPU with its own SSH and Jupyter access.</dd>
-            <dt>tensora/auto</dt><dd>The router that picks a GPU for you by VRAM and priority.</dd>
+            <dt>Serverless endpoint</dt><dd>Your model behind one endpoint, with workers that scale to zero.</dd>
             <dt>x402</dt><dd>An open standard for paying per HTTP request with a signed authorization.</dd>
             <dt>MCP</dt><dd>Model Context Protocol, a standard way to give agents tools.</dd>
-            <dt>Receipt</dt><dd>A signed record of usage and cost, sealed hourly in a Merkle root on Hyperliquid.</dd>
-            <dt>Elysium</dt><dd>The network Tensora is built on, settling to Hyperliquid.</dd>
+            <dt>Receipt</dt><dd>A record of usage and cost, sealed hourly into a Merkle root.</dd>
+            <dt>Elysium</dt><dd>A Hyperliquid L2 (chain 99901) that settles to HyperEVM and uses HYPE for gas. Tensora deposits happen here.</dd>
           </dl>
           <div class="feedback">Was this page helpful?
             <button class="btn btn-line btn-sm" data-fb>Yes</button><button class="btn btn-line btn-sm" data-fb>No</button>
-            <span style="margin-left:auto">Last updated Dec 1, 2026</span>
+            <span style="margin-left:auto">Last updated Dec 2, 2026</span>
           </div>
         </section>
       </article>
@@ -314,16 +314,21 @@
 
   put("sshCode", `ssh root@203.0.113.24 -p 22041\n# Jupyter is served on port 8888 of the same host`, "bash");
   put("curl", `curl https://entertensora.com/v1/outputs \\\n  -H "Authorization: Bearer $TSRA_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model": "flux-schnell", "prompt": "a glass cube in mint light"}'`, "bash");
-  put("js", `const res = await fetch("https://entertensora.com/v1/outputs", {\n  method: "POST",\n  headers: {\n    "Authorization": \`Bearer \${process.env.TENSORA_KEY}\`,\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ model: "flux-schnell", prompt: "a glass cube in mint light" })\n});\nconst output = await res.json(); // { id, status, url, cost }`, "js");
-  put("py", `import os, requests\n\nres = requests.post(\n    "https://entertensora.com/v1/outputs",\n    headers={"Authorization": f"Bearer {os.environ['TENSORA_KEY']}"},\n    json={"model": "flux-schnell", "prompt": "a glass cube in mint light"},\n)\nprint(res.json())  # {'id': ..., 'status': ..., 'url': ..., 'cost': ...}`, "python");
+  put("js", `const res = await fetch("https://entertensora.com/v1/outputs", {\n  method: "POST",\n  headers: {\n    "Authorization": \`Bearer \${process.env.TENSORA_KEY}\`,\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ model: "flux-schnell", prompt: "a glass cube in mint light" })\n});\nconst output = await res.json(); // { id, status, credits }  then poll GET /v1/outputs/{id}`, "js");
+  put("py", `import os, requests\n\nres = requests.post(\n    "https://entertensora.com/v1/outputs",\n    headers={"Authorization": f"Bearer {os.environ['TENSORA_KEY']}"},\n    json={"model": "flux-schnell", "prompt": "a glass cube in mint light"},\n)\nprint(res.json())  # {'id': ..., 'status': ..., 'credits': ...}  then poll GET /v1/outputs/{id}`, "python");
   put("mcpCode", `{\n  "mcpServers": {\n    "tensora": {\n      "url": "https://entertensora.com/mcp",\n      "headers": { "Authorization": "Bearer tsra_live_..." }\n    }\n  }\n}`, "json");
-  put("skillCode", `npx tensora-skill install\n# then ask your agent: "make four images of a neon wave with Tensora"`, "bash");
-  put("x402Code", `→ POST /v1/outputs {"model":"flux-schnell","prompt":"..."}\n← 402 Payment Required\n  {"price":"0.0042","asset":"USDC","network":"hyperliquid","payTo":"0x000…"}\n\n→ POST /v1/outputs\n  X-PAYMENT: <base64 signed USDC authorization>\n← 200 OK\n  X-PAYMENT-RESPONSE: <settlement tx>\n  {"id":"out_8f2c","url":"https://v3.fal.media/files/…/out_8f2c.png"}`, "http");
-  put("receiptCode", `import { keccak256 } from "viem";\n\n// receipt: the JSON receipt, proof: array of sibling hashes, root: hourly root\nfunction verify(receipt, proof, root) {\n  let h = keccak256(new TextEncoder().encode(JSON.stringify(receipt)));\n  for (const sib of proof) {\n    h = h < sib ? keccak256(h + sib.slice(2)) : keccak256(sib + h.slice(2));\n  }\n  return h === root;\n}`, "js");
+  put("x402Code", `→ POST /v1/x402/outputs {"model":"flux-schnell","prompt":"..."}\n← 402 Payment Required\n  PAYMENT-REQUIRED: <base64 JSON: scheme "exact", network "eip155:999", asset USDC, amount, payTo>\n\n→ POST /v1/x402/outputs (same body)\n  PAYMENT-SIGNATURE: <base64 signed USDC authorization>\n← 202 Accepted\n  PAYMENT-RESPONSE: <base64 settlement result>\n  {"id":"out_…","status":"queued"}`, "http");
+  put("receiptCode", `import { StandardMerkleTree } from "@openzeppelin/merkle-tree";\nimport { createHash } from "node:crypto";\n\n// canonical JSON: keys sorted at every level, no spaces\nconst canon = v => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]"\n  : v && typeof v === "object" ? "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}"\n  : JSON.stringify(v);\n\nconst r = await (await fetch("https://entertensora.com/v1/receipts/rcp_…")).json();\nconst leaf = "0x" + createHash("sha256").update(canon(r.body)).digest("hex");\nconsole.log(leaf === r.leaf && StandardMerkleTree.verify(r.root, ["bytes32"], [leaf], r.proof));`, "js");
 
-  $("#contractRows").innerHTML = [
-    ["Credits", "Hyperliquid"], ["$" + CONFIG.TICKER + " token", "Hyperliquid"], ["Receipts root", "Hyperliquid"], ["Earn distributor", "Hyperliquid"], ["Serverless registry", "Elysium"]
-  ].map(([n, net], i) => `<tr><td>${n}</td><td>${net}</td><td><code class="i">0x000…${String(i + 1).padStart(4, "0")}</code> <button class="btn btn-line btn-sm" data-copy="0x000…${String(i + 1).padStart(4, "0")}" style="margin-left:6px">Copy</button></td></tr>`).join("");
+  const rows = [
+    ["USDC", "Elysium (99901)", "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65", "Circle-listed USDC on Elysium"],
+    ["Treasury (deposits)", "Elysium (99901)", null, "Set by the operator"],
+    ["$" + CONFIG.TICKER + " token", "—", null, "Not launched"],
+    ["Receipt roots contract", "Elysium", null, "Coming next"]
+  ];
+  const drawRows = () => { $("#contractRows").innerHTML = rows.map(([n, net, a, note]) => `<tr><td>${n}</td><td>${net}</td><td>${a ? `<code class="i" style="word-break:break-all">${a}</code> <button class="btn btn-line btn-sm" data-copy="${a}" style="margin-left:6px">Copy</button>` : `<span class="muted">${note}</span>`}</td></tr>`).join(""); };
+  drawRows();
+  if (V.ready) V.ready.then(() => { if (V.live && V.config && V.config.chain) { if (V.config.chain.usdc) rows[0][2] = V.config.chain.usdc; if (V.config.chain.treasury) rows[1][2] = V.config.chain.treasury; drawRows(); } }).catch(() => {});
 
   // code tabs
   $$("[data-tabs]").forEach(t => t.addEventListener("click", e => {

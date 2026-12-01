@@ -58,6 +58,30 @@ export function falClient(cfg, fetchImpl = fetch) {
       need();
       return call(cancelUrl, { method: "PUT" });
     },
+    /**
+     * Upload a file to fal storage and return its public https URL.
+     * Same two-step flow as the official @fal-ai/client (v1.11.0, src/storage.js):
+     *   1. POST {FAL_REST_URL}/storage/upload/initiate?storage_type=fal-cdn-v3  { content_type, file_name }
+     *      with "Authorization: Key $FAL_KEY"  ->  { upload_url, file_url }
+     *   2. PUT bytes to upload_url with the same Content-Type.
+     * Files up to 90 MB use this single-shot flow (multipart is only for larger files).
+     */
+    async upload(bytes, contentType, fileName) {
+      need();
+      const init = await call(`${cfg.FAL_REST_URL.replace(/\/$/, "")}/storage/upload/initiate?storage_type=fal-cdn-v3`, {
+        method: "POST",
+        body: JSON.stringify({ content_type: contentType, file_name: fileName }),
+      });
+      if (!init.ok || !init.body?.upload_url || !init.body?.file_url) throw err.provider("fal.ai", `upload initiate failed (${init.status})`, init.body);
+      let put;
+      try {
+        put = await fetchImpl(init.body.upload_url, { method: "PUT", body: bytes, headers: { "Content-Type": contentType } });
+      } catch (e) {
+        throw err.provider("fal.ai", "upload network error", { message: String(e.message || e) });
+      }
+      if (!put.ok) throw err.provider("fal.ai", `upload failed (${put.status})`);
+      return init.body.file_url;
+    },
   };
 }
 

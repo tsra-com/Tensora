@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Billing — Tensora</title>
-<meta name="description" content="Buy Tensora credits with USDC, HYPE, kHYPE, or $TSRA on Hyperliquid, and review deposits, charges, and refunds.">
+<meta name="description" content="Buy Tensora credits with USDC or HYPE on Elysium, and review deposits, charges, and refunds.">
 <link rel="canonical" href="https://entertensora.com/billing.html">
 <meta property="og:url" content="https://entertensora.com/billing.html">
 <meta property="og:image" content="https://entertensora.com/assets/og.jpg">
@@ -12,7 +12,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Billing — Tensora">
-<meta property="og:description" content="Buy Tensora credits with USDC, HYPE, kHYPE, or $TSRA on Hyperliquid, and review deposits, charges, and refunds.">
+<meta property="og:description" content="Buy Tensora credits with USDC or HYPE on Elysium, and review deposits, charges, and refunds.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +60,7 @@
         <div class="buy">
           <div class="card rv">
             <h3>Buy credits</h3>
-            <p class="small" style="margin-bottom:18px">Pay on Hyperliquid. Your wallet signs one transaction and the credits land once it is confirmed.</p>
+            <p class="small" style="margin-bottom:18px">Pay on Elysium, the Hyperliquid L2. Your wallet sends one transaction and the credits land after it is confirmed.</p>
             <div class="field">
               <label>Pay with</label>
               <div class="seg" id="paySeg">
@@ -89,7 +89,7 @@
               <dt>Network fee</dt><dd>≈ 0.0004 HYPE</dd>
               <dt>Balance after</dt><dd id="after">95.66</dd>
             </dl>
-            <div class="callout mt2" style="margin-bottom:0"><svg class="ico"><use href="#i-info"/></svg><span class="small">Swaps for HYPE and kHYPE settle at the lower of spot and the 30-minute average. $TSRA used for credits is burned every hour.</span></div>
+            <div class="callout mt2" style="margin-bottom:0"><svg class="ico"><use href="#i-info"/></svg><span class="small">Demo preview. On entertensora.com you can pay with USDC or HYPE on Elysium; kHYPE, UBTC and $TSRA are not accepted yet.</span></div>
           </div>
         </div>
 
@@ -119,7 +119,7 @@
   });
 
   /* demo rates: units of token per 1 USDC */
-  const RATES = { USDC: [1, 'Sent straight to the credits contract. No swap.'], HYPE: [1 / 34.2, 'Swapped to USDC in the same transaction. Unused HYPE comes back.'], kHYPE: [1 / 35.1, 'kHYPE is swapped to USDC in the same transaction.'], TENSORA: [1 / 0.00058, 'Priced at the lower of spot and the 30-minute average. Burned hourly once used.'] };
+  const RATES = { USDC: [1, 'Sent to the treasury on Elysium and checked onchain.'], HYPE: [1 / 34.2, 'Sent to the treasury on Elysium, priced at the Hyperliquid mid minus 2% when you claim.'], kHYPE: [1 / 35.1, 'Not accepted yet (coming later).'], TENSORA: [1 / 0.00058, 'Not available: $TSRA has not launched.'] };
   let tok = 'USDC';
   const amt = document.getElementById('amt'), buyBtn = document.getElementById('buyBtn');
   function calc() {

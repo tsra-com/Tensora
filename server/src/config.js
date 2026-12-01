@@ -77,6 +77,28 @@ const schema = z.object({
   X402_PAY_TO: addr,
   X402_MAX_TIMEOUT_SECONDS: num(120),
 
+  // HYPE deposits (native gas token on Elysium: https://elysium.kinetiq.xyz/docs/connecting-to-elysium).
+  // Priced with Hyperliquid's public info API allMids
+  // (https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint), minus a haircut.
+  HYPE_DEPOSITS_ENABLED: bool.default(true),
+  HYPERLIQUID_INFO_URL: str("https://api.hyperliquid.xyz/info"),
+  HYPE_PRICE_KEY: str("HYPE"),
+  HYPE_PRICE_HAIRCUT: num(0.02),
+
+  // User uploads (images for 3D / image-to-video) go to fal storage. Same FAL_KEY.
+  FAL_REST_URL: str("https://rest.fal.ai"),
+  UPLOAD_MAX_MB: num(10),
+
+  // Runpod Serverless (same RUNPOD_API_KEY). Jobs run on https://api.runpod.ai/v2/{endpoint}/...
+  RUNPOD_SERVERLESS_URL: str("https://api.runpod.ai"),
+  RUNPOD_VLLM_IMAGE: str("runpod/worker-v1-vllm:v2.32.1"),
+  // Charged per execution second = pool $/hr x SERVERLESS_MARKUP / 3600. Runpod also bills idle and cold-start
+  // seconds that a job does not report, so keep this well above GPU_MARKUP.
+  SERVERLESS_MARKUP: num(2.2),
+  SERVERLESS_MAX_WORKERS: num(3),
+  SERVERLESS_MAX_ENDPOINTS_PER_USER: num(3),
+  SERVERLESS_MIN_BALANCE_SECONDS: num(60), // balance must cover this many seconds to submit a job
+
   RECEIPTS_CONTRACT: addr, // phase 2: onchain registry for hourly roots
   RATE_LIMIT_PER_MIN: num(120),
   JOBS_ENABLED: bool.default(true),
@@ -103,5 +125,6 @@ export function loadConfig(env = process.env) {
   c.tokenLaunched = Boolean(c.TOKEN_ADDRESS);
   c.x402Enabled = Boolean(c.X402_FACILITATOR_URL && c.X402_PAY_TO && c.X402_ASSET);
   c.depositsEnabled = Boolean(c.CHAIN_RPC_URL && c.USDC_ADDRESS && c.TREASURY_ADDRESS);
+  c.hypeDepositsEnabled = Boolean(c.HYPE_DEPOSITS_ENABLED && c.CHAIN_RPC_URL && c.TREASURY_ADDRESS);
   return c;
 }

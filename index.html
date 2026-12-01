@@ -453,7 +453,7 @@ footer{padding:60px 0 30px}
   <div class="wrap">
     <div class="rv">
       <h1>Compute, settled<br>on <span class="grad">Hyperliquid</span></h1>
-      <p>The onchain GPU cloud built on Elysium. Top up with USDC, HYPE, kHYPE, or $<span data-cfg="TICKER">TSRA</span>, and <span data-cfg="NAME">Tensora</span> sends every output and rental to the lowest-priced GPU that can run it. Made for people and for their agents.</p>
+      <p>The onchain GPU cloud on Elysium, the Hyperliquid L2. Top up with USDC or HYPE, then make AI images, video, voice and 3D per output, or rent a whole GPU billed by the second. Made for people and for their agents.</p>
       <a href="overview.html" class="btn btn-dark" style="padding:11px 17px">Open dashboard</a>
     </div>
     <canvas id="gpu" class="rv"></canvas>
@@ -505,8 +505,8 @@ footer{padding:60px 0 30px}
       <!-- pane: routing -->
       <div class="pane">
         <div class="box box-pad">
-          <div class="lbl" style="margin-bottom:12px">tensora/auto</div>
-          <p style="font-size:14px;color:var(--ink-2);line-height:1.55;margin-bottom:14px">Reads how much VRAM the job needs, then picks the lowest-priced GPU with room for it.</p>
+          <div class="lbl" style="margin-bottom:12px">Pick a GPU · auto-pick coming next</div>
+          <p style="font-size:14px;color:var(--ink-2);line-height:1.55;margin-bottom:14px">Choose a GPU by its VRAM and hourly rate. Automatic picking from the VRAM a job needs is coming next.</p>
           <div class="list-row" style="padding:12px 0"><span style="color:var(--ink-2)">Needs</span><span class="price autoNeed">20 GB</span></div>
           <div class="list-row" style="padding:12px 0"><span style="color:var(--ink-2)">Picks</span><span class="price autoPick">RTX A4500</span></div>
           <div class="list-row" style="padding:12px 0"><span style="color:var(--ink-2)">Rate</span><span class="price autoRate"><span class="strike">$0.25</span>$0.17 / hr</span></div>
@@ -514,9 +514,9 @@ footer{padding:60px 0 30px}
         </div>
         <div class="box box-pad">
           <div class="lbl" style="margin-bottom:16px">Ways to pay</div>
-          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-coin"/></svg>USDC on Hyperliquid<span class="price" style="color:var(--ink-2)">Credits</span></div>
-          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-hl"/></svg>HYPE / kHYPE<span class="price" style="color:var(--ink-2)">Swapped in</span></div>
-          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#logo"/></svg>$<span data-cfg="TICKER">TSRA</span><span class="price" style="color:var(--ink-2)">Burned hourly</span></div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-coin"/></svg>USDC on Elysium<span class="price" style="color:var(--ink-2)">Credits</span></div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-hl"/></svg>HYPE on Elysium<span class="price" style="color:var(--ink-2)">Priced at the mid</span></div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#logo"/></svg>$<span data-cfg="TICKER">TSRA</span><span class="price" style="color:var(--ink-2)">After launch</span></div>
           <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-bolt"/></svg>x402 per request<span class="price" style="color:var(--ink-2)">No gas</span></div>
         </div>
       </div>
@@ -540,7 +540,7 @@ footer{padding:60px 0 30px}
     <div class="center rv">
       <span class="eyebrow grad">Routing</span>
       <h2 class="h2">Every route lands on <span class="grad">the right GPU</span></h2>
-      <p class="lead">Pay from any route on Hyperliquid. <span data-cfg="NAME">Tensora</span> finds the lowest-priced GPU that fits, shuts it down when it goes quiet, and refunds you if it never boots.</p>
+      <p class="lead">Pay with USDC or HYPE on Elysium. <span data-cfg="NAME">Tensora</span> stops a GPU when it goes quiet or your credits run out, and charges nothing if it never boots.</p>
     </div>
 
     <div class="group-t rv">Ways to pay</div>
@@ -548,49 +548,49 @@ footer{padding:60px 0 30px}
       <div class="b s4 rv">
         <div class="vis"><div class="digits" id="digits"></div></div>
         <h4>USDC from a wallet</h4>
-        <p>Send USDC on Hyperliquid and it turns into <span data-cfg="NAME">Tensora</span> credits: a single balance for outputs and rentals.</p>
+        <p>Send USDC on Elysium and it turns into <span data-cfg="NAME">Tensora</span> credits: a single balance for outputs and rentals.</p>
       </div>
       <div class="b s2 rv">
         <div class="vis"><div class="flow"><span class="wire"></span>
           <span class="chip" id="c402"><span class="code402">402</span> Payment required</span>
           <span class="chip ok dim" id="c200"><svg class="ico"><use href="#i-check"/></svg>200 Output ready</span></div></div>
         <h4>x402 per request</h4>
-        <p>An agent pays for each output or rental with a single signature. No account, no API key, no gas.</p>
+        <p>An agent pays for one output with a single USDC signature on HyperEVM. No account and no API key.</p>
       </div>
       <div class="b s2 rv">
         <div class="vis"><div class="swap">
-          <div class="col"><span class="coin">HYPE</span><span class="coin">kHYPE</span><span class="coin">UBTC</span></div>
+          <div class="col"><span class="coin">HYPE</span><span class="coin" style="opacity:.4" title="Coming later">kHYPE</span><span class="coin" style="opacity:.4" title="Coming later">UBTC</span></div>
           <div class="line"><i></i></div>
           <div class="node"><svg class="ico"><use href="#i-swap"/></svg></div>
           <div class="line"><i style="animation-delay:1.1s"></i></div>
           <span class="coin">USDC</span>
         </div></div>
-        <h4>Pay with HYPE, kHYPE, and UBTC</h4>
-        <p>Spend what is already in your wallet. It is swapped to USDC on the way in.</p>
+        <h4>Pay with HYPE</h4>
+        <p>Send HYPE from your wallet. It is priced with the Hyperliquid mid price when you claim it. kHYPE and UBTC are coming later.</p>
       </div>
       <div class="b s2 rv">
         <div class="vis" style="align-items:flex-end;min-height:150px">
           <span class="arc"></span><span class="arc a2"></span>
           <div class="orbit"><i style="left:50%;top:0"></i><i style="left:6%;top:30%"></i><i style="right:6%;top:30%"></i><i style="left:20%;top:8%"></i></div>
           <div class="orbit o2"><i style="left:50%;top:0"></i><i style="left:12%;top:20%"></i><i style="right:12%;top:20%"></i></div>
-          <span class="tag" style="position:absolute;top:0;left:50%;transform:translateX(-50%)">2.1% a year</span>
+          <span class="tag" style="position:absolute;top:0;left:50%;transform:translateX(-50%)">Planned</span>
           <div class="coin" style="position:relative;z-index:2;width:46px;height:46px"><svg class="ico" style="width:22px;height:22px"><use href="#i-hl"/></svg></div>
         </div>
         <h4>Staking yield as compute</h4>
-        <p>Deposit kHYPE and keep it. Its staking yield turns into GPU seconds.</p>
+        <p>Planned: deposit kHYPE and keep it while its staking yield pays for GPU seconds. Not live yet.</p>
       </div>
       <div class="b s2 rv">
-        <div class="vis" style="flex-direction:column;gap:16px"><div class="burn"><svg><use href="#logo"/></svg></div><span class="tag">Burns every hour</span></div>
+        <div class="vis" style="flex-direction:column;gap:16px"><div class="burn"><svg><use href="#logo"/></svg></div><span class="tag">After token launch</span></div>
         <h4>Pay with $<span data-cfg="TICKER">TSRA</span></h4>
-        <p>Pay in $<span data-cfg="TICKER">TSRA</span>. The tokens behind used credits are burned every hour.</p>
+        <p>Planned for after $<span data-cfg="TICKER">TSRA</span> launches: pay in $<span data-cfg="TICKER">TSRA</span>, and the tokens behind used credits are burned every hour.</p>
       </div>
     </div>
 
     <div class="group-t rv">Ways to run</div>
     <div class="bento">
       <div class="b s2 rv tall" style="justify-content:flex-start">
-        <h4>tensora/auto</h4>
-        <p>Reads the VRAM a rental needs and picks the lowest-priced GPU that fits.</p>
+        <h4>Pick by VRAM and rate</h4>
+        <p>Every GPU shows its VRAM and hourly rate, cheapest first. Automatic picking is coming next.</p>
         <div class="vis" style="margin:24px 0 0;align-items:flex-end"><div class="picker">
           <div class="r"><span>Needs</span><b class="autoNeed">20 GB</b></div>
           <div class="r"><span>Picks</span><b class="autoPick">RTX A4500</b></div>
@@ -604,8 +604,8 @@ footer{padding:60px 0 30px}
           <div class="mode"><div class="node"><svg class="ico"><use href="#i-bolt"/></svg></div>Fastest</div>
           <div class="mode"><div class="node"><svg class="ico"><use href="#i-shield"/></svg></div>Secure</div>
         </div></div>
-        <h4>Cheapest, fastest, or secure</h4>
-        <p>Tell it what matters most, and every rental follows that rule.</p>
+        <h4>Cheapest, fastest, or secure <span class="badge-s next">Next</span></h4>
+        <p>Save what matters most in Settings today. Using it to pick your GPU automatically is coming next.</p>
       </div>
       <div class="b s2 rv">
         <div class="vis"><div class="refund">
@@ -628,12 +628,12 @@ footer{padding:60px 0 30px}
       <div class="b s2 rv">
         <div class="hashes"><div class="col" id="hashes"></div></div>
         <div class="vis" style="margin-top:60px"><div class="receipt"><span class="tag" style="color:var(--dink);background:#2a3532">0x7a1e…c09b</span><div class="node" style="width:48px;height:48px"><svg class="ico"><use href="#i-doc"/></svg></div></div></div>
-        <h4>Receipts onchain</h4>
-        <p>A signed record of every GPU second you used and what it cost.</p>
+        <h4>Verifiable receipts</h4>
+        <p>A receipt for every charge, sealed hourly into a Merkle root you can verify. Posting roots onchain is next.</p>
       </div>
       <div class="b s4 rv" style="justify-content:flex-start">
-        <h4>A market for GPU seconds</h4>
-        <p>Wallets holding $<span data-cfg="TICKER">TSRA</span> resell GPU seconds they will not use, and buyers get the cheapest ones first.</p>
+        <h4>A market for GPU seconds <span class="badge-s plan">Planned</span></h4>
+        <p>An idea for after $<span data-cfg="TICKER">TSRA</span> launches: resell GPU seconds you will not use. Not built yet.</p>
         <div class="vis" style="margin:30px 0 0"><div class="market">
           <div class="seller"><span class="coin" style="width:52px;height:52px"><svg class="ico" style="width:20px;height:20px"><use href="#i-link"/></svg></span>Seller</div>
           <div class="line" style="margin:0 12px"><i></i></div>
@@ -750,13 +750,13 @@ footer{padding:60px 0 30px}
       <span class="eyebrow grad">GPUs</span>
       <h2 class="h2">Every GPU, one rate</h2>
       <p class="lead">From an RTX 2000 Ada for a weekend project to a B300 for your largest model, with one rate per GPU hour.</p>
-      <a href="marketplace.html" class="more" style="color:var(--dink)">See all 28 GPUs</a>
+      <a href="marketplace.html" class="more" style="color:var(--dink)">See every GPU</a>
       <div class="cells" id="gpuCells"></div>
     </div>
     <div class="center rv">
       <span class="eyebrow grad">Models and payments</span>
       <h2 class="h2">One balance for everything</h2>
-      <p class="lead">Ready models paid per output from your credits, topped up with USDC, HYPE, kHYPE, or $<span data-cfg="TICKER">TSRA</span> on Hyperliquid.</p>
+      <p class="lead">Ready models paid per output from your credits, topped up with USDC or HYPE on Elysium.</p>
       <a href="catalog.html" class="more" style="color:var(--dink)">See all models</a>
       <div class="cells" id="modelCells"></div>
     </div>
@@ -769,20 +769,20 @@ footer{padding:60px 0 30px}
     <div class="duo">
       <div class="wc rv" id="earn">
         <span class="eyebrow grad">Earn</span>
-        <h2 class="h2">Get paid in <span class="grad">HYPE</span></h2>
-        <p>Every wallet holding $<span data-cfg="TICKER">TSRA</span> receives HYPE on Hyperliquid, split by how much $<span data-cfg="TICKER">TSRA</span> each one holds.</p>
+        <h2 class="h2">Get paid in <span class="grad">HYPE</span> <span class="badge-s plan" style="vertical-align:middle">Planned</span></h2>
+        <p>After $<span data-cfg="TICKER">TSRA</span> launches, wallets holding it are planned to receive HYPE, split by how much each one holds. Earn is not live yet and nothing is paid today.</p>
       </div>
       <div class="wc rv" id="token">
         <span class="eyebrow grad">$<span data-cfg="TICKER">TSRA</span></span>
-        <h2 class="h2">Your $<span data-cfg="TICKER">TSRA</span> <span class="grad">unlocks free outputs</span></h2>
-        <p>A wallet holding 1,000 $<span data-cfg="TICKER">TSRA</span> gets 50 images and 2 videos free every UTC day in the Playground. Built on Elysium, settled on Hyperliquid.</p>
+        <h2 class="h2">Your $<span data-cfg="TICKER">TSRA</span> <span class="grad">unlocks free outputs</span> <span class="badge-s plan" style="vertical-align:middle">Planned</span></h2>
+        <p>Planned for after launch: holders get free daily outputs in the Playground. The token has not launched and its contract address is not published yet.</p>
         <div style="font-size:13px;font-weight:500;margin-top:22px">Contract address</div>
         <button class="ca" id="copyCa"><span id="caTxt"></span><svg class="ico"><use href="#i-copy"/></svg></button>
       </div>
     </div>
     <div class="stats4">
       <div class="st rv"><b>Per second</b><span>billing on every rental</span></div>
-      <div class="st rv"><b>Every hour</b><span>receipts sealed on Hyperliquid</span></div>
+      <div class="st rv"><b>Every hour</b><span>receipts sealed into a Merkle root</span></div>
       <div class="st rv"><b>30% off</b><span>every output and rental at launch</span></div>
       <div class="st rv"><b>Per output</b><span>pricing on every image, clip, voice file, and 3D asset</span></div>
     </div>
@@ -844,11 +844,11 @@ const MODELS = [
 const MORE_MODELS = [["P-Image","Image"],["FLUX.1 [dev]","Image"],["Qwen Image","Image"],["Seedream 4.0","Image"],["Pruna Video","Video"],["Seedance 2.5","Video"],["Chatterbox Turbo","Voice"]];
 const FAQ = [
   ["What is {N}?","An onchain GPU cloud for people and agents, built on Elysium and settled on Hyperliquid. It has two products: Models, which sells images, video, voice, and 3D assets per output, and GPU rental, which gives you a whole GPU with SSH and Jupyter billed per second."],
-  ["How do I pay?","Top up {N} credits with USDC, HYPE, kHYPE, or ${T} on Hyperliquid, 30% off at launch. Every output and rental takes its price from those credits."],
+  ["How do I pay?","Top up {N} credits with USDC or HYPE on Elysium, the Hyperliquid L2. During launch a credit costs 0.70 USDC, so everything is 30% off. Every output and rental takes its price from those credits."],
   ["What is a {N} credit?","One credit covers $1 of outputs and rentals at their listed prices. At launch a credit costs 0.70 USDC, which makes everything 30% off."],
   ["What comes with a rental?","An instance on the GPU you choose, with SSH and Jupyter. Its disk is wiped when the rental ends, so keep your data somewhere else."],
-  ["What is Earn?","Earn sends HYPE on Hyperliquid to every wallet holding ${T}, split by how much each wallet holds."],
-  ["Is ${T} live?","Replace this answer with your launch status. Once live, the contract address is shown in the ${T} section, ready to copy."],
+  ["What is Earn?","Earn is planned for after ${T} launches: holders would receive HYPE, split by how much each wallet holds. It is not live and nothing is paid today."],
+  ["Is ${T} live?","Not yet. The contract address has not been published. Until it is, every token feature (paying with ${T}, burns, Earn) is switched off. Only trust the address shown on this site once it appears."],
   ["When can I start?","Connect your wallet, top up credits, then make your first output in the Playground or rent a GPU in the Marketplace."]
 ];
 
@@ -1063,7 +1063,7 @@ function runTerm(id, lines, delay = 900) {
 }
 const agentLines = [
   '<span class="dim">→</span><span>POST /v1/outputs model=flux-schnell</span>',
-  '<span class="dim">←</span><span class="badge b402">402</span><span>Payment required: 0.0042 USDC on Hyperliquid</span>',
+  '<span class="dim">←</span><span class="badge b402">402</span><span>Payment required: 0.0042 USDC on HyperEVM</span>',
   '<span class="dim">→</span><span>POST /v1/outputs + signed USDC authorization</span>',
   '<span class="dim">←</span><span class="badge b200">200</span><span>Output ready, payment settled</span>'];
 runTerm('agentTerm', agentLines);
