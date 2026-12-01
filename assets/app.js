@@ -13,7 +13,7 @@ const CONFIG = {
   CHAIN: "Hyperliquid",
   BUILT_ON: "Elysium",
   SUPPORT_EMAIL: "support@entertensora.com",
-  links: { x: "#", telegram: "#", elysium: "#", hyperliquid: "https://hyperliquid.xyz", x402: "https://www.x402.org/" }
+  links: { x: "https://x.com/entertensora", telegram: "#", elysium: "https://elysium.kinetiq.xyz", hyperliquid: "https://hyperliquid.xyz", x402: "https://www.x402.org/" }
 };
 
 /* [nama, VRAM GB, harga listing/jam, harga Tensora/jam, arsitektur] */
