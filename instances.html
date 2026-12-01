@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My instances — Tensora</title>
+<meta name="description" content="Your rented GPU instances on Tensora: live meters, SSH and Jupyter access, start, stop, and terminate.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.app-main,.g2>*,.g3>*,.g4>*{min-width:0}
+.side .bal .btn{color:#00140f}
+.inst{display:grid;grid-template-columns:1.5fr .9fr .9fr 1fr auto;gap:18px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
+.inst:last-child{border-bottom:0}
+.inst .nm{display:flex;gap:12px;align-items:center}
+.inst .nm .ic{margin:0;flex:none}
+.inst .lbl{margin-bottom:4px}
+.inst .val{font-variant-numeric:tabular-nums;font-size:15px}
+.inst .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.inst .access{grid-column:1/-1;display:none;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.inst.open .access{display:flex}
+.sshc{flex:1;min-width:240px;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;padding:9px 12px;border-radius:9px;background:#020b09;border:1px solid var(--border);overflow:auto;white-space:nowrap}
+@media(max-width:900px){.inst{grid-template-columns:1fr 1fr}.inst .nm{grid-column:1/-1}.inst .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+</head>
+<body data-page="instances">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div id="demoBar"></div>
+        <div class="spread rv">
+          <div><h1>My instances</h1><p class="muted">Every GPU you rent, billed per second while it runs. A stopped instance costs nothing.</p></div>
+          <a href="marketplace.html" class="btn btn-dark" id="rentBtn">Rent a GPU</a>
+        </div>
+
+        <div class="g4 mt2 rv">
+          <div class="stat"><div class="k">Running</div><div class="v" id="sRun">0</div><div class="d">instances</div></div>
+          <div class="stat"><div class="k">Burn rate</div><div class="v" id="sRate">$0.00</div><div class="d">per hour combined</div></div>
+          <div class="stat"><div class="k">Cost so far</div><div class="v" id="sCost">0.0000</div><div class="d">credits, all instances</div></div>
+          <div class="stat"><div class="k">Credits</div><div class="v" data-balance>24.2280</div><div class="d">≈ <span id="sLeft">—</span> of runtime left</div></div>
+        </div>
+
+        <div class="section-t rv"><b>Instances</b><div class="seg" id="filt"><button class="on" data-f="all">All</button><button data-f="running">Running</button><button data-f="stopped">Stopped</button></div></div>
+        <div class="card flat rv" id="list"></div>
+
+        <div class="g3 mt2 rv">
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-terminal"/></svg></div><h3>SSH in seconds</h3><p>Add a key in <a href="ssh-keys.html" style="color:var(--g1)">SSH keys</a>, then every new instance accepts it.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-book"/></svg></div><h3>Jupyter included</h3><p>Every instance serves JupyterLab on port 8888 behind a private link.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-warn"/></svg></div><h3>Disks are temporary</h3><p>Terminating wipes the disk. Push results to your own storage first.</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { svg, fmt, money, store, toast, onWallet, hex } = V;
+  onWallet(a => {
+    document.getElementById('demoBar').innerHTML = a ? '' :
+      `<div class="demo-bar">${svg('i-info')}<span>Demo instances. Meters run, but no real GPU is attached. Connect a wallet to rent for real.</span><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+  });
+
+  let list = store.get('instances', null);
+  if (!list) {
+    const now = Date.now();
+    list = [
+      { id: 'i-' + hex(8), gpu: 'H100 SXM', rate: 2.79, status: 'running', start: now - 742e3, acc: 0, port: 22041, ip: '203.0.113.24' },
+      { id: 'i-' + hex(8), gpu: 'RTX 4090', rate: 0.62, status: 'running', start: now - 3.1e6, acc: 0, port: 22077, ip: '203.0.113.58' },
+      { id: 'i-' + hex(8), gpu: 'L40S', rate: 0.76, status: 'stopped', start: null, acc: 5400, port: 22103, ip: '203.0.113.91' }
+    ];
+  }
+  const save = () => store.set('instances', list);
+  save();
+  const el = i => (i.acc || 0) + (i.status === 'running' && i.start ? (Date.now() - i.start) / 1000 : 0);
+  const hms = s => [s / 3600 | 0, (s % 3600) / 60 | 0, s % 60 | 0].map(n => String(n).padStart(2, '0')).join(':');
+  const cost = i => el(i) * i.rate / 3600;
+  const vram = g => (V.GPUS.find(x => x[0] === g) || [0, '?'])[1];
+  let filt = 'all', open = null;
+
+  function render() {
+    const L = document.getElementById('list');
+    const shown = list.filter(i => filt === 'all' || i.status === filt);
+    if (!shown.length) {
+      L.innerHTML = `<div class="empty"><div class="ic">${svg('i-server')}</div><h3>${filt === 'all' ? 'No instances yet' : 'Nothing ' + filt}</h3><p class="small">Pick a GPU in the Marketplace. It starts in about a minute and shows up here.</p><a href="marketplace.html" class="btn btn-dark btn-sm mt">Rent a GPU</a></div>`;
+    } else L.innerHTML = shown.map(i => `<div class="inst ${open === i.id ? 'open' : ''}" data-id="${i.id}">
+      <div class="nm"><span class="ic">${svg('i-gpu')}</span><div><div style="font-weight:500">${i.gpu} <span class="muted small">· ${vram(i.gpu)} GB</span></div><div class="mono small muted">${i.id}</div></div></div>
+      <div><div class="lbl">Status</div>${i.status === 'running' ? '<span class="badge-s live">Running</span>' : '<span class="badge-s">Stopped</span>'}</div>
+      <div><div class="lbl">Elapsed</div><div class="val mono" data-e="${i.id}">${hms(el(i))}</div></div>
+      <div><div class="lbl">Cost · ${money(i.rate, 2)}/hr</div><div class="val" data-c="${i.id}">${fmt(cost(i), 4)}</div></div>
+      <div class="acts">
+        <button class="btn btn-line btn-sm" data-a="access">${svg('i-terminal')} Connect</button>
+        ${i.status === 'running' ? `<button class="btn btn-line btn-sm" data-a="stop">${svg('i-stop')} Stop</button>` : `<button class="btn btn-line btn-sm" data-a="start">${svg('i-play')} Start</button>`}
+        <button class="btn btn-danger btn-sm" data-a="term" title="Terminate">${svg('i-trash')}</button>
+      </div>
+      <div class="access">
+        <div class="sshc">${svg('i-terminal')}<span>ssh root@${i.ip} -p ${i.port}</span></div>
+        <button class="btn btn-line btn-sm" data-copy="ssh root@${i.ip} -p ${i.port}">${svg('i-copy')} Copy</button>
+        <button class="btn btn-line btn-sm" data-a="jup" ${i.status !== 'running' ? 'disabled' : ''}>${svg('i-ext')} Open Jupyter</button>
+      </div></div>`).join('');
+    stats();
+  }
+  function stats() {
+    const run = list.filter(i => i.status === 'running'), rate = run.reduce((a, i) => a + i.rate, 0);
+    document.getElementById('sRun').textContent = run.length;
+    document.getElementById('sRate').textContent = money(rate, 2);
+    document.getElementById('sCost').textContent = fmt(list.reduce((a, i) => a + cost(i), 0), 4);
+    const hrs = rate ? V.balance / rate : 0;
+    document.getElementById('sLeft').textContent = rate ? (hrs >= 1 ? hrs.toFixed(1) + ' h' : Math.round(hrs * 60) + ' min') : '—';
+  }
+  render();
+  setInterval(() => { list.forEach(i => { const e = document.querySelector(`[data-e="${i.id}"]`), c = document.querySelector(`[data-c="${i.id}"]`); if (e) e.textContent = hms(el(i)); if (c) c.textContent = fmt(cost(i), 4); }); stats(); }, 1000);
+
+  document.getElementById('filt').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filt = b.dataset.f; render(); } });
+  document.getElementById('list').addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const i = list.find(x => x.id === b.closest('[data-id]').dataset.id);
+    const a = b.dataset.a;
+    if (a === 'access') { open = open === i.id ? null : i.id; render(); return; }
+    if (a === 'stop') { i.acc = el(i); i.start = null; i.status = 'stopped'; toast(`${i.gpu} stopped. The meter is off.`, 'i-stop'); }
+    if (a === 'start') {
+      if (V.balance < i.rate / 60) return toast('Not enough credits to start. Top up in Billing.', 'i-warn');
+      i.status = 'running'; i.start = Date.now(); toast(`${i.gpu} is starting`, 'i-play');
+    }
+    if (a === 'term') {
+      if (!confirm(`Terminate ${i.gpu} (${i.id})? Its disk is wiped and this cannot be undone.`)) return;
+      const c = cost(i); list = list.filter(x => x !== i);
+      const h = store.get('activity', []); h.unshift({ t: Date.now(), label: `Rental · ${i.gpu} · ${hms(el(i))}`, cost: +c.toFixed(4) }); store.set('activity', h.slice(0, 50));
+      toast(`${i.gpu} terminated · ${fmt(c, 4)} credits`, 'i-trash');
+    }
+    if (a === 'jup') { toast('Jupyter opens on a private link once the instance is real.', 'i-info'); return; }
+    save(); render();
+  });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

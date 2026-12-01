@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog — Tensora</title>
+<meta name="description" content="Product news, engineering notes, and guides from the Tensora team.">
+<meta property="og:title" content="Blog — Tensora">
+<meta property="og:description" content="Product news, engineering notes, and guides from the Tensora team.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .cover{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#020b09;border:1px solid var(--border)}
+  .cover svg{position:absolute;inset:0;width:100%;height:100%}
+  .feat{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center;padding:18px}
+  .feat .cover{aspect-ratio:16/10}
+  .feat h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.02em;line-height:1.15;margin:12px 0}
+  .meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+  .tagp{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:rgba(0,201,154,.12);color:var(--g1)}
+  .post{display:flex;flex-direction:column;gap:14px;padding:14px}
+  .post h3{font-size:17px;line-height:1.3;margin:0}
+  .post p{flex:1}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .news{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:32px}
+  .news form{display:flex;gap:8px}
+  @media(max-width:800px){.feat,.news{grid-template-columns:1fr}.news form{flex-direction:column}}
+</style>
+</head>
+<body data-page="blog">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <span class="eyebrow grad">Blog</span>
+      <h1>Notes from the <span class="grad">GPU floor</span></h1>
+      <p class="lead">Product news, engineering deep dives, and guides for people and agents building on Tensora.</p>
+    </div>
+
+    <a class="card hover feat rv" id="featured"></a>
+
+    <div class="section-t rv"><b>All posts</b><div class="filters" id="filters"></div></div>
+    <div class="g3" id="grid"></div>
+
+    <div class="card news rv mt2" style="margin-top:60px">
+      <div>
+        <span class="eyebrow grad">Newsletter</span>
+        <h2 class="h2" style="font-size:26px;margin:8px 0">Get new posts in your inbox</h2>
+        <p>One email when we ship something worth reading. No spam, unsubscribe anytime.</p>
+      </div>
+      <form id="newsF" novalidate>
+        <input class="inp" id="newsEmail" type="email" placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+        <button class="btn btn-dark" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script src="assets/blog-data.js"></script>
+<script>
+(() => {
+  const { $, $$, toast, reveal } = V;
+  const posts = window.TENSORA_POSTS;
+  const d = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const palettes = { Product: ["#00c99a", "#2fd4ff"], Engineering: ["#2fd4ff", "#a6f04a"], Agents: ["#a6f04a", "#ffcf4a"], Token: ["#ffcf4a", "#00c99a"] };
+  // generated cover art (unique per slug)
+  function cover(p) {
+    const [a, b] = palettes[p.tag] || palettes.Product;
+    let seed = [...p.slug].reduce((s, c) => s * 31 + c.charCodeAt(0) >>> 0, 7);
+    const r = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const lines = [...Array(9)].map((_, i) => {
+      const y = 40 + i * 28, amp = 10 + r() * 26, f = 1 + r() * 2;
+      let dpath = `M0 ${y}`; for (let x = 0; x <= 400; x += 20) dpath += ` L${x} ${(y + Math.sin(x / 400 * Math.PI * 2 * f + i) * amp).toFixed(1)}`;
+      return `<path d="${dpath}" fill="none" stroke="url(#g${p.slug})" stroke-width="${i % 3 ? 1 : 2}" opacity="${.25 + r() * .6}"/>`;
+    }).join("");
+    return `<div class="cover"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${p.slug}" x1="0" x2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="r${p.slug}" cx="${20 + r() * 60}%" cy="${20 + r() * 50}%" r="70%"><stop offset="0" stop-color="${a}" stop-opacity=".35"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#r${p.slug})"/>${lines}</svg></div>`;
+  }
+  const meta = p => `<div class="meta"><span class="tagp">${p.tag}</span><span>${d(p.date)}</span><span>·</span><span>${p.read} min read</span></div>`;
+
+  const f = posts.find(p => p.featured) || posts[0];
+  const fe = $("#featured"); fe.href = "blog-post.html?slug=" + f.slug;
+  fe.innerHTML = `${cover(f)}<div>${meta(f)}<h2>${f.title}</h2><p style="font-size:15.5px">${f.excerpt}</p><span class="more" style="color:var(--g1)">Read the post →</span></div>`;
+
+  const tags = ["All", ...new Set(posts.map(p => p.tag))];
+  $("#filters").innerHTML = tags.map((t, i) => `<button class="chip-f${i ? "" : " on"}" data-tag="${t}">${t}</button>`).join("");
+  function render(tag) {
+    const list = posts.filter(p => tag === "All" || p.tag === tag);
+    $("#grid").innerHTML = list.map(p => `<a class="card hover post rv" href="blog-post.html?slug=${p.slug}">${cover(p)}${meta(p)}<h3>${p.title}</h3><p>${p.excerpt}</p><span class="small muted">${p.author}</span></a>`).join("");
+    reveal();
+  }
+  render("All");
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-tag]"); if (!b) return;
+    $$("#filters .chip-f").forEach(x => x.classList.toggle("on", x === b)); render(b.dataset.tag);
+  });
+
+  $("#newsF").addEventListener("submit", e => {
+    e.preventDefault(); const v = $("#newsEmail").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast("Enter a valid email address", "i-warn"); $("#newsEmail").focus(); return; }
+    $("#newsEmail").value = ""; toast("Subscribed. Check your inbox to confirm.");
+  });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

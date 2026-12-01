@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog — Tensora</title>
+<meta name="description" content="Every ready media model on Tensora with its price per output: images, video, voice, and 3D, paid in credits on Hyperliquid.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.toolbar .search{position:relative;flex:1;min-width:220px}
+.toolbar .search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
+.toolbar .search .inp{padding-left:36px}
+.toolbar .sel{width:auto;min-width:170px}
+.mcard{display:flex;flex-direction:column;gap:12px;min-height:250px}
+.mcard .top{display:flex;justify-content:space-between;align-items:flex-start}
+.mcard .ic{margin:0}
+.mcard .price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:auto}
+.mcard .price b{font-size:20px;font-weight:600}
+.mcard .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--border);padding-top:14px}
+.mcard code.i{font-size:12px}
+.g2>*{min-width:0}
+@media(max-width:640px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}}
+</style>
+</head>
+<body data-page="catalog">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <div class="crumbs"><a href="index.html">Home</a><span>/</span><span>Models</span></div>
+      <h1>The model <span class="grad">catalog</span></h1>
+      <p class="lead">Ready media models for images, video, voice, and 3D. Each output has one fixed price, deducted from your credits. 30% off every model at launch.</p>
+      <div class="actions"><a href="playground.html" class="btn btn-dark">Open Playground</a><a href="docs.html#api" class="btn btn-line">API reference</a></div>
+    </div>
+
+    <div class="g4 rv" style="margin-bottom:34px">
+      <div class="stat"><div class="k">Models</div><div class="v" id="stModels">14</div><div class="d">Ready to run, no setup</div></div>
+      <div class="stat"><div class="k">From</div><div class="v">$0.0042</div><div class="d">per image</div></div>
+      <div class="stat"><div class="k">Launch price</div><div class="v up">30% off</div><div class="d">on every output</div></div>
+      <div class="stat"><div class="k">Settlement</div><div class="v" style="font-size:22px;padding:5px 0">Hyperliquid</div><div class="d">Receipt for every output</div></div>
+    </div>
+
+    <div class="toolbar rv">
+      <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Search models, e.g. video, voice, flux" autocomplete="off"></div>
+      <div class="row" id="types"></div>
+      <select class="sel" id="sort" aria-label="Sort">
+        <option value="type">Sort: type</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="section-t" style="margin-top:0"><span id="count">14 models</span><span class="small">Prices shown per unit, in credits (1 credit = $1 at listed price)</span></div>
+    <div class="g3" id="grid"></div>
+    <div class="empty card hide" id="none" style="display:none"><div class="ic"><svg class="ico"><use href="#i-search"/></svg></div><h3>No model matches</h3><p>Try another name or clear the filter.</p><button class="btn btn-line mt" id="clear">Clear filters</button></div>
+
+    <div class="g2 rv" style="margin-top:70px;align-items:start">
+      <div>
+        <span class="eyebrow grad">API</span>
+        <h2 class="h2">One endpoint for every model</h2>
+        <p class="lead">Send the model id and your input. Pay with an API key from your credits, or let an agent pay each request with x402. Every output gets an onchain receipt on Hyperliquid.</p>
+        <ul class="prose" style="font-size:15px;margin-top:16px">
+          <li>Same request shape for image, video, voice, and 3D</li>
+          <li>Price is fixed before you call, never estimated after</li>
+          <li>Failed outputs are not charged</li>
+        </ul>
+        <div class="row mt2"><a href="api.html" class="btn btn-dark">Create an API key</a><a href="docs.html#x402" class="btn btn-line">How x402 works</a></div>
+      </div>
+      <div id="apiCode"></div>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { MODELS, DISCOUNT, svg, money, icoFor, $, codeBlock, reveal } = V;
+  const types = ["All", "Image", "Video", "Voice", "3D"];
+  let type = "All";
+  $("#types").innerHTML = types.map(t => `<button class="chip-f${t === "All" ? " on" : ""}" data-t="${t}">${t}</button>`).join("");
+  const order = { Image: 0, Video: 1, Voice: 2, "3D": 3 };
+  function tryHref(m) { return m[2] === "3D" ? "3d.html" : "playground.html?model=" + encodeURIComponent(m[0]); }
+  function render() {
+    const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
+    let list = MODELS.filter(m => (type === "All" || m[2] === type) && (!q || (m[1] + " " + m[0] + " " + m[2] + " " + m[5]).toLowerCase().includes(q)));
+    list.sort((a, b) => s === "low" ? a[4] - b[4] : s === "high" ? b[4] - a[4] : s === "name" ? a[1].localeCompare(b[1]) : order[a[2]] - order[b[2]] || a[4] - b[4]);
+    $("#count").textContent = list.length + (list.length === 1 ? " model" : " models");
+    $("#none").style.display = list.length ? "none" : "block";
+    $("#grid").innerHTML = list.map(m => `<div class="card hover mcard rv">
+      <div class="top"><div class="ic">${svg(icoFor(m[2]))}</div><span class="badge-s live">${m[2]}</span></div>
+      <div><h3>${m[1]}</h3><p>${m[5]}</p></div>
+      <div class="price"><span class="strike">${money(m[4])}</span><b>${money(m[4] * DISCOUNT)}</b><span class="muted small">per ${m[3]}</span></div>
+      <div class="foot"><code class="i">${m[0]}</code><a class="btn btn-dark btn-sm" href="${tryHref(m)}">Try ${svg("i-arrow")}</a></div>
+    </div>`).join("");
+    reveal();
+  }
+  $("#types").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; type = b.dataset.t; [...$("#types").children].forEach(x => x.classList.toggle("on", x === b)); render(); });
+  $("#q").addEventListener("input", render);
+  $("#sort").addEventListener("change", render);
+  $("#clear").onclick = () => { $("#q").value = ""; type = "All"; [...$("#types").children].forEach((x, i) => x.classList.toggle("on", i === 0)); render(); };
+  $("#stModels").textContent = MODELS.length;
+  render();
+
+  $("#apiCode").innerHTML = codeBlock(
+`<span class="tk-c"># Make an image, paid from your credits</span>
+curl https://api.tensora.xyz/v1/outputs \\
+  -H <span class="tk-s">"Authorization: Bearer $TSRA_KEY"</span> \\
+  -H <span class="tk-s">"Content-Type: application/json"</span> \\
+  -d <span class="tk-s">'{
+    "model": "flux-schnell",
+    "input": { "prompt": "a glass cube in mint light", "size": "1024x1024" }
+  }'</span>
+
+<span class="tk-c"># Response</span>
+{
+  <span class="tk-k">"id"</span>: <span class="tk-s">"out_8f2c91"</span>,
+  <span class="tk-k">"status"</span>: <span class="tk-s">"succeeded"</span>,
+  <span class="tk-k">"cost"</span>: <span class="tk-n">0.0042</span>,
+  <span class="tk-k">"url"</span>: <span class="tk-s">"https://cdn.tensora.xyz/o/out_8f2c91.png"</span>,
+  <span class="tk-k">"receipt"</span>: <span class="tk-s">"0x7a1e…c09b"</span>
+}`, "bash");
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

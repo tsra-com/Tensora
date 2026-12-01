@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace — Tensora</title>
+<meta name="description" content="Rent any of 28 NVIDIA GPUs with SSH and Jupyter, billed by the second in Tensora credits on Hyperliquid.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .search{position:relative;flex:1;min-width:200px}
+.toolbar .search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
+.toolbar .search .inp{padding-left:36px}
+.gname{display:flex;align-items:center;gap:12px}
+.gname .ico{width:22px;height:22px;color:var(--ink-2)}
+.gname b{font-weight:500;display:block}
+.gname small{font-size:12px;color:var(--ink-2)}
+.cheap{font-size:11px;color:var(--g1);display:block}
+.tbl td .btn{padding:6px 12px}
+.est{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--border);margin:4px 0 16px}
+.est b{font-size:20px}
+@media(max-width:640px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.stat .v{font-size:22px}}
+</style>
+</head>
+<body data-page="marketplace">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <div class="crumbs"><a href="index.html">Home</a><span>/</span><span>GPUs</span></div>
+      <h1>GPU <span class="grad">marketplace</span></h1>
+      <p class="lead">Rent a whole NVIDIA GPU with SSH and Jupyter, from an RTX 2000 Ada to a B300. Billed by the second in credits, stopped when idle, refunded if it never starts.</p>
+    </div>
+
+    <div class="g4 rv" style="margin-bottom:30px">
+      <div class="stat"><div class="k">GPUs</div><div class="v" id="sGpus">28</div><div class="d">Lowest price first</div></div>
+      <div class="stat"><div class="k">From</div><div class="v">$0.17<span class="small muted">/hr</span></div><div class="d">RTX 2000 Ada, 16 GB</div></div>
+      <div class="stat"><div class="k">Billing</div><div class="v">Per second</div><div class="d">No contract, no minimum</div></div>
+      <div class="stat"><div class="k">Launch price</div><div class="v up">30% off</div><div class="d">on every rental</div></div>
+    </div>
+
+    <div class="demo-bar" id="okBar" style="display:none;border-style:solid;border-color:rgba(0,201,154,.4);background:rgba(0,201,154,.08);color:var(--ink)"></div>
+    <div class="toolbar rv">
+      <div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="q" placeholder="Search GPU, e.g. H100, 4090, Blackwell" autocomplete="off"></div>
+      <div class="row" id="vram"></div>
+      <select class="sel" id="sort" style="width:auto" aria-label="Sort"><option value="price">Price: low to high</option><option value="priceD">Price: high to low</option><option value="vram">VRAM: most first</option><option value="value">Best $ per GB</option></select>
+      <button class="btn btn-dark" id="cheapest"></button>
+    </div>
+    <div class="section-t" style="margin-top:0"><span id="count"></span><span class="small">Availability is checked again when you rent</span></div>
+    <div class="tbl-wrap rv">
+      <table class="tbl" aria-label="Every GPU with its VRAM and price per hour and per second">
+        <thead><tr><th>GPU</th><th>VRAM</th><th>Architecture</th><th class="num">Listed / hr</th><th class="num">Tensora / hr</th><th class="num">Per second</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="g3 rv" style="margin-top:60px">
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-terminal"/></svg></div><h3>SSH and Jupyter</h3><p>Every instance boots with your SSH key and a Jupyter server. CUDA, drivers, and PyTorch come preinstalled.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-clock"/></svg></div><h3>Billed per second</h3><p>The meter starts when the GPU is ready and stops the second you stop it, or when it sits idle for 15 minutes.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-refresh"/></svg></div><h3>Refund if it fails</h3><p>If a GPU does not start within 3 minutes, Tensora moves you to another host or puts your credits back.</p></div>
+    </div>
+    <div class="callout warn rv mt2"><svg class="ico"><use href="#i-warn"/></svg><div>The instance disk is wiped when the rental ends. Keep models and datasets in your own storage, or copy them off before you stop.</div></div>
+  </div>
+</main>
+
+<div class="modal-bg" id="rm"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rmT" style="width:min(480px,100%)">
+  <div class="spread"><h3 id="rmT">Rent GPU</h3><button class="x" data-close><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <p class="small muted" id="rmSub" style="margin:4px 0 16px"></p>
+  <div class="field"><label>Template</label><div class="seg" id="tpl"><button type="button" class="on" data-v="PyTorch 2.5 · CUDA 12.4">PyTorch</button><button type="button" data-v="Jupyter Lab">Jupyter</button><button type="button" data-v="Ubuntu 22.04">Ubuntu</button></div></div>
+  <div class="field"><div class="spread"><label for="disk">Disk</label><span class="small muted"><span id="diskV">50</span> GB</span></div><input type="range" class="range" id="disk" min="20" max="500" step="10" value="50"><span class="hint">Disk costs 0.0001 credits per GB per hour and ends with the rental.</span></div>
+  <div class="field"><label for="key">SSH key</label><select class="sel" id="key"></select><span class="hint" id="keyHint"></span></div>
+  <div class="est"><div><div class="lbl">Estimated cost</div><div class="small muted" style="margin-top:4px" id="estDay"></div></div><div style="text-align:right"><b id="estHr"></b> <span class="small muted">credits / hr</span></div></div>
+  <div class="row"><button class="btn btn-line" data-close style="flex:1">Cancel</button><button class="btn btn-dark" id="confirm" style="flex:2"></button></div>
+</div></div>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { GPUS, svg, money, fmt, $, $$, toast, store, hex, balance } = V;
+  // demo availability: a few GPUs are limited or out of stock
+  const AVAIL = { "B300": "limited", "B200": "limited", "H200 NVL": "out", "RTX PRO 6000 WK": "limited", "H100 NVL": "limited" };
+  const status = g => AVAIL[g[0]] || "ok";
+  const badge = s => s === "ok" ? '<span class="badge-s live">Available</span>' : s === "limited" ? '<span class="badge-s plan">Limited</span>' : '<span class="badge-s err">Out of stock</span>';
+  const tiers = [["Any", 0], ["24 GB+", 24], ["48 GB+", 48], ["80 GB+", 80], ["141 GB+", 141]]; let min = 0;
+  $("#vram").innerHTML = tiers.map(([l, v], i) => `<button class="chip-f${i ? "" : " on"}" data-v="${v}">${l}</button>`).join("");
+  $("#cheapest").innerHTML = `${svg("i-bolt")} Rent the cheapest available`;
+  $("#sGpus").textContent = GPUS.length;
+  const minPrice = Math.min(...GPUS.map(g => g[3]));
+
+  function filtered() {
+    const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
+    const list = GPUS.filter(g => g[1] >= min && (!q || (g[0] + " " + g[4] + " " + g[1] + "gb").toLowerCase().includes(q)));
+    list.sort((a, b) => s === "priceD" ? b[3] - a[3] : s === "vram" ? b[1] - a[1] || a[3] - b[3] : s === "value" ? a[3] / a[1] - b[3] / b[1] : a[3] - b[3]);
+    return list;
+  }
+  function render() {
+    const list = filtered();
+    $("#count").textContent = list.length + " GPUs";
+    $("#rows").innerHTML = list.length ? list.map(g => {
+      const st = status(g);
+      return `<tr><td><div class="gname">${svg("i-gpu")}<div><b>${g[0]}</b>${g[3] === minPrice ? '<span class="cheap">Lowest price</span>' : `<small>${g[4]}</small>`}</div></div></td>
+      <td>${g[1]} GB</td><td class="muted">${g[4]}</td>
+      <td class="num"><span class="strike">${money(g[2], 2)}</span></td><td class="num"><b style="font-weight:500">${money(g[3], 2)}</b></td>
+      <td class="num mono muted">${money(g[3] / 3600, 6)}</td><td>${badge(st)}</td>
+      <td class="num"><button class="btn ${st === "out" ? "btn-line" : "btn-dark"} btn-sm" data-rent="${g[0]}" ${st === "out" ? "disabled" : ""}>Rent</button></td></tr>`;
+    }).join("") : `<tr><td colspan="8"><div class="empty"><h3>No GPU matches</h3><p>Lower the VRAM filter or clear the search.</p></div></td></tr>`;
+  }
+  $("#vram").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; min = +b.dataset.v; $$("#vram .chip-f").forEach(x => x.classList.toggle("on", x === b)); render(); });
+  $("#q").addEventListener("input", render); $("#sort").addEventListener("change", render);
+  render();
+
+  /* ---------- rent modal ---------- */
+  let cur = null;
+  const modal = $("#rm");
+  function est() {
+    const disk = +$("#disk").value, hr = cur[3] + disk * 0.0001;
+    $("#diskV").textContent = disk; $("#estHr").textContent = fmt(hr, 4);
+    $("#estDay").textContent = `≈ ${fmt(hr * 24, 2)} credits per day · ${money(hr / 3600, 6)} per second`;
+    $("#confirm").innerHTML = `${svg("i-play")} Start ${cur[0]}`;
+    return hr;
+  }
+  function openRent(name) {
+    cur = GPUS.find(g => g[0] === name); if (!cur) return;
+    $("#rmT").textContent = "Rent " + cur[0];
+    $("#rmSub").textContent = `${cur[1]} GB VRAM · ${cur[4]} · ${money(cur[3], 2)}/hr (listed ${money(cur[2], 2)})`;
+    const keys = store.get("sshKeys", []);
+    $("#key").innerHTML = keys.length ? keys.map((k, i) => `<option value="${i}">${k.name}${k.fp ? " · " + k.fp.slice(0, 20) + "…" : ""}</option>`).join("") + '<option value="-1">No key (Jupyter only)</option>' : '<option value="-1">No SSH key yet (Jupyter only)</option>';
+    $("#keyHint").innerHTML = keys.length ? "The key is added to root's authorized_keys at boot." : 'Add a key in <a href="ssh-keys.html" style="color:var(--g1)">SSH keys</a> to connect over SSH.';
+    est(); modal.classList.add("open");
+  }
+  $("#disk").addEventListener("input", est);
+  document.addEventListener("click", e => { const b = e.target.closest("[data-rent]"); if (b) openRent(b.dataset.rent); });
+  modal.addEventListener("click", e => { if (e.target === modal || e.target.closest("[data-close]")) modal.classList.remove("open"); });
+  $("#cheapest").onclick = () => { const g = filtered().filter(x => status(x) !== "out").sort((a, b) => a[3] - b[3])[0]; if (!g) return toast("No GPU available for this filter", "i-warn"); openRent(g[0]); };
+  $("#confirm").onclick = () => {
+    const hr = est();
+    if (V.balance < hr / 60) { toast("Not enough credits for one minute. Top up in Billing.", "i-warn"); return; }
+    const keys = store.get("sshKeys", []), ki = +$("#key").value;
+    const inst = { id: "i-" + hex(6), gpu: cur[0], vram: cur[1], price: +hr.toFixed(4), started: Date.now(), status: "running",
+      ip: `203.0.113.${10 + Math.random() * 200 | 0}`, port: 22000 + (Math.random() * 999 | 0), template: $("#tpl .on").dataset.v, disk: +$("#disk").value, key: ki >= 0 && keys[ki] ? keys[ki].name : null };
+    const list = store.get("instances", []); list.unshift(inst); store.set("instances", list);
+    modal.classList.remove("open");
+    toast(`${cur[0]} is starting`, "i-play");
+    const bar = $("#okBar");
+    bar.innerHTML = `${svg("i-check")}<span><b>${cur[0]}</b> is running as <span class="mono">${inst.id}</span> at ${fmt(inst.price, 4)} credits/hr.</span><a href="instances.html" class="btn btn-dark btn-sm">Open My instances</a>`;
+    bar.style.display = "flex"; bar.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

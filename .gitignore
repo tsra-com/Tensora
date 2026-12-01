@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data / build output
+server/data/
+*.log
+coverage/
+dist/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

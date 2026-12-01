@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Tensora</title>
+<meta name="description" content="Manage your Tensora wallet, spend limits, notifications, routing preference, and data.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.app-main,.g2>*,.g3>*,.g4>*{min-width:0}
+.side .bal .btn{color:#00140f}
+.set{display:grid;grid-template-columns:240px minmax(0,1fr);gap:30px;padding:30px 0;border-bottom:1px solid var(--border)}
+.set:last-child{border-bottom:0}
+.set>div:first-child h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.set>div:first-child p{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+@media(max-width:800px){.set{grid-template-columns:1fr;gap:14px}}
+.opt{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.opt:last-child{border-bottom:0}
+.opt b{font-weight:500;font-size:14.5px;display:block}
+.opt span{font-size:13px;color:var(--ink-2)}
+.opt .switch{margin-left:auto}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.route{border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;transition:.2s;background:rgba(255,255,255,.02)}
+.route .ico{width:20px;height:20px;color:var(--ink-2)}
+.route b{display:block;font-weight:500;margin:10px 0 4px}
+.route span{font-size:12.5px;color:var(--ink-2);line-height:1.45;display:block}
+.route.on{border-color:rgba(0,201,154,.6);background:rgba(0,201,154,.07)}
+.route.on .ico{color:var(--g1)}
+@media(max-width:600px){.routes{grid-template-columns:1fr}}
+.capv{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.danger{border-color:rgba(255,122,122,.3)!important}
+</style>
+</head>
+<body data-page="settings">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div id="demoBar"></div>
+        <div class="rv"><h1>Settings</h1><p class="muted">Your wallet, your limits, and how Tensora works for you. Changes save automatically.</p></div>
+
+        <div class="card mt2 rv">
+          <div class="set">
+            <div><h3>Wallet</h3><p>Your wallet is your account. No email, no password.</p></div>
+            <div id="walletBox"></div>
+          </div>
+
+          <div class="set">
+            <div><h3>Spend limit</h3><p>The most your account can spend in one UTC day, outputs and rentals combined.</p></div>
+            <div>
+              <div class="spread"><div><span class="capv" id="capV">50</span> <span class="muted">credits / day</span></div><label class="row small" style="gap:10px">No limit<span class="switch"><input type="checkbox" id="noCap"><span></span></span></label></div>
+              <input type="range" class="range mt" id="cap" min="5" max="500" step="5" value="50">
+              <div class="spread small muted"><span>5</span><span>500</span></div>
+              <div class="mt"><div class="spread small"><span class="muted">Used today</span><span id="usedTxt">12.40 of 50</span></div><div class="progress mt" style="margin-top:8px"><i id="usedBar" style="width:25%"></i></div></div>
+            </div>
+          </div>
+
+          <div class="set">
+            <div><h3>Default routing</h3><p>What <code class="i">tensora/auto</code> optimizes for when you or your agent do not say.</p></div>
+            <div><div class="routes" id="routes">
+              <button class="route" data-r="cheapest"><svg class="ico"><use href="#i-tag"/></svg><b>Cheapest</b><span>Lowest rate per hour that fits the VRAM.</span></button>
+              <button class="route" data-r="fastest"><svg class="ico"><use href="#i-bolt"/></svg><b>Fastest</b><span>Newest GPU class with the most throughput.</span></button>
+              <button class="route" data-r="secure"><svg class="ico"><use href="#i-shield"/></svg><b>Secure</b><span>Only certified data centers, no community hosts.</span></button>
+            </div>
+            <div class="opt" style="margin-top:12px;border:0"><div><b>Auto-stop idle GPUs</b><span>Stop an instance after 15 minutes with no GPU load.</span></div><label class="switch"><input type="checkbox" data-pref="autostop"><span></span></label></div>
+          </div></div>
+
+          <div class="set">
+            <div><h3>Notifications</h3><p>Shown in the dashboard. Email and Telegram delivery are coming soon.</p></div>
+            <div>
+              <div class="opt"><div><b>Low balance</b><span>When credits drop under 5.</span></div><label class="switch"><input type="checkbox" data-pref="n_low"><span></span></label></div>
+              <div class="opt"><div><b>Instance started or stopped</b><span>Including auto-stops and failed starts.</span></div><label class="switch"><input type="checkbox" data-pref="n_inst"><span></span></label></div>
+              <div class="opt"><div><b>Agent hit its cap</b><span>When any agent reaches its daily budget.</span></div><label class="switch"><input type="checkbox" data-pref="n_agent"><span></span></label></div>
+              <div class="opt"><div><b>Earn payouts</b><span>When HYPE from Earn reaches your wallet.</span></div><label class="switch"><input type="checkbox" data-pref="n_earn"><span></span></label></div>
+              <div class="opt"><div><b>Product updates</b><span>New GPUs, models, and features.</span></div><label class="switch"><input type="checkbox" data-pref="n_news"><span></span></label></div>
+            </div>
+          </div>
+
+          <div class="set">
+            <div><h3>Data &amp; privacy</h3><p>Outputs are kept in this browser. Receipts live onchain.</p></div>
+            <div>
+              <div class="opt"><div><b>Export your data</b><span>Settings, keys metadata, agents, and activity as JSON.</span></div><button class="btn btn-line btn-sm" id="exportBtn" style="margin-left:auto"></button></div>
+              <div class="opt"><div><b>Clear local data</b><span>Removes demo balance, outputs, and history from this browser.</span></div><button class="btn btn-line btn-sm" id="clearBtn" style="margin-left:auto">Clear</button></div>
+              <div class="opt"><div><b>Privacy policy</b><span>What we store and why.</span></div><a href="privacy.html" class="btn btn-line btn-sm" style="margin-left:auto">Read</a></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt2 danger rv">
+          <h3 style="color:#ff9a9a">Danger zone</h3>
+          <div class="opt"><div><b>Stop everything</b><span>Stops all instances and pauses every agent right now.</span></div><button class="btn btn-danger btn-sm" id="stopAll" style="margin-left:auto">Stop all</button></div>
+          <div class="opt"><div><b>Revoke all API keys</b><span>Every app and agent using a key stops working.</span></div><button class="btn btn-danger btn-sm" id="revokeAll" style="margin-left:auto">Revoke all</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { svg, store, toast, onWallet, short } = V;
+  const prefs = Object.assign({ cap: 50, nocap: false, route: 'cheapest', autostop: true, n_low: true, n_inst: true, n_agent: true, n_earn: false, n_news: false }, store.get('prefs', {}));
+  const save = () => store.set('prefs', prefs);
+
+  onWallet(a => {
+    document.getElementById('demoBar').innerHTML = a ? '' :
+      `<div class="demo-bar">${svg('i-info')}<span>Demo mode. Settings are saved in this browser. Connect a wallet to sync them to your account.</span><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+    document.getElementById('walletBox').innerHTML = a
+      ? `<div class="spread"><div class="row"><span class="ic" style="margin:0">${svg('i-wallet')}</span><div><div class="mono" style="font-size:13.5px">${short(a)}</div><div class="small muted">Connected · Hyperliquid</div></div></div>
+         <div class="row"><button class="btn btn-line btn-sm" data-copy="${a}">${svg('i-copy')} Copy</button><button class="btn btn-danger btn-sm" id="disc">Disconnect</button></div></div>`
+      : `<div class="spread"><div class="row"><span class="ic" style="margin:0">${svg('i-wallet')}</span><div><div>No wallet connected</div><div class="small muted">Connect to save settings to your account.</div></div></div><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+    const d = document.getElementById('disc');
+    if (d) d.onclick = () => { store.set('wallet', null); toast('Wallet disconnected'); setTimeout(() => location.reload(), 500); };
+  });
+
+  /* cap */
+  const cap = document.getElementById('cap'), noCap = document.getElementById('noCap');
+  function renderCap() {
+    cap.value = prefs.cap; noCap.checked = prefs.nocap; cap.disabled = prefs.nocap;
+    document.getElementById('capV').textContent = prefs.nocap ? '∞' : prefs.cap;
+    const used = 12.4;
+    document.getElementById('usedTxt').textContent = prefs.nocap ? `${used.toFixed(2)} · no limit` : `${used.toFixed(2)} of ${prefs.cap}`;
+    document.getElementById('usedBar').style.width = prefs.nocap ? '0%' : Math.min(100, used / prefs.cap * 100) + '%';
+  }
+  renderCap();
+  cap.addEventListener('input', () => { prefs.cap = +cap.value; renderCap(); });
+  cap.addEventListener('change', () => { save(); toast(`Daily limit set to ${prefs.cap} credits`); });
+  noCap.addEventListener('change', () => { prefs.nocap = noCap.checked; renderCap(); save(); toast(prefs.nocap ? 'Daily limit removed' : 'Daily limit on'); });
+
+  /* routing */
+  const routes = document.querySelectorAll('.route');
+  const renderRoute = () => routes.forEach(r => r.classList.toggle('on', r.dataset.r === prefs.route));
+  renderRoute();
+  routes.forEach(r => r.onclick = () => { prefs.route = r.dataset.r; renderRoute(); save(); toast(`Default routing: ${r.querySelector('b').textContent}`); });
+
+  /* switches */
+  document.querySelectorAll('[data-pref]').forEach(s => {
+    s.checked = !!prefs[s.dataset.pref];
+    s.addEventListener('change', () => { prefs[s.dataset.pref] = s.checked; save(); toast('Saved'); });
+  });
+
+  /* export */
+  document.getElementById('exportBtn').innerHTML = svg('i-download') + ' Export JSON';
+  document.getElementById('exportBtn').onclick = () => {
+    const data = { exportedAt: new Date().toISOString(), wallet: V.wallet, balance: V.balance, prefs, agents: store.get('agents', []), apiKeys: store.get('apikeys', []).map(k => ({ name: k.name, prefix: k.prefix, scope: k.scope, created: k.created })), sshKeys: store.get('sshkeys', []), activity: store.get('activity', []), deposits: store.get('deposits', []) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'tensora-export.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Export downloaded');
+  };
+  document.getElementById('clearBtn').onclick = () => {
+    if (!confirm('Clear all Tensora data stored in this browser? Your wallet stays connected.')) return;
+    try { Object.keys(localStorage).filter(k => k.startsWith('tensora:') && k !== 'tensora:wallet').forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    toast('Local data cleared'); setTimeout(() => location.reload(), 600);
+  };
+
+  /* danger */
+  document.getElementById('stopAll').onclick = () => {
+    if (!confirm('Stop every instance and pause every agent now?')) return;
+    const inst = store.get('instances', []); inst.forEach(i => { if (i.status === 'running') { i.acc = (i.acc || 0) + (Date.now() - i.start) / 1000; i.start = null; i.status = 'stopped'; } }); store.set('instances', inst);
+    const ag = store.get('agents', []); ag.forEach(a => a.on = false); store.set('agents', ag);
+    toast('All instances stopped and agents paused', 'i-stop');
+  };
+  document.getElementById('revokeAll').onclick = () => {
+    if (!confirm('Revoke every API key? This cannot be undone.')) return;
+    store.set('apikeys', []); toast('All API keys revoked');
+  };
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

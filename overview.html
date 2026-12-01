@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview — Tensora</title>
+<meta name="description" content="Your Tensora credits, spend, running GPU instances, and recent outputs at a glance.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.app-main,.g2>*,.g3>*,.g4>*{min-width:0}
+.side .bal .btn{color:#00140f}
+.qa{display:flex;flex-direction:column;gap:10px}
+.qa a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.02);font-size:14px;font-weight:500;transition:.2s}
+.qa a:hover{border-color:rgba(0,201,154,.5);background:rgba(0,201,154,.05)}
+.qa a .ico:last-child{margin-left:auto;color:var(--ink-2)}
+.li{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border);font-size:14px}
+.li:last-child{border-bottom:0}
+.li .ico{color:var(--ink-2)}
+.li .r{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li .sub{font-size:12.5px;color:var(--ink-2)}
+.ov-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:1100px){.ov-grid{grid-template-columns:1fr}}
+.sw{width:34px;height:34px;border-radius:8px;flex:none}
+</style>
+</head>
+<body data-page="overview">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div id="demoBar"></div>
+        <div class="spread rv">
+          <div><h1>Overview</h1><p class="muted">Your balance, your spend, and what is running right now.</p></div>
+          <div class="row"><a href="billing.html" class="btn btn-dark">Buy credits</a><a href="marketplace.html" class="btn btn-line">Rent a GPU</a></div>
+        </div>
+
+        <div class="g4 mt2 rv">
+          <div class="stat"><div class="k">Credits</div><div class="v" data-balance>24.2280</div><div class="d">≈ <span id="usdVal">$16.96</span> in USDC at launch price</div></div>
+          <div class="stat"><div class="k">Spent today</div><div class="v" id="spentToday">3.4120</div><div class="d"><span class="up">−12%</span> vs. yesterday</div></div>
+          <div class="stat"><div class="k">Running</div><div class="v" id="runCount">2</div><div class="d"><span id="runRate">$3.20</span> / hr combined</div></div>
+          <div class="stat"><div class="k">Outputs this week</div><div class="v">148</div><div class="d"><span class="up">+31</span> since Monday</div></div>
+        </div>
+
+        <div class="ov-grid">
+          <div class="card rv">
+            <div class="spread"><div><h3>Spend</h3><p class="small">Credits used per day, outputs and rentals combined.</p></div>
+              <div class="seg" id="rangeSeg"><button data-d="7">7D</button><button class="on" data-d="14">14D</button><button data-d="30">30D</button></div></div>
+            <div id="spendChart" class="mt" style="min-height:220px"></div>
+            <div class="row small muted mt"><span><b style="color:var(--ink)" id="spendTotal">0</b> credits in range</span><span>·</span><span>Avg <b style="color:var(--ink)" id="spendAvg">0</b> / day</span></div>
+          </div>
+          <div class="card rv">
+            <h3>Quick actions</h3><p class="small" style="margin-bottom:14px">Jump straight into what you do most.</p>
+            <div class="qa">
+              <a href="playground.html"><svg class="ico"><use href="#i-spark"/></svg>Make an image<svg class="ico"><use href="#i-arrow"/></svg></a>
+              <a href="marketplace.html"><svg class="ico"><use href="#i-gpu"/></svg>Rent the cheapest GPU<svg class="ico"><use href="#i-arrow"/></svg></a>
+              <a href="billing.html"><svg class="ico"><use href="#i-card"/></svg>Top up credits<svg class="ico"><use href="#i-arrow"/></svg></a>
+              <a href="api.html"><svg class="ico"><use href="#i-key"/></svg>Create an API key<svg class="ico"><use href="#i-arrow"/></svg></a>
+              <a href="docs.html"><svg class="ico"><use href="#i-book"/></svg>Read the docs<svg class="ico"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="ov-grid">
+          <div class="card flat rv">
+            <div class="card-head"><h3>Running instances</h3><a href="instances.html" class="btn btn-line btn-sm">Manage</a></div>
+            <div id="runList"></div>
+          </div>
+          <div class="card flat rv">
+            <div class="card-head"><h3>Recent outputs</h3><a href="outputs.html" class="btn btn-line btn-sm">All outputs</a></div>
+            <div id="outList"></div>
+          </div>
+        </div>
+
+        <div class="card flat mt rv" style="margin-top:10px">
+          <div class="card-head"><h3>Recent activity</h3><a href="billing.html" class="btn btn-line btn-sm">Billing history</a></div>
+          <div id="actList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { svg, fmt, money, store, chart, onWallet } = V;
+
+  /* demo bar */
+  onWallet(a => {
+    document.getElementById('demoBar').innerHTML = a ? '' :
+      `<div class="demo-bar">${svg('i-info')}<span>Demo data. Connect a wallet to see your own balance, instances, and outputs.</span><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+  });
+
+  /* instances (shared with instances.html) */
+  function seedInstances() {
+    let list = store.get('instances', null);
+    if (!list) {
+      const now = Date.now();
+      list = [
+        { id: 'i-' + V.hex(8), gpu: 'H100 SXM', rate: 2.79, status: 'running', start: now - 742e3, acc: 0, port: 22041, ip: '203.0.113.24' },
+        { id: 'i-' + V.hex(8), gpu: 'RTX 4090', rate: 0.62, status: 'running', start: now - 3.1e6, acc: 0, port: 22077, ip: '203.0.113.58' },
+        { id: 'i-' + V.hex(8), gpu: 'L40S', rate: 0.76, status: 'stopped', start: null, acc: 5400, port: 22103, ip: '203.0.113.91' }
+      ];
+      store.set('instances', list);
+    }
+    return list;
+  }
+  const insts = seedInstances();
+  const elapsed = i => (i.acc || 0) + (i.status === 'running' && i.start ? (Date.now() - i.start) / 1000 : 0);
+  const hms = s => [s / 3600 | 0, (s % 3600) / 60 | 0, s % 60 | 0].map(n => String(n).padStart(2, '0')).join(':');
+  function renderRun() {
+    const run = insts.filter(i => i.status === 'running');
+    document.getElementById('runCount').textContent = run.length;
+    document.getElementById('runRate').textContent = money(run.reduce((a, i) => a + i.rate, 0), 2);
+    document.getElementById('runList').innerHTML = run.length ? run.map(i => `<div class="li">${svg('i-gpu')}<div><div>${i.gpu}</div><div class="sub mono">${i.id}</div></div>
+      <div class="r"><div class="mono" data-el="${i.id}">${hms(elapsed(i))}</div><div class="sub">${money(i.rate, 2)} / hr · <span class="badge-s live" style="padding:1px 7px">Running</span></div></div></div>`).join('')
+      : `<div class="empty">${'<div class="ic">' + svg('i-server') + '</div>'}<h3>Nothing running</h3><p class="small">Rent a GPU and it shows up here.</p><a href="marketplace.html" class="btn btn-dark btn-sm mt">Open marketplace</a></div>`;
+  }
+  renderRun();
+  setInterval(() => insts.forEach(i => { const e = document.querySelector(`[data-el="${i.id}"]`); if (e) e.textContent = hms(elapsed(i)); }), 1000);
+
+  /* outputs */
+  const outs = [
+    ['FLUX.1 [schnell]', 'Image', 'A studio photo of a GPU on a marble table', '2 min ago', ['#00c99a', '#2fd4ff']],
+    ['WAN 2.6 Video', 'Video', 'Neon wave rolling over a dark ocean', '18 min ago', ['#003a34', '#a6f04a']],
+    ['MiniMax Speech', 'Voice', 'Welcome to the Tensora weekly update…', '1 h ago', ['#2fd4ff', '#0a1513']],
+    ['TRELLIS', '3D', 'Glass cube with mint light', '3 h ago', ['#ffcf4a', '#00c99a']],
+    ['Seedream 4.0', 'Image', 'Isometric data center at dawn', 'Yesterday', ['#00574a', '#2fd4ff']]
+  ];
+  document.getElementById('outList').innerHTML = outs.map(o => `<div class="li"><span class="sw" style="background:linear-gradient(135deg,${o[4][0]},${o[4][1]})"></span>
+    <div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o[2]}</div><div class="sub">${o[0]} · ${o[1]}</div></div><div class="r sub">${o[3]}</div></div>`).join('');
+
+  /* activity */
+  const demoAct = [
+    { label: 'Deposit · 50 USDC → 71.43 credits', cost: -71.4285, t: Date.now() - 864e5, icon: 'i-card' },
+    { label: 'Rental · RTX 4090 · 52 min', cost: 0.5373, t: Date.now() - 432e5, icon: 'i-gpu' },
+    { label: 'Output · WAN 2.6 Video · 5 s', cost: 0.5, t: Date.now() - 2e6, icon: 'i-vid' },
+    { label: 'Burn · 1,162 $TSRA from used credits', cost: 0, t: Date.now() - 9e5, icon: 'i-flame' }
+  ];
+  const mine = store.get('activity', []).map(a => ({ ...a, icon: 'i-spark' }));
+  const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? (s / 60 | 0) + ' min ago' : s < 86400 ? (s / 3600 | 0) + ' h ago' : (s / 86400 | 0) + ' d ago'; };
+  document.getElementById('actList').innerHTML = [...mine, ...demoAct].sort((a, b) => b.t - a.t).slice(0, 8).map(a => `<div class="li">${svg(a.icon)}<div><div>${a.label}</div><div class="sub">${ago(a.t)}</div></div>
+    <div class="r ${a.cost < 0 ? 'up' : ''}">${a.cost < 0 ? '+' + fmt(-a.cost, 4) : a.cost ? '−' + fmt(a.cost, 4) : '—'}</div></div>`).join('');
+
+  /* usd value */
+  const upd = () => document.getElementById('usdVal').textContent = money(V.balance * 0.7, 2);
+  upd(); setInterval(upd, 2000);
+
+  /* chart */
+  const series = [...Array(30)].map((_, i) => 1.2 + Math.sin(i / 3) * .8 + Math.random() * 1.6 + i * .04);
+  function draw(days) {
+    const d = series.slice(-days).map((v, i) => { const dt = new Date(Date.now() - (days - 1 - i) * 864e5); return { v, l: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) }; });
+    const step = Math.ceil(days / 6);
+    chart(document.getElementById('spendChart'), d, { labels: d.map((x, i) => [i, x.l]).filter((_, i) => i % step === 0), fmt: v => fmt(v, 2) + ' credits', type: days > 14 ? 'bar' : 'area' });
+    const tot = d.reduce((a, x) => a + x.v, 0);
+    document.getElementById('spendTotal').textContent = fmt(tot, 2);
+    document.getElementById('spendAvg').textContent = fmt(tot / days, 2);
+    document.getElementById('spentToday').textContent = fmt(d[d.length - 1].v, 4);
+  }
+  draw(14);
+  document.getElementById('rangeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) draw(+b.dataset.d); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => draw(+document.querySelector('#rangeSeg .on').dataset.d), 200); });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

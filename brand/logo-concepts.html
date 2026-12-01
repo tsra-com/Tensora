@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#00c99a;--g2:#2fd4ff;--g3:#a6f04a;--g4:#ffcf4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,system-ui,sans-serif;color:#eaf6f2;background:linear-gradient(180deg,#000307 0%,#00171a 45%,#003a34 80%,#008a6c 130%);min-height:100vh;padding:48px 40px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.sub{color:#93a8a2;margin:8px 0 34px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{border:1px solid rgba(140,255,215,.13);border-radius:20px;background:rgba(4,24,21,.6);padding:30px;display:flex;flex-direction:column;gap:24px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.14em;color:#93a8a2}
+.tag b{color:var(--g1);font-weight:500}
+.hero{display:flex;align-items:center;gap:22px;padding:18px 0}
+.hero svg{width:112px;height:112px;filter:drop-shadow(0 10px 30px rgba(0,201,154,.35))}
+.word{font-size:46px;font-weight:600;letter-spacing:.04em}
+.tick{font-family:'Geist Mono',monospace;font-size:14px;color:#93a8a2;margin-top:4px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(140,255,215,.13);background:rgba(0,0,0,.3);font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:.1em}
+.chip svg{width:22px;height:22px}
+.fav{width:44px;height:44px;border-radius:12px;background:#000507;display:flex;align-items:center;justify-content:center;border:1px solid rgba(140,255,215,.13)}
+.fav svg{width:30px;height:30px}
+.light{width:44px;height:44px;border-radius:12px;background:#f4f6f5;display:flex;align-items:center;justify-content:center}
+.light svg{width:30px;height:30px}
+.why{font-size:14px;line-height:1.6;color:#b9cdc7}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".45" stop-color="#2fd4ff"/><stop offset="1" stop-color="#a6f04a"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd4ff"/><stop offset=".5" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+  <linearGradient id="gC" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00c99a"/><stop offset=".35" stop-color="#2fd4ff"/><stop offset=".7" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+  <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5a4b"/><stop offset="1" stop-color="#03231e"/></linearGradient>
+</defs>
+
+<!-- A: V monogram dari dua lempeng GPU (chevron isometrik) -->
+<symbol id="A" viewBox="0 0 64 64">
+  <path d="M5 11h14l15 36-7 12z" fill="url(#gA)"/>
+  <path d="M59 11H45L30 47l7 12z" fill="url(#gB)"/>
+  <path d="M5 11h14l2 5H7z" fill="#fff" opacity=".35"/>
+  <path d="M59 11H45l-2 5h14z" fill="#fff" opacity=".25"/>
+  <circle cx="32" cy="57" r="4" fill="#ffcf4a"/>
+  <circle cx="32" cy="57" r="1.6" fill="#000507"/>
+</symbol>
+
+<!-- B: Kubus tensor isometrik dengan grid -->
+<symbol id="B" viewBox="0 0 64 64">
+  <path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#gA)"/>
+  <path d="M7 19.5 32 34v26L7 45.5z" fill="url(#gD)"/>
+  <path d="M57 19.5 32 34v26l25-14.5z" fill="url(#gB)"/>
+  <g stroke="#000507" stroke-width="1.2" opacity=".55" fill="none">
+    <path d="M19.5 12.2 44.5 26.8M44.5 12.2 19.5 26.8"/>
+    <path d="M44.5 26.8v26M32 47l25-14.5"/>
+  </g>
+  <g stroke="#7dffd6" stroke-width="1" opacity=".45" fill="none"><path d="M19.5 26.8v26M7 32.5 32 47"/></g>
+  <circle cx="32" cy="19.5" r="3.2" fill="#000507"/><circle cx="32" cy="19.5" r="1.4" fill="#fff"/>
+</symbol>
+
+<!-- C: Gelombang menggulung di dalam lingkaran (tide) -->
+<symbol id="C" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="29" fill="#021a16"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="url(#gC)" stroke-width="3"/>
+  <path d="M10 41c6-14 17-21 28-17 7 3 8 11 2 13-4 1.5-7-1-6-4" fill="none" stroke="url(#gC)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 50c8-5 15-5 23-1s15 4 23-1" fill="none" stroke="#2fd4ff" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>
+  <circle cx="46" cy="17" r="3" fill="#ffcf4a"/>
+</symbol>
+
+<!-- D: Heksagon chip dengan jalur routing ke satu node -->
+<symbol id="D" viewBox="0 0 64 64">
+  <path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="#021a16" stroke="url(#gC)" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 20h7l8 12" stroke="#00c99a"/>
+    <path d="M17 44h7l8-12" stroke="#2fd4ff"/>
+    <path d="M32 32h15" stroke="#a6f04a"/>
+  </g>
+  <circle cx="17" cy="20" r="3" fill="#00c99a"/><circle cx="17" cy="44" r="3" fill="#2fd4ff"/>
+  <circle cx="32" cy="32" r="5.5" fill="#ffcf4a"/><circle cx="32" cy="32" r="2.2" fill="#000507"/>
+  <circle cx="49" cy="32" r="3" fill="#a6f04a"/>
+</symbol>
+</svg>
+
+<h1>Logo &amp; name concepts</h1>
+<p class="sub">Semua memakai palet website: mint #00c99a · cyan #2fd4ff · lime #a6f04a · amber #ffcf4a di atas hitam-hijau.</p>
+
+<div class="grid">
+  <div class="card">
+    <div class="top"><span class="tag"><b>A</b> · VEKTA</span><span class="tag">$VEKTA</span></div>
+    <div class="hero"><svg><use href="#A"/></svg><div><div class="word">VEKTA</div><div class="tick">The onchain GPU cloud</div></div></div>
+    <div class="row"><span class="chip"><svg><use href="#A"/></svg>VEKTA</span><span class="fav"><svg><use href="#A"/></svg></span><span class="light"><svg><use href="#A"/></svg></span></div>
+    <p class="why">Huruf V dibentuk dari dua lempeng GPU yang bertemu di satu titik: banyak GPU, satu rute. "Vekta" dari kata vector (arah).</p>
+  </div>
+  <div class="card">
+    <div class="top"><span class="tag"><b>B</b> · TENSORA</span><span class="tag">$TSRA</span></div>
+    <div class="hero"><svg><use href="#B"/></svg><div><div class="word">TENSORA</div><div class="tick">Compute, settled onchain</div></div></div>
+    <div class="row"><span class="chip"><svg><use href="#B"/></svg>TENSORA</span><span class="fav"><svg><use href="#B"/></svg></span><span class="light"><svg><use href="#B"/></svg></span></div>
+    <p class="why">Kubus tensor isometrik: blok dasar komputasi AI. Kesannya teknis dan kokoh, cocok untuk infrastruktur.</p>
+  </div>
+  <div class="card">
+    <div class="top"><span class="tag"><b>C</b> · RIPTIDE</span><span class="tag">$TIDE</span></div>
+    <div class="hero"><svg><use href="#C"/></svg><div><div class="word">RIPTIDE</div><div class="tick">Ride the GPU tide</div></div></div>
+    <div class="row"><span class="chip"><svg><use href="#C"/></svg>RIPTIDE</span><span class="fav"><svg><use href="#C"/></svg></span><span class="light"><svg><use href="#C"/></svg></span></div>
+    <p class="why">Gelombang yang menggulung: nyambung ke "liquid" Hyperliquid dan background gelombang website. Paling mudah diingat dan cocok untuk komunitas.</p>
+  </div>
+  <div class="card">
+    <div class="top"><span class="tag"><b>D</b> · KAIRO</span><span class="tag">$KAIRO</span></div>
+    <div class="hero"><svg><use href="#D"/></svg><div><div class="word">KAIRO</div><div class="tick">The right GPU, right now</div></div></div>
+    <div class="row"><span class="chip"><svg><use href="#D"/></svg>KAIRO</span><span class="fav"><svg><use href="#D"/></svg></span><span class="light"><svg><use href="#D"/></svg></span></div>
+    <p class="why">Dari "kairos" (momen yang tepat). Jalur-jalur yang bertemu di satu node menggambarkan routing ke GPU termurah yang pas.</p>
+  </div>
+</div>
+</body></html>

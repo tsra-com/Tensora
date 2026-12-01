@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1500px;height:500px;overflow:hidden;font-family:Geist,sans-serif;color:#eaf6f2}
+.hd{position:relative;width:1500px;height:500px;overflow:hidden;
+  background:radial-gradient(ellipse 60% 90% at 78% 120%,rgba(0,201,154,.55),transparent 60%),
+             radial-gradient(ellipse 40% 70% at 10% 130%,rgba(0,163,126,.45),transparent 60%),
+             linear-gradient(180deg,#000307 0%,#00171a 45%,#003a34 80%,#00735b 100%)}
+svg.bg{position:absolute;inset:0}
+.grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.content{position:absolute;left:520px;top:0;bottom:0;display:flex;align-items:center;gap:40px}
+.logo{width:170px;height:170px;filter:drop-shadow(0 20px 50px rgba(0,201,154,.55))}
+.word{font-size:92px;font-weight:600;letter-spacing:.06em;line-height:1}
+.tag{font-size:30px;font-weight:500;letter-spacing:-.01em;margin-top:16px;color:#cfe6df}
+.grad{background:linear-gradient(90deg,#00c99a,#2fd4ff 35%,#a6f04a 70%,#ffcf4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{display:flex;gap:10px;margin-top:22px}
+.pill{font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.12em;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,255,215,.22);background:rgba(0,0,0,.35);color:#b9d6cd}
+.pill b{color:#00c99a;font-weight:500}
+</style></head><body>
+<div class="hd">
+  <svg class="bg" width="1500" height="500" viewBox="0 0 1500 500">
+    <defs>
+      <linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#00c99a" stop-opacity="0"/><stop offset=".3" stop-color="#2fd4ff"/><stop offset=".7" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></linearGradient>
+      <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="rgba(160,255,225,.10)"/></pattern>
+      <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="m"><rect width="1500" height="500" fill="url(#fade)"/></mask>
+    </defs>
+    <rect width="1500" height="500" fill="url(#dots)" mask="url(#m)"/>
+    <g id="waves" fill="none" stroke-linecap="round"></g>
+    <g id="cubes"></g>
+  </svg>
+  <div class="grain"></div>
+  <div class="content">
+    <svg class="logo" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="tsA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".45" stop-color="#2fd4ff"/><stop offset="1" stop-color="#a6f04a"/></linearGradient>
+        <linearGradient id="tsB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd4ff"/><stop offset=".5" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+        <linearGradient id="tsD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5a4b"/><stop offset="1" stop-color="#03231e"/></linearGradient>
+      </defs>
+      <path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#tsA)"/><path d="M7 19.5 32 34v26L7 45.5z" fill="url(#tsD)"/><path d="M57 19.5 32 34v26l25-14.5z" fill="url(#tsB)"/>
+      <g stroke="#000507" stroke-width="1.2" opacity=".55" fill="none"><path d="M19.5 12.2 44.5 26.8M44.5 12.2 19.5 26.8"/><path d="M44.5 26.8v26M32 47l25-14.5"/></g>
+      <g stroke="#7dffd6" stroke-width="1" opacity=".45" fill="none"><path d="M19.5 26.8v26M7 32.5 32 47"/></g>
+    </svg>
+    <div>
+      <div class="word">TENSORA</div>
+      <div class="tag">The onchain <span class="grad">GPU cloud</span> for people and agents</div>
+      <div class="meta"><span class="pill">BUILT ON <b>ELYSIUM</b></span><span class="pill">SETTLED ON <b>HYPERLIQUID</b></span><span class="pill"><b>$TSRA</b></span></div>
+    </div>
+  </div>
+</div>
+<script>
+// gelombang
+const g=document.getElementById('waves');let h='';
+for(let i=0;i<16;i++){const y0=150+i*22;let d='';for(let x=-20;x<=1520;x+=10){const y=y0+Math.sin(x*.006+i*.5)*18+Math.sin(x*.013-i)*9+Math.sin(x*.002+i*.3)*14;d+=(x<0?'M':'L')+x+' '+y.toFixed(1)+' ';}
+h+=`<path d="${d}" stroke="url(#w)" stroke-width="${i%4===0?1.4:.8}" opacity="${.08+(i%3)*.06}"/>`;}
+g.innerHTML=h;
+// kubus wireframe kecil melayang (motif tensor)
+const c=document.getElementById('cubes');let k='';
+const cube=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}" fill="none" stroke="#7dffd6" stroke-width="${1/s}"><path d="M32 5 57 19.5 32 34 7 19.5z"/><path d="M7 19.5 32 34v26L7 45.5z"/><path d="M57 19.5 32 34v26l25-14.5z"/></g>`;
+[[80,60,.9,.22],[300,320,.6,.16],[190,190,.45,.12],[1330,40,.8,.2],[1420,300,.55,.14],[1240,380,.4,.12],[440,70,.35,.1],[1150,90,.35,.1]].forEach(a=>k+=cube(...a));
+c.innerHTML=k;
+</script>
+</body></html>

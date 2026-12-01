@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs — Tensora</title>
+<meta name="description" content="Everything you need to use Tensora: credits, outputs, GPU rental, the API, MCP, x402, Serverless, and onchain receipts.">
+<meta property="og:title" content="Docs — Tensora">
+<meta property="og:description" content="Use Tensora step by step, from your first signature to a GPU over SSH.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .docs-search{margin-bottom:6px}
+  .docs-search .inp{padding:9px 11px;font-size:13px}
+  .prose table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+  .prose th{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);font-weight:400;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .prose td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  .prose td code.i{white-space:nowrap}
+  .tabs-code{margin:14px 0}
+  .tabs-code .seg{margin-bottom:-6px}
+  .tabs-code .pane-c{display:none}.tabs-code .pane-c.on{display:block}
+  .method{font-family:var(--mono);font-size:11px;font-weight:500;padding:2px 7px;border-radius:5px}
+  .m-get{background:rgba(47,212,255,.12);color:var(--g2)}
+  .m-post{background:rgba(0,201,154,.14);color:var(--g1)}
+  .m-del{background:rgba(255,122,122,.12);color:#ff9a9a}
+  .doc-sec{padding-top:6px}
+  .prose dl dt{color:var(--ink);font-weight:600;margin-top:16px}
+  .prose dl dd{margin:4px 0 0}
+  .feedback{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:50px;padding-top:24px;border-top:1px solid var(--border);font-size:14px;color:var(--ink-2)}
+  @media(max-width:800px){.docs{grid-template-columns:minmax(0,1fr)}.docs-search{flex:0 0 170px;margin:0}.docs-search .inp{border-radius:999px;padding:7px 12px}}
+  .toc-l .none{padding:6px 10px;color:var(--ink-3);font-size:13px}
+</style>
+</head>
+<body data-page="docs">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <div class="crumbs"><a href="index.html">Home</a><span>/</span><span>Docs</span></div>
+      <h1>Use <span class="grad">Tensora</span>, step by step</h1>
+      <p class="lead">Everything that runs on Tensora today, from the first signature to a GPU over SSH. Built on Elysium, settled on Hyperliquid.</p>
+    </div>
+
+    <div class="docs">
+      <nav class="toc toc-l" id="tocL" aria-label="Docs navigation">
+        <div class="docs-search"><input class="inp" id="docSearch" type="search" placeholder="Search docs…" aria-label="Search docs"></div>
+        <h5>Start</h5>
+        <a href="#get-started">Get started</a><a href="#credits">Tensora credits</a><a href="#billing">Billing</a>
+        <h5>Models</h5>
+        <a href="#outputs">Make outputs</a><a href="#3d">Make 3D assets</a><a href="#free-outputs">Free outputs</a>
+        <h5>GPUs</h5>
+        <a href="#rent-gpu">Rent a GPU</a><a href="#serverless">Serverless</a>
+        <h5>Build</h5>
+        <a href="#api">API</a><a href="#mcp">MCP server</a><a href="#skill">Tensora skill</a><a href="#x402">x402</a>
+        <h5>Token &amp; trust</h5>
+        <a href="#earn">Earn</a><a href="#receipts">Receipts</a><a href="#contracts">Contracts</a>
+        <h5>Help</h5>
+        <a href="#support">Support</a><a href="#faq">FAQ</a><a href="#glossary">Glossary</a>
+        <div class="none" id="noHit" hidden>No matching section.</div>
+      </nav>
+
+      <article class="prose" id="doc">
+
+        <section class="doc-sec" id="get-started">
+          <h2 style="margin-top:0">Get started</h2>
+          <p>Your wallet is your Tensora account. There is no email, no password, and nothing to remember besides the wallet you already use.</p>
+          <ol class="steps">
+            <li>Open the <a href="overview.html">dashboard</a> and press <strong>Connect wallet</strong>. Choose a browser wallet such as MetaMask or Rabby, or WalletConnect for a wallet on your phone.</li>
+            <li>Press <strong>Sign in</strong> and sign one message. Signing is free: it uses no gas and moves no funds.</li>
+            <li>Top up <a href="#credits">credits</a> in <a href="billing.html">Billing</a>, then make your first output in the <a href="playground.html">Playground</a> or rent a GPU in the <a href="marketplace.html">Marketplace</a>.</li>
+          </ol>
+          <div class="callout"><svg class="ico"><use href="#i-info"/></svg><div>Tensora is built on Elysium and settles on Hyperliquid. When you buy credits, your wallet is asked to switch to the right network automatically.</div></div>
+        </section>
+
+        <section class="doc-sec" id="credits">
+          <h2>Tensora credits</h2>
+          <p>Credits are the single balance behind everything on Tensora. <strong>One credit pays for $1 of outputs and rentals at their listed prices.</strong> At launch a credit costs <strong>0.70 USDC</strong>, which makes every output and rental 30% cheaper than its listed price.</p>
+          <table>
+            <thead><tr><th>Pay with</th><th>How it works</th></tr></thead>
+            <tbody>
+              <tr><td>USDC</td><td>Sent straight to the credits contract on Hyperliquid. Your wallet pays the network fee.</td></tr>
+              <tr><td>HYPE, kHYPE, UBTC</td><td>Swapped to USDC in the same transaction. Anything the swap does not use stays in your wallet.</td></tr>
+              <tr><td>$TSRA</td><td>Priced at the lower of its spot price and its 30-minute average, in the block of your payment. These credits are spent first and their $TSRA is burned.</td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li>Balances are always truncated, never rounded up.</li>
+            <li>Credits you never use can be refunded to the wallet that bought them, in the asset you paid with (swapped assets refund in USDC).</li>
+            <li>Every deposit in your history links to the Hyperliquid explorer.</li>
+          </ul>
+          <div class="callout warn"><svg class="ico"><use href="#i-warn"/></svg><div>Credits are a prepaid balance for compute, not an investment. They do not earn yield and have no value outside Tensora.</div></div>
+        </section>
+
+        <section class="doc-sec" id="billing">
+          <h2>Billing</h2>
+          <p>Open <a href="billing.html">Billing</a> to top up, see every charge, and request refunds.</p>
+          <ol class="steps">
+            <li>Choose an amount between 5 and 1,000 USDC. The <em>You get</em> box shows exactly how many credits it buys: 7 USDC buys 10 credits at launch.</li>
+            <li>Pick what to pay with under <strong>Pay with</strong>.</li>
+            <li>Press <strong>Buy credits</strong> and confirm in your wallet. Credits appear once Hyperliquid confirms the transaction, usually within a second.</li>
+          </ol>
+          <p>Outputs are charged when they finish. Rentals are charged every second while the instance runs. You can export your full history as CSV at any time.</p>
+        </section>
+
+        <section class="doc-sec" id="outputs">
+          <h2>Make outputs</h2>
+          <p>Outputs are images, video clips, voice files, and 3D assets made by ready models. Each one has its own price, taken from your credits when it finishes. Browse every model and price in the <a href="catalog.html">Catalog</a>.</p>
+          <ol class="steps">
+            <li>Open the <a href="playground.html">Playground</a> and choose a model.</li>
+            <li>Write a prompt, and pick a size or duration if the model has one. The price updates as you change settings.</li>
+            <li>Press <strong>Make</strong> (or <code class="i">Ctrl</code> + <code class="i">Enter</code>). Finished outputs appear in <a href="outputs.html">Outputs</a>.</li>
+          </ol>
+          <p>If a model fails to produce an output, you are not charged.</p>
+        </section>
+
+        <section class="doc-sec" id="3d">
+          <h2>Make 3D assets</h2>
+          <p>The <a href="3d.html">3D</a> page turns one image into a textured 3D asset, delivered as a single <code class="i">.glb</code> file you can drop into Blender, Unity, Unreal, or a web viewer.</p>
+          <ul>
+            <li>Use a clear image of one object on a plain background for the best result.</li>
+            <li>PNG, JPG, and WEBP up to 10 MB are accepted.</li>
+            <li>Each asset is priced per asset, whatever the image size.</li>
+          </ul>
+        </section>
+
+        <section class="doc-sec" id="free-outputs">
+          <h2>Free outputs</h2>
+          <p>A wallet holding at least <strong>1,000 $TSRA</strong> gets <strong>50 images and 2 videos free every UTC day</strong> in the Playground. The allowance resets at 00:00 UTC and does not roll over.</p>
+          <p>Your holding is read when you make an output, so the allowance follows your balance in real time. Free outputs never touch your credits.</p>
+        </section>
+
+        <section class="doc-sec" id="rent-gpu">
+          <h2>Rent a GPU</h2>
+          <p>A rental gives you a whole NVIDIA GPU as an instance with SSH and Jupyter, from an RTX 2000 Ada to a B300. It is billed by the second in credits.</p>
+          <ol class="steps">
+            <li>Add your public key in <a href="ssh-keys.html">SSH keys</a>.</li>
+            <li>Choose a GPU in the <a href="marketplace.html">Marketplace</a>, or let <code class="i">tensora/auto</code> choose for you.</li>
+            <li>Press <strong>Rent</strong>. When the instance is ready, connect with the SSH command shown in <a href="instances.html">My instances</a>.</li>
+          </ol>
+          <div id="sshCode"></div>
+          <h3>Routing with tensora/auto</h3>
+          <p>Tell <code class="i">tensora/auto</code> how much VRAM you need and what matters most — <strong>cheapest</strong>, <strong>fastest</strong>, or <strong>secure</strong> (isolated, audited hosts only) — and it picks the best available GPU that fits.</p>
+          <h3>Safety nets</h3>
+          <ul>
+            <li><strong>Refund if it fails.</strong> If a GPU does not start, you are moved to another one or your credits come back.</li>
+            <li><strong>Idle stop.</strong> An instance with no GPU activity for the idle window you set (default 30 minutes) stops on its own.</li>
+            <li><strong>Disk is temporary.</strong> The disk is wiped when a rental ends. Keep data you need in your own storage.</li>
+          </ul>
+        </section>
+
+        <section class="doc-sec" id="serverless">
+          <h2>Serverless</h2>
+          <p>Serverless runs your own model — from Hugging Face or your own container image — behind one HTTPS endpoint. GPUs start when requests arrive and stop when they end, so an idle model costs nothing.</p>
+          <ol class="steps">
+            <li>Open <a href="serverless.html">Serverless</a> and press <strong>New endpoint</strong>.</li>
+            <li>Give it a Hugging Face model ID or a container image, choose a GPU, and set minimum and maximum workers.</li>
+            <li>Call the endpoint with your API key. Every request is billed per second and gets an onchain receipt.</li>
+          </ol>
+        </section>
+
+        <section class="doc-sec" id="api">
+          <h2>API</h2>
+          <p>Everything in the dashboard is available over a REST API. Create a key in <a href="api.html">API &amp; x402</a> and send it as a bearer token.</p>
+          <table>
+            <thead><tr><th>Item</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Base URL</td><td><code class="i">https://api.tensora.example/v1</code></td></tr>
+              <tr><td>Auth header</td><td><code class="i">Authorization: Bearer vk_live_…</code></td></tr>
+              <tr><td>Format</td><td>JSON in, JSON out</td></tr>
+              <tr><td>Rate limit</td><td>600 requests per minute per key</td></tr>
+            </tbody>
+          </table>
+          <h3>Endpoints</h3>
+          <table>
+            <thead><tr><th>Method</th><th>Path</th><th>Does</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/models</code></td><td>List models and prices</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/outputs</code></td><td>Make an output</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/outputs/{id}</code></td><td>Get an output and its file URL</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/gpus</code></td><td>List GPUs, rates, and availability</td></tr>
+              <tr><td><span class="method m-post">POST</span></td><td><code class="i">/rentals</code></td><td>Start a rental</td></tr>
+              <tr><td><span class="method m-del">DELETE</span></td><td><code class="i">/rentals/{id}</code></td><td>Stop a rental</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/balance</code></td><td>Credits and spend</td></tr>
+              <tr><td><span class="method m-get">GET</span></td><td><code class="i">/receipts/{id}</code></td><td>A receipt with its Merkle proof</td></tr>
+            </tbody>
+          </table>
+          <h3>Make an output</h3>
+          <div class="tabs-code" data-tabs>
+            <div class="seg"><button class="on" data-t="0">curl</button><button data-t="1">JavaScript</button><button data-t="2">Python</button></div>
+            <div class="pane-c on" data-code="curl"></div>
+            <div class="pane-c" data-code="js"></div>
+            <div class="pane-c" data-code="py"></div>
+          </div>
+          <p>Errors use standard HTTP codes with a JSON body: <code class="i">{"error": {"code": "insufficient_credits", "message": "…"}}</code>.</p>
+        </section>
+
+        <section class="doc-sec" id="mcp">
+          <h2>MCP server</h2>
+          <p>Connect an agent once over the Model Context Protocol and it can make outputs, rent and stop GPUs, and check its spend on its own — always inside the budget you set.</p>
+          <div id="mcpCode"></div>
+          <p>Tools exposed: <code class="i">list_models</code>, <code class="i">make_output</code>, <code class="i">list_gpus</code>, <code class="i">rent_gpu</code>, <code class="i">stop_rental</code>, <code class="i">get_balance</code>.</p>
+        </section>
+
+        <section class="doc-sec" id="skill">
+          <h2>Tensora skill</h2>
+          <p>The Tensora skill is a small instruction pack for coding agents. Install it once and any compatible agent knows how to call Tensora, pick a model, and stay within its budget.</p>
+          <div id="skillCode"></div>
+        </section>
+
+        <section class="doc-sec" id="x402">
+          <h2>x402</h2>
+          <p><a href="https://www.x402.org/" target="_blank" rel="noopener">x402</a> lets an agent pay for a single request with a signature, with no account, no API key, and no gas.</p>
+          <ol class="steps">
+            <li>The agent calls an endpoint without credentials.</li>
+            <li>Tensora answers <code class="i">402 Payment Required</code> with the price and the payment details.</li>
+            <li>The agent signs one USDC authorization for that exact amount and repeats the call with an <code class="i">X-PAYMENT</code> header.</li>
+            <li>Tensora settles the payment on Hyperliquid and returns <code class="i">200</code> with the output in the same response.</li>
+          </ol>
+          <div id="x402Code"></div>
+        </section>
+
+        <section class="doc-sec" id="earn">
+          <h2>Earn</h2>
+          <p>Earn sends HYPE on Hyperliquid to every wallet that holds $TSRA, split pro rata by how much each wallet holds at the snapshot. Top-ups are funded from protocol revenue and posted publicly in <a href="analytics.html">Analytics</a> with their transactions.</p>
+          <ul>
+            <li>No staking or claiming: HYPE arrives in your wallet directly.</li>
+            <li>Wallets on the exclusion list (the credits contract, liquidity pools, and the dead address) are skipped.</li>
+          </ul>
+        </section>
+
+        <section class="doc-sec" id="receipts">
+          <h2>Receipts</h2>
+          <p>Every output and rental produces a signed receipt: what ran, for how long, and what it cost. Each UTC hour, all receipts are hashed into a Merkle tree and its root is posted to Hyperliquid. Anyone can check that a receipt was included.</p>
+          <ol class="steps">
+            <li>Fetch the receipt and its proof from <code class="i">GET /receipts/{id}</code> or the <a href="receipts.html">Receipts</a> page.</li>
+            <li>Hash the receipt, then fold in each sibling hash from the proof.</li>
+            <li>Compare the result with the root posted for that hour.</li>
+          </ol>
+          <div id="receiptCode"></div>
+        </section>
+
+        <section class="doc-sec" id="support">
+          <h2>Support</h2>
+          <p>The Support button on every page answers from these docs. Once you sign in, it can also read your credits, instances, outputs, and receipts to help with your account. For anything else, email <a href="mailto:support@example.com" data-cfg-mail>support@example.com</a>.</p>
+        </section>
+
+        <section class="doc-sec" id="contracts">
+          <h2>Contracts</h2>
+          <p>Always confirm addresses here before you send funds. The values below are placeholders until launch.</p>
+          <table>
+            <thead><tr><th>Contract</th><th>Network</th><th>Address</th></tr></thead>
+            <tbody id="contractRows"></tbody>
+          </table>
+        </section>
+
+        <section class="doc-sec" id="faq">
+          <h2>FAQ</h2>
+          <h3>Do I need an account?</h3><p>No. Your wallet is your account.</p>
+          <h3>What happens to my data after a rental?</h3><p>The instance disk is wiped when the rental ends. Outputs you make are kept until you delete them.</p>
+          <h3>Can I get my credits back?</h3><p>Yes. Unused credits can be refunded to the wallet that bought them from Billing.</p>
+          <h3>Which GPUs are available?</h3><p>28 NVIDIA GPUs from 16 GB to 288 GB of VRAM. Live availability is shown in the <a href="marketplace.html">Marketplace</a>.</p>
+          <h3>Is there a minimum rental?</h3><p>No. Billing is per second with no minimum term.</p>
+        </section>
+
+        <section class="doc-sec" id="glossary">
+          <h2>Glossary</h2>
+          <dl>
+            <dt>Credit</dt><dd>The prepaid unit of Tensora. One credit covers $1 of listed prices.</dd>
+            <dt>Output</dt><dd>One image, clip, voice file, or 3D asset made by a model.</dd>
+            <dt>Instance</dt><dd>A rented GPU with its own SSH and Jupyter access.</dd>
+            <dt>tensora/auto</dt><dd>The router that picks a GPU for you by VRAM and priority.</dd>
+            <dt>x402</dt><dd>An open standard for paying per HTTP request with a signed authorization.</dd>
+            <dt>MCP</dt><dd>Model Context Protocol, a standard way to give agents tools.</dd>
+            <dt>Receipt</dt><dd>A signed record of usage and cost, sealed hourly in a Merkle root on Hyperliquid.</dd>
+            <dt>Elysium</dt><dd>The network Tensora is built on, settling to Hyperliquid.</dd>
+          </dl>
+          <div class="feedback">Was this page helpful?
+            <button class="btn btn-line btn-sm" data-fb>Yes</button><button class="btn btn-line btn-sm" data-fb>No</button>
+            <span style="margin-left:auto">Last updated Dec 1, 2026</span>
+          </div>
+        </section>
+      </article>
+
+      <nav class="toc toc-r" aria-label="On this page">
+        <h5>On this page</h5>
+        <div id="tocR"></div>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { $, $$, codeBlock, toast, CONFIG } = V;
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const hl = s => esc(s)
+    .replace(/"([^"\n]*?)"/g, '\u0001$1\u0002')
+    .replace(/(^|\s)((?:\/\/|#) .*)$/gm, '$1<span class=tk-c>$2</span>')
+    .replace(/\u0001([^\u0002]*)\u0002/g, '<span class=tk-s>"$1"</span>');
+  const put = (id, code, lang) => { const el = document.getElementById(id) || document.querySelector(`[data-code="${id}"]`); if (el) el.innerHTML = codeBlock(hl(code), lang); };
+
+  put("sshCode", `ssh root@203.0.113.24 -p 22041\n# Jupyter is served on port 8888 of the same host`, "bash");
+  put("curl", `curl https://api.tensora.example/v1/outputs \\\n  -H "Authorization: Bearer $TSRA_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model": "flux-schnell", "prompt": "a glass cube in mint light"}'`, "bash");
+  put("js", `const res = await fetch("https://api.tensora.example/v1/outputs", {\n  method: "POST",\n  headers: {\n    "Authorization": \`Bearer \${process.env.TENSORA_KEY}\`,\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({ model: "flux-schnell", prompt: "a glass cube in mint light" })\n});\nconst output = await res.json(); // { id, status, url, cost }`, "js");
+  put("py", `import os, requests\n\nres = requests.post(\n    "https://api.tensora.example/v1/outputs",\n    headers={"Authorization": f"Bearer {os.environ['TENSORA_KEY']}"},\n    json={"model": "flux-schnell", "prompt": "a glass cube in mint light"},\n)\nprint(res.json())  # {'id': ..., 'status': ..., 'url': ..., 'cost': ...}`, "python");
+  put("mcpCode", `{\n  "mcpServers": {\n    "tensora": {\n      "url": "https://mcp.tensora.example/sse",\n      "headers": { "Authorization": "Bearer vk_live_..." }\n    }\n  }\n}`, "json");
+  put("skillCode", `npx tensora-skill install\n# then ask your agent: "make four images of a neon wave with Tensora"`, "bash");
+  put("x402Code", `→ POST /v1/outputs {"model":"flux-schnell","prompt":"..."}\n← 402 Payment Required\n  {"price":"0.0042","asset":"USDC","network":"hyperliquid","payTo":"0x000…"}\n\n→ POST /v1/outputs\n  X-PAYMENT: <base64 signed USDC authorization>\n← 200 OK\n  X-PAYMENT-RESPONSE: <settlement tx>\n  {"id":"out_8f2c","url":"https://cdn.tensora.example/out_8f2c.png"}`, "http");
+  put("receiptCode", `import { keccak256 } from "viem";\n\n// receipt: the JSON receipt, proof: array of sibling hashes, root: hourly root\nfunction verify(receipt, proof, root) {\n  let h = keccak256(new TextEncoder().encode(JSON.stringify(receipt)));\n  for (const sib of proof) {\n    h = h < sib ? keccak256(h + sib.slice(2)) : keccak256(sib + h.slice(2));\n  }\n  return h === root;\n}`, "js");
+
+  $("#contractRows").innerHTML = [
+    ["Credits", "Hyperliquid"], ["$" + CONFIG.TICKER + " token", "Hyperliquid"], ["Receipts root", "Hyperliquid"], ["Earn distributor", "Hyperliquid"], ["Serverless registry", "Elysium"]
+  ].map(([n, net], i) => `<tr><td>${n}</td><td>${net}</td><td><code class="i">0x000…${String(i + 1).padStart(4, "0")}</code> <button class="btn btn-line btn-sm" data-copy="0x000…${String(i + 1).padStart(4, "0")}" style="margin-left:6px">Copy</button></td></tr>`).join("");
+
+  // code tabs
+  $$("[data-tabs]").forEach(t => t.addEventListener("click", e => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    $$(".pane-c", t).forEach((p, i) => p.classList.toggle("on", i == b.dataset.t));
+  }));
+
+  // right toc + scroll spy
+  const secs = $$(".doc-sec");
+  $("#tocR").innerHTML = secs.map(s => `<a href="#${s.id}">${s.querySelector("h2").textContent}</a>`).join("");
+  const spy = () => {
+    let cur = secs[0].id;
+    secs.forEach(s => { if (s.getBoundingClientRect().top < 140) cur = s.id; });
+    $$(".toc a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+  };
+  addEventListener("scroll", spy, { passive: true }); spy();
+
+  // search filter
+  $("#docSearch").addEventListener("input", e => {
+    const q = e.target.value.trim().toLowerCase(); let hits = 0;
+    $$("#tocL a").forEach(a => {
+      const sec = document.getElementById(a.getAttribute("href").slice(1));
+      const ok = !q || a.textContent.toLowerCase().includes(q) || (sec && sec.textContent.toLowerCase().includes(q));
+      a.hidden = !ok; if (ok) hits++;
+    });
+    $$("#tocL h5").forEach(h => { let n = h.nextElementSibling, any = false; while (n && n.tagName === "A") { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; });
+    $("#noHit").hidden = hits > 0;
+  });
+
+  $$("[data-fb]").forEach(b => b.onclick = () => toast("Thanks for the feedback"));
+  if (location.hash) setTimeout(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(), 60);
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

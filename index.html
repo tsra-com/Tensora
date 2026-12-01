@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tensora — The onchain GPU cloud on Hyperliquid</title>
+<meta name="description" content="Rent GPUs and make AI outputs, settled on Hyperliquid and built on Elysium.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Tensora — The onchain GPU cloud on Hyperliquid">
+<meta property="og:description" content="Rent GPUs and make AI outputs, settled on Hyperliquid and built on Elysium.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  =====================================================================
+  PANDUAN EDIT
+  - Nama, ticker, contract address, link: objek CONFIG di <script> bawah.
+  - Warna: variabel di :root (gradasi brand = --g1..--g4).
+  - Daftar GPU & model + harga: array GPUS dan MODELS di <script>.
+  - Semua harga/angka di halaman ini CONTOH. Ganti dengan data asli.
+  =====================================================================
+-->
+<style>
+:root{
+  /* ---- warna brand (gradasi) ---- */
+  --g1:#00c99a;  /* mint */
+  --g2:#2fd4ff;  /* cyan */
+  --g3:#a6f04a;  /* lime */
+  --g4:#ffcf4a;  /* amber */
+  --grad:linear-gradient(90deg,var(--g1),var(--g2) 30%,var(--g3) 62%,var(--g4));
+
+  /* ---- background gradasi (atas -> bawah), bisa diganti ---- */
+  --bg-top:#000307;
+  --bg-mid:#00171a;
+  --bg-low:#003a34;
+  --bg-bottom:#008a6c;
+
+  /* ---- bagian "terang" (sekarang transparan di atas gradasi) ---- */
+  --light:rgba(255,255,255,.05);  /* isian halus */
+  --card:rgba(4,24,21,.62);       /* kartu kaca */
+  --solid:#06120f;                /* menu/popup solid */
+  --ink:#eaf6f2;
+  --ink-2:#93a8a2;
+  --ink-3:#5d726c;
+  --border:rgba(140,255,215,.12);
+
+  /* ---- bagian gelap (blok hitam dengan sudut terpotong) ---- */
+  --dark:#000507;
+  --dcard:#0a1513;
+  --dcard-2:#101d1a;
+  --dborder:rgba(255,255,255,.07);
+  --dink:#eef4f2;
+  --dink-2:#8f9a97;
+
+  --sans:'Geist',ui-sans-serif,system-ui,sans-serif;
+  --mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg-top);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* =============== BACKGROUND ANIMASI =============== */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-mid) 40%,var(--bg-low) 70%,var(--bg-bottom) 100%,var(--bg-low) 130%,var(--bg-top) 170%);
+  background-size:100% 200%;animation:tide 20s ease-in-out infinite alternate}
+@keyframes tide{from{background-position:0 0}to{background-position:0 35%}}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);mix-blend-mode:screen}
+.b1{width:70vmax;height:70vmax;left:-20vmax;bottom:-35vmax;opacity:.55;background:radial-gradient(circle,#00a37e,transparent 65%);animation:fl1 26s ease-in-out infinite alternate}
+.b2{width:55vmax;height:55vmax;right:-20vmax;bottom:-20vmax;opacity:.35;background:radial-gradient(circle,#00c99a,transparent 65%);animation:fl2 32s ease-in-out infinite alternate}
+.b3{width:40vmax;height:40vmax;left:30%;top:30%;opacity:.4;background:radial-gradient(circle,#00574a,transparent 65%);animation:fl1 40s ease-in-out infinite alternate-reverse}
+@keyframes fl1{to{transform:translate(18vmax,-14vmax) scale(1.15)}}
+@keyframes fl2{to{transform:translate(-22vmax,-10vmax) scale(.9)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:gradmove 8s ease-in-out infinite alternate}
+@keyframes gradmove{to{background-position:100% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes typing{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* =============== NAV =============== */
+.nav{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(1230px,calc(100% - 16px));z-index:100;
+  display:flex;align-items:center;gap:6px;padding:6px 7px 6px 12px;border-radius:12px;border:1px solid var(--border);
+  background:rgba(3,16,14,.72);backdrop-filter:blur(14px);transition:background .3s,border-color .3s,color .3s;font-size:14px}
+.nav.on-dark{background:rgba(0,5,7,.85);border-color:var(--dborder);color:var(--dink)}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:500;letter-spacing:.08em;padding-right:14px;margin-right:6px;border-right:1px solid var(--border)}
+.nav.on-dark .logo{border-color:var(--dborder)}
+.logo svg{width:24px;height:24px}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1}
+.nav-links>a,.dd>button{padding:7px 9px;border-radius:7px;display:flex;align-items:center;gap:4px;font-weight:500;transition:background .2s}
+.nav-links>a:hover,.dd>button:hover{background:rgba(127,127,127,.12)}
+.dd{position:relative}
+.dd svg{width:12px;height:12px}
+.dd-menu{position:absolute;top:calc(100% + 10px);left:0;min-width:270px;padding:6px;border-radius:12px;background:var(--solid);color:var(--ink);border:1px solid var(--border);box-shadow:0 20px 50px -20px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:translateY(-4px);transition:.2s}
+.dd:hover .dd-menu,.dd:focus-within .dd-menu{opacity:1;visibility:visible;transform:none}
+.dd-menu a{display:block;padding:9px 11px;border-radius:8px}
+.dd-menu a:hover{background:var(--light)}
+.dd-menu b{display:block;font-weight:500}
+.dd-menu span{font-size:12.5px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:8px;font-weight:500;font-size:14px;transition:.2s;white-space:nowrap}
+.btn-dark{background:var(--g1);color:#00140f;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.3)}
+.btn-dark:hover{background:#5dffcf;box-shadow:0 0 24px rgba(0,201,154,.45)}
+.btn-ghost{border:1px solid var(--border);background:var(--light)}
+.burger{display:none;margin-left:auto;padding:8px}
+@media(max-width:980px){
+  .nav-links,.nav>.btn-dark{display:none}
+  .burger{display:block}
+  .logo{border:0}
+  .nav.open .nav-links{display:flex;position:absolute;top:calc(100% + 6px);left:0;right:0;flex-direction:column;align-items:stretch;background:var(--solid);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:8px;max-height:75vh;overflow:auto}
+  .nav.open .dd-menu{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;padding:0 0 0 10px}
+}
+
+/* =============== HERO =============== */
+.hero{padding:150px 0 70px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+h1{font-size:clamp(42px,5.4vw,66px);line-height:1.02;letter-spacing:-.035em;font-weight:700}
+.hero p{font-size:clamp(17px,1.5vw,19px);line-height:1.55;color:var(--ink-2);margin:26px 0 32px;max-width:580px}
+#gpu{width:100%;max-width:520px;aspect-ratio:1/1.02;display:block;margin:0 auto}
+@media(max-width:860px){.hero{padding-top:110px}.hero .wrap{grid-template-columns:1fr}#gpu{display:none}}
+
+/* =============== DEMO TABS =============== */
+.demo{border:1px solid var(--border);border-radius:18px;background:rgba(0,10,9,.35);backdrop-filter:blur(10px);overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--card);border-bottom:1px solid var(--border)}
+.tab{padding:10px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink-2);font-weight:500;font-size:14px;position:relative;overflow:hidden}
+.tab.active{background:rgba(255,255,255,.07);color:var(--ink)}
+.tab .prog{position:absolute;left:0;bottom:0;height:2px;background:var(--grad);width:0}
+.tab.active .prog{animation:prog 7s linear forwards}
+@keyframes prog{to{width:100%}}
+.panes{padding:32px 20px;min-height:520px;display:grid}
+.pane{grid-area:1/1;display:flex;gap:14px;justify-content:center;align-items:flex-start;flex-wrap:wrap;opacity:0;visibility:hidden;transform:translateY(8px);transition:.45s}
+.pane.active{opacity:1;visibility:visible;transform:none}
+.box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);width:min(380px,100%)}
+.box-pad{padding:20px}
+.lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-2);text-transform:uppercase}
+.input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;font-size:14px;margin:8px 0 18px;min-height:42px}
+.caret{display:inline-block;width:1px;height:15px;background:var(--ink);vertical-align:-2px;animation:pulse 1s steps(1) infinite}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.strike{text-decoration:line-through;color:var(--ink-3);margin-right:4px}
+.pill{font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:999px;background:rgba(0,201,154,.14);color:var(--g1)}
+.box,.lc,.wc,.st,.acc{backdrop-filter:blur(12px);border:1px solid var(--border)}
+.list-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--border);font-size:14px}
+.list-row .sub{font-size:12.5px;color:var(--ink-2)}
+.list-row .price{margin-left:auto;font-size:14px;white-space:nowrap}
+.list-row .ico{color:var(--ink-2)}
+.big{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.full{width:100%;margin-top:12px;padding:12px}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(4,auto);overflow-x:auto}.tab{font-size:12.5px;padding:9px 8px;gap:5px}.tab .ico{display:none}.tab span{white-space:nowrap}.panes{padding:16px 10px;min-height:640px}}
+
+/* =============== MARQUEE =============== */
+.marquees{padding:34px 0 60px;display:grid;gap:18px}
+.mq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mq-track{display:flex;width:max-content;animation:marquee 60s linear infinite}
+.mq.rev .mq-track{animation-direction:reverse}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq-item{display:flex;align-items:center;gap:12px;padding:0 24px;white-space:nowrap}
+.mq-item svg{width:28px;height:28px;stroke:var(--ink-2);fill:none;stroke-width:1.4}
+.mq-item b{font-weight:500;font-size:14px;display:block;color:var(--ink)}
+.mq-item small{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase}
+
+/* =============== DARK SECTION + CHAMFER =============== */
+/* blok gelap: sudut atas & bawah dipotong miring, celahnya menampilkan gradasi */
+.dark{--e:100px;--c:44px;background:rgba(0,5,7,.94);color:var(--dink);position:relative;padding:130px 0 150px;
+  clip-path:polygon(0 0,var(--e) 0,calc(var(--e) + var(--c)) var(--c),calc(100% - var(--e) - var(--c)) var(--c),calc(100% - var(--e)) 0,100% 0,
+    100% 100%,calc(100% - var(--e)) 100%,calc(100% - var(--e) - var(--c)) calc(100% - var(--c)),calc(var(--e) + var(--c)) calc(100% - var(--c)),var(--e) 100%,0 100%)}
+@media(max-width:700px){.dark{--e:16px;--c:24px}}
+.eyebrow{font-size:14px;font-weight:500;display:inline-block}
+.h2{font-size:clamp(30px,3.4vw,40px);letter-spacing:-.03em;line-height:1.12;font-weight:600;margin:10px 0 16px}
+.lead{font-size:17px;line-height:1.55;color:var(--ink-2);max-width:580px}
+.dark .lead{color:var(--dink-2)}
+.center{text-align:center}.center .lead{margin:0 auto}
+.group-t{font-size:14px;color:var(--dink-2);margin:70px 0 16px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.b{background:var(--dcard);border:1px solid var(--dborder);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:270px;position:relative;overflow:hidden}
+.b h4{font-size:15px;font-weight:500;margin-bottom:10px}
+.b p{font-size:14px;line-height:1.55;color:var(--dink-2)}
+.b .vis{flex:1;display:flex;align-items:center;justify-content:center;margin-bottom:20px;position:relative;min-height:120px}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.tall{grid-row:span 2}
+@media(max-width:900px){.bento{grid-template-columns:1fr}.s2,.s3,.s4{grid-column:auto}.tall{grid-row:auto}}
+
+/* rolling digits */
+.digits{display:flex;gap:8px}
+.dg{width:40px;height:48px;border-radius:7px;background:#0a100e;border:1px solid var(--dborder);overflow:hidden;font-family:var(--mono);font-size:20px;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.dg .strip{transition:transform 1.1s cubic-bezier(.6,0,.2,1)}
+.dg .strip div{height:48px;display:flex;align-items:center;justify-content:center}
+.dg.dot{display:flex;align-items:center;justify-content:center}
+
+/* chips (dark) */
+.chip{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:8px;background:#0a100e;border:1px solid var(--dborder);font-family:var(--mono);font-size:13px;box-shadow:0 0 0 4px var(--dcard-2)}
+.chip .ico{width:14px;height:14px}
+.chip.ok{color:var(--g1)}
+.code402{color:var(--g4)}
+.flow{display:flex;flex-direction:column;align-items:flex-end;gap:26px;width:100%;padding-right:10px;position:relative}
+.flow .wire{position:absolute;left:30%;top:20px;bottom:20px;width:1px;background:var(--dborder)}
+.flow .chip{transition:opacity .4s,box-shadow .4s}
+.flow .chip.dim{opacity:.35}
+
+.node{width:62px;height:62px;border-radius:14px;background:var(--dcard-2);border:1px solid var(--dborder);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px -10px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+.node .ico{width:24px;height:24px}
+.coin{width:38px;height:38px;border-radius:50%;background:var(--dcard-2);border:1px solid var(--dborder);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--dink-2);box-shadow:0 0 0 5px rgba(255,255,255,.02)}
+.swap{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;width:100%;gap:0}
+.swap .col{display:flex;flex-direction:column;gap:12px}
+.line{height:1px;background:var(--dborder);position:relative;overflow:hidden}
+.line i{position:absolute;top:0;height:1px;width:40%;background:linear-gradient(90deg,transparent,var(--g1),transparent);animation:flowx 2.2s linear infinite}
+@keyframes flowx{from{left:-40%}to{left:100%}}
+
+.arc{position:absolute;width:280px;height:140px;bottom:0;left:50%;transform:translateX(-50%);border-radius:280px 280px 0 0;border:1px dashed rgba(255,255,255,.12);border-bottom:0}
+.arc.a2{width:200px;height:100px;border-radius:200px 200px 0 0}
+.orbit{position:absolute;width:280px;height:280px;left:50%;bottom:-140px;transform:translateX(-50%);animation:spin 22s linear infinite}
+.orbit.o2{width:200px;height:200px;bottom:-100px;animation-duration:14s;animation-direction:reverse}
+.orbit i{position:absolute;width:4px;height:4px;border-radius:50%;background:#c9d4d1}
+.tag{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:6px;background:#0a100e;border:1px solid var(--dborder);color:var(--dink-2)}
+
+.burn{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#24302d,#111816);border:1px solid var(--dborder);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,255,255,.02),0 20px 40px -10px #000;position:relative}
+.burn svg{width:46px;height:46px}
+.burn::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid transparent;border-top-color:var(--g1);animation:spin 3s linear infinite}
+
+/* auto picker */
+.picker{background:var(--dcard-2);border:1px solid var(--dborder);border-radius:12px;padding:16px;width:100%;max-width:280px;font-size:14px}
+.picker .r{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--dborder);color:var(--dink-2)}
+.picker .r b{color:var(--dink);font-weight:500;transition:opacity .3s}
+.picker .btn{width:100%;margin-top:12px;border:1px solid rgba(255,255,255,.18)}
+
+.modes{display:flex;gap:22px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;color:var(--dink-2);transition:.4s}
+.mode .node{width:56px;height:56px;transition:.4s}
+.mode.on{color:var(--dink)}
+.mode.on .node{border-color:rgba(0,201,154,.6);box-shadow:0 0 0 4px rgba(0,201,154,.12),0 10px 30px -10px #000}
+.mode.on .ico{color:var(--g1)}
+
+.spinner{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);border-top-color:var(--dink);animation:spin .9s linear infinite}
+.refund{display:flex;flex-direction:column;gap:22px;width:100%;align-items:center}
+.refund .chip{width:100%;max-width:300px;justify-content:space-between}
+.back{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;color:var(--dink-2);transition:.4s}
+
+.bars{display:flex;align-items:flex-end;gap:5px;height:34px;padding:10px 12px;background:#0a100e;border:1px solid var(--dborder);border-radius:8px}
+.bars i{width:9px;border-radius:2px;background:#93a09c;transition:height .5s,opacity .5s}
+
+.gauge{width:100%;max-width:220px;text-align:center}
+.gauge .track{height:6px;border-radius:6px;background:#0a100e;overflow:hidden;margin:16px 0 10px}
+.gauge .fill{height:100%;background:#c9d4d1;border-radius:6px;transition:width .8s}
+.gauge .t{font-family:var(--mono);font-size:12px;color:var(--dink-2)}
+.knob{width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2a3633,#121917);border:1px solid var(--dborder);margin:0 auto;position:relative;box-shadow:0 14px 30px -10px #000}
+.knob i{position:absolute;top:8px;left:50%;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--g1);transform-origin:50% 33px;transition:transform .8s}
+
+.hashes{position:absolute;inset:0 0 auto 0;height:170px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.hashes .col{font-family:var(--mono);font-size:11.5px;line-height:21px;color:rgba(255,255,255,.2);text-align:center;animation:up 14s linear infinite}
+@keyframes up{to{transform:translateY(-50%)}}
+.receipt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px}
+
+.market{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;width:100%;gap:0}
+.seller{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--dink-2)}
+.buyers{display:flex;flex-direction:column;gap:8px}
+.buyer{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px;background:var(--dcard-2);border:1px solid var(--dborder);transition:.4s}
+.buyer .c{width:18px;height:18px;border-radius:50%;border:1.5px solid #67726f}
+.buyer .bc{width:100px;height:14px;background:repeating-linear-gradient(90deg,#67726f 0 1px,transparent 1px 3px)}
+.buyer .sq{width:20px;height:20px;border-radius:4px;background:#0a100e}
+.buyer.on{border-color:rgba(0,201,154,.5)}.buyer.on .c{border-color:var(--g1);background:var(--g1)}
+@media(max-width:600px){.market{grid-template-columns:1fr;gap:16px;justify-items:center}.market .line{display:none}.swap{grid-template-columns:auto 1fr auto;}.swap>.line:nth-of-type(2),.swap>.coin{display:none}}
+
+/* =============== LIGHT FEATURE SECTIONS =============== */
+.sec{padding:120px 0 40px}
+.sec .h2{max-width:560px}
+.more{display:inline-block;margin-top:24px;font-weight:500;font-size:14px}
+.more:hover{text-decoration:underline}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:50px}
+.lc{background:var(--card);border-radius:18px;padding:24px;display:flex;flex-direction:column;min-height:600px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 20px 40px -30px rgba(0,0,0,.15)}
+.lc h4{font-size:15px;font-weight:500;margin-bottom:10px}
+.lc>p{font-size:14px;line-height:1.55;color:var(--ink-2)}
+.lc .bottom{margin-top:auto;padding-top:24px}
+@media(max-width:900px){.cards3{grid-template-columns:1fr}.lc{min-height:0}}
+.types{border:1px solid var(--border);border-radius:12px;padding:12px}
+.types .item{display:flex;align-items:center;gap:10px;padding:8px;font-size:14px;border-radius:7px;transition:.3s}
+.types .item.on{background:var(--light)}
+.types .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:1px solid var(--border);margin-top:8px;padding-top:8px}
+.types .tb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:7px;background:var(--light);font-size:12px;transition:.3s}
+.types .tb.on{background:var(--g1);color:#00140f}
+.chiplbl{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-2);background:var(--light);padding:5px 8px;border-radius:5px}
+.term{background:#020b09;border:1px solid var(--border);color:#e8efec;border-radius:12px;padding:16px;font-family:var(--mono);font-size:12.5px;line-height:1.75;min-height:200px}
+.term .h{color:#7d8885;letter-spacing:.12em;font-size:11px;margin-bottom:6px}
+.term .ln{display:flex;gap:10px;opacity:0;transform:translateY(4px);transition:.35s}
+.term .ln.show{opacity:1;transform:none}
+.term .dim{color:#7d8885}
+.badge{font-size:11px;padding:1px 7px;border-radius:999px;height:fit-content;margin-top:3px}
+.b402{background:rgba(255,207,74,.15);color:var(--g4)}
+.b200{background:rgba(0,201,154,.18);color:var(--g1)}
+.meter{border:1px solid var(--border);border-radius:12px;padding:16px}
+.meter .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:18px}
+.meter .v{font-size:17px;font-weight:500;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+
+/* agents chips marquee */
+.chipsrow{max-width:760px;margin:0 auto;display:grid;gap:10px;margin-top:50px}
+.lchip{display:inline-block;padding:10px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-family:var(--mono);font-size:13px;margin-right:10px;white-space:nowrap;color:var(--ink)}
+.feat3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:900px;margin:60px auto 0}
+.feat3 h4{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:500;margin-bottom:10px}
+.feat3 p{font-size:14px;line-height:1.6;color:var(--ink-2)}
+@media(max-width:800px){.feat3{grid-template-columns:1fr;gap:28px}}
+
+/* grids (dark) */
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--dborder);border-left:1px solid var(--dborder);margin-top:44px}
+.cell{border-right:1px solid var(--dborder);border-bottom:1px solid var(--dborder);padding:30px 10px;text-align:center;min-height:144px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:background .3s}
+.cell:hover{background:rgba(255,255,255,.03)}
+.cell svg{width:30px;height:30px;stroke:var(--dink);fill:none;stroke-width:1.4;margin-bottom:8px}
+.cell b{font-weight:500;font-size:14px}
+.cell span{font-size:12.5px;color:var(--dink-2)}
+.cell .strike{color:#5f6a67}
+@media(max-width:900px){.twin{grid-template-columns:1fr}}
+@media(max-width:480px){.cell{padding:20px 4px}.cell span{font-size:11px}}
+
+/* earn/token */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wc{background:var(--card);border-radius:18px;padding:32px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 20px 40px -30px rgba(0,0,0,.15)}
+.wc .h2{font-size:24px;margin:10px 0 14px}
+.wc p{font-size:16px;line-height:1.55;color:var(--ink-2)}
+.ca{display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-top:8px;max-width:100%;word-break:break-all}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.st{background:var(--card);border-radius:18px;padding:26px 24px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 20px 40px -30px rgba(0,0,0,.15)}
+.st b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.st span{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+@media(max-width:900px){.duo{grid-template-columns:1fr}.stats4{grid-template-columns:1fr 1fr}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;padding:120px 20px}
+.acc{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 30px 60px -30px rgba(0,0,0,.18);overflow:hidden}
+.acc details{border-bottom:1px solid var(--border)}
+.acc details:last-child{border:0}
+.acc summary{list-style:none;cursor:pointer;padding:17px 20px;font-size:14.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary svg{width:14px;height:14px;transition:transform .3s;color:var(--ink-2)}
+.acc details[open] summary svg{transform:rotate(180deg)}
+.acc .ans{padding:0 20px 18px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+@media(max-width:800px){.faq{grid-template-columns:1fr}}
+
+/* footer */
+footer{padding:60px 0 30px}
+.fcols{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:30px}
+.fcols h5{font-size:14px;font-weight:400;color:var(--ink-2);margin-bottom:18px}
+.fcols a{display:block;font-size:14px;margin-bottom:14px}
+.fcols a:hover{text-decoration:underline}
+.fbot{display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:40px;padding-top:24px;font-size:14px;color:var(--ink-2);flex-wrap:wrap;gap:10px}
+@media(max-width:800px){.fcols{grid-template-columns:1fr 1fr}}
+
+/* support */
+.support{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--g1);color:#00140f;font-weight:500;font-size:14px;box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
+.chat{position:fixed;right:24px;bottom:84px;z-index:90;width:min(340px,calc(100% - 32px));background:var(--solid);border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);padding:16px;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s}
+.chat.open{opacity:1;visibility:visible;transform:none}
+.bubble{background:var(--light);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;margin-top:10px;max-width:90%}
+.dots{display:inline-flex;gap:4px;padding:12px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--ink-2);animation:typing 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@media(max-width:600px){.support span{display:none}.support{padding:14px}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+
+<!-- BACKGROUND ANIMASI: gradasi hitam -> hijau + cahaya bergerak -->
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ ICON SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".35" stop-color="#2fd4ff"/><stop offset=".7" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+  </defs>
+  <!-- LOGO: hexagon chip orisinal -->
+  <defs><linearGradient id="tsA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".45" stop-color="#2fd4ff"/><stop offset="1" stop-color="#a6f04a"/></linearGradient><linearGradient id="tsB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd4ff"/><stop offset=".5" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient><linearGradient id="tsD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5a4b"/><stop offset="1" stop-color="#03231e"/></linearGradient></defs><symbol id="logo" viewBox="0 0 64 64"><path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#tsA)"/><path d="M7 19.5 32 34v26L7 45.5z" fill="url(#tsD)"/><path d="M57 19.5 32 34v26l25-14.5z" fill="url(#tsB)"/><g stroke="#000507" stroke-width="1.2" opacity=".55" fill="none"><path d="M19.5 12.2 44.5 26.8M44.5 12.2 19.5 26.8"/><path d="M44.5 26.8v26M32 47l25-14.5"/></g><g stroke="#7dffd6" stroke-width="1" opacity=".45" fill="none"><path d="M19.5 26.8v26M7 32.5 32 47"/></g></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M15 9h4M15 12h4M15 15h4M5 18v2M19 18v2"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-vid" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m3 7 3-4h4L7 7M10 7l3-4h4l-3 4M17 7l3-4"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10v4"/></symbol>
+  <symbol id="i-3d" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h8"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9M4 13a8 8 0 0 0 14.6 4.5L21 15M3 4v5h5M21 20v-5h-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 14l2 2 4-4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-hl" viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/><path d="M3 17c3-6 6-6 9 0s6 6 9 0" opacity=".5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></symbol>
+</svg>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <a href="index.html" class="logo"><svg><use href="#logo"/></svg><span data-cfg="NAME_UP">TENSORA</span></a>
+  <div class="nav-links">
+    <div class="dd"><button>Models <svg class="ico"><use href="#i-chev"/></svg></button>
+      <div class="dd-menu">
+        <a href="catalog.html"><b>Catalog</b><span>Every model and what it costs</span></a>
+        <a href="playground.html"><b>Playground</b><span>Make images, clips, and voice</span></a>
+        <a href="3d.html"><b>3D</b><span>One picture in, one 3D asset out</span></a>
+        <a href="outputs.html"><b>Outputs</b><span>All the things you made</span></a>
+      </div></div>
+    <div class="dd"><button>GPUs <svg class="ico"><use href="#i-chev"/></svg></button>
+      <div class="dd-menu">
+        <a href="marketplace.html"><b>Marketplace</b><span>Every GPU and its hourly rate</span></a>
+        <a href="instances.html"><b>My instances</b><span>What is running for you now</span></a>
+        <a href="serverless.html"><b>Serverless</b><span>Your own model behind one endpoint</span></a>
+        <a href="ssh-keys.html"><b>SSH keys</b><span>Keys for your next instance</span></a>
+      </div></div>
+    <div class="dd"><button>Account <svg class="ico"><use href="#i-chev"/></svg></button>
+      <div class="dd-menu">
+        <a href="overview.html"><b>Overview</b><span>Balance and spend at a glance</span></a>
+        <a href="billing.html"><b>Billing</b><span>Credits, deposits, and charges</span></a>
+        <a href="api.html"><b>API &amp; x402</b><span>Keys, and how agents pay</span></a>
+        <a href="settings.html"><b>Settings</b><span>Your wallet and your limits</span></a>
+      </div></div>
+    <a href="#agents">Agents</a>
+    <a href="#earn">Earn</a>
+    <a href="#token"><span>$<span data-cfg="TICKER">TSRA</span></span></a>
+    <a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a>
+  </div>
+  <button class="btn btn-dark" data-connect>Connect wallet</button>
+  <button class="burger" aria-label="Menu"><svg class="ico" style="width:20px;height:20px"><use href="#i-menu"/></svg></button>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="rv">
+      <h1>Compute, settled<br>on <span class="grad">Hyperliquid</span></h1>
+      <p>The onchain GPU cloud built on Elysium. Top up with USDC, HYPE, kHYPE, or $<span data-cfg="TICKER">TSRA</span>, and <span data-cfg="NAME">Tensora</span> sends every output and rental to the lowest-priced GPU that can run it. Made for people and for their agents.</p>
+      <a href="overview.html" class="btn btn-dark" style="padding:11px 17px">Open dashboard</a>
+    </div>
+    <canvas id="gpu" class="rv"></canvas>
+  </div>
+</header>
+
+<!-- ============ DEMO TABS ============ -->
+<div class="wrap rv">
+  <div class="demo">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="0"><svg class="ico"><use href="#i-spark"/></svg><span>Models</span><i class="prog"></i></button>
+      <button class="tab" data-tab="1"><svg class="ico"><use href="#i-chip"/></svg><span>GPU rental</span><i class="prog"></i></button>
+      <button class="tab" data-tab="2"><svg class="ico"><use href="#i-route"/></svg><span>Routing</span><i class="prog"></i></button>
+      <button class="tab" data-tab="3"><svg class="ico"><use href="#i-bot"/></svg><span>Agents</span><i class="prog"></i></button>
+    </div>
+    <div class="panes">
+      <!-- pane: models -->
+      <div class="pane active">
+        <div class="box box-pad">
+          <h3 style="text-align:center;font-size:17px;font-weight:600;margin:6px 0 22px">Make an image</h3>
+          <div class="lbl">Prompt</div>
+          <div class="input"><span id="typed"></span><span class="caret"></span></div>
+          <div class="row2">
+            <div><div class="lbl">Model</div><div style="margin-top:8px;font-size:14px">FLUX.1 [schnell]</div></div>
+            <div><div class="lbl">Price</div><div style="margin-top:8px;font-size:14px"><span class="strike">$0.006</span>$0.0042</div></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-2);margin-top:18px">30% below the listed price</p>
+          <button class="btn btn-dark full" id="makeBtn">Make image</button>
+        </div>
+        <div class="box" id="creditBox">
+          <div class="box-pad" style="padding-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Tensora credits</span><span class="pill">30% off</span></div>
+            <div style="margin-top:10px"><span class="big" id="credits">24.2280</span> <span style="color:var(--ink-2);font-size:13px">credits</span></div>
+          </div>
+          <div id="priceList"></div>
+        </div>
+      </div>
+      <!-- pane: rental -->
+      <div class="pane">
+        <div class="box" id="rateBox"><div class="box-pad" style="display:flex;justify-content:space-between"><span class="lbl">Rates per GPU hour</span><span class="pill">30% off</span></div></div>
+        <div class="box box-pad">
+          <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:18px"><b style="font-weight:500">Instance running</b><span style="color:var(--ink-2)">H100 SXM</span></div>
+          <div class="row2"><div><div class="lbl">Elapsed</div><div class="v elapsed" style="font-size:17px;font-weight:500;margin:4px 0 14px">00:12:22</div></div>
+          <div><div class="lbl">Rate</div><div style="font-size:15px;margin:4px 0 14px"><span class="strike">$3.99</span>$2.79 <span style="color:var(--ink-2)">/ hr</span></div></div></div>
+          <div class="lbl">Cost so far</div><div class="cost" style="font-size:17px;font-weight:500;margin:4px 0 6px">0.8224 credits</div>
+          <button class="btn btn-ghost full">Stop instance</button>
+        </div>
+      </div>
+      <!-- pane: routing -->
+      <div class="pane">
+        <div class="box box-pad">
+          <div class="lbl" style="margin-bottom:12px">tensora/auto</div>
+          <p style="font-size:14px;color:var(--ink-2);line-height:1.55;margin-bottom:14px">Reads how much VRAM the job needs, then picks the lowest-priced GPU with room for it.</p>
+          <div class="list-row" style="padding:12px 0"><span style="color:var(--ink-2)">Needs</span><span class="price autoNeed">20 GB</span></div>
+          <div class="list-row" style="padding:12px 0"><span style="color:var(--ink-2)">Picks</span><span class="price autoPick">RTX A4500</span></div>
+          <div class="list-row" style="padding:12px 0"><span style="color:var(--ink-2)">Rate</span><span class="price autoRate"><span class="strike">$0.25</span>$0.17 / hr</span></div>
+          <button class="btn btn-dark full">Rent this GPU</button>
+        </div>
+        <div class="box box-pad">
+          <div class="lbl" style="margin-bottom:16px">Ways to pay</div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-coin"/></svg>USDC on Hyperliquid<span class="price" style="color:var(--ink-2)">Credits</span></div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-hl"/></svg>HYPE / kHYPE<span class="price" style="color:var(--ink-2)">Swapped in</span></div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#logo"/></svg>$<span data-cfg="TICKER">TSRA</span><span class="price" style="color:var(--ink-2)">Burned hourly</span></div>
+          <div class="list-row" style="padding:12px 0"><svg class="ico"><use href="#i-bolt"/></svg>x402 per request<span class="price" style="color:var(--ink-2)">No gas</span></div>
+        </div>
+      </div>
+      <!-- pane: agents -->
+      <div class="pane">
+        <div class="box" style="width:min(560px,100%);background:#121816;border:0"><div class="term" id="agentTerm2"><div class="h">AGENT.LOG</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MARQUEES ============ -->
+<div class="marquees rv">
+  <div class="mq"><div class="mq-track" id="mqGpu"></div></div>
+  <div class="mq rev"><div class="mq-track" id="mqModel"></div></div>
+</div>
+
+<!-- ============ ROUTING (DARK) ============ -->
+<section class="dark" id="routing">
+  <div class="wrap">
+    <div class="center rv">
+      <span class="eyebrow grad">Routing</span>
+      <h2 class="h2">Every route lands on <span class="grad">the right GPU</span></h2>
+      <p class="lead">Pay from any route on Hyperliquid. <span data-cfg="NAME">Tensora</span> finds the lowest-priced GPU that fits, shuts it down when it goes quiet, and refunds you if it never boots.</p>
+    </div>
+
+    <div class="group-t rv">Ways to pay</div>
+    <div class="bento">
+      <div class="b s4 rv">
+        <div class="vis"><div class="digits" id="digits"></div></div>
+        <h4>USDC from a wallet</h4>
+        <p>Send USDC on Hyperliquid and it turns into <span data-cfg="NAME">Tensora</span> credits: a single balance for outputs and rentals.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis"><div class="flow"><span class="wire"></span>
+          <span class="chip" id="c402"><span class="code402">402</span> Payment required</span>
+          <span class="chip ok dim" id="c200"><svg class="ico"><use href="#i-check"/></svg>200 Output ready</span></div></div>
+        <h4>x402 per request</h4>
+        <p>An agent pays for each output or rental with a single signature. No account, no API key, no gas.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis"><div class="swap">
+          <div class="col"><span class="coin">HYPE</span><span class="coin">kHYPE</span><span class="coin">UBTC</span></div>
+          <div class="line"><i></i></div>
+          <div class="node"><svg class="ico"><use href="#i-swap"/></svg></div>
+          <div class="line"><i style="animation-delay:1.1s"></i></div>
+          <span class="coin">USDC</span>
+        </div></div>
+        <h4>Pay with HYPE, kHYPE, and UBTC</h4>
+        <p>Spend what is already in your wallet. It is swapped to USDC on the way in.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis" style="align-items:flex-end;min-height:150px">
+          <span class="arc"></span><span class="arc a2"></span>
+          <div class="orbit"><i style="left:50%;top:0"></i><i style="left:6%;top:30%"></i><i style="right:6%;top:30%"></i><i style="left:20%;top:8%"></i></div>
+          <div class="orbit o2"><i style="left:50%;top:0"></i><i style="left:12%;top:20%"></i><i style="right:12%;top:20%"></i></div>
+          <span class="tag" style="position:absolute;top:0;left:50%;transform:translateX(-50%)">2.1% a year</span>
+          <div class="coin" style="position:relative;z-index:2;width:46px;height:46px"><svg class="ico" style="width:22px;height:22px"><use href="#i-hl"/></svg></div>
+        </div>
+        <h4>Staking yield as compute</h4>
+        <p>Deposit kHYPE and keep it. Its staking yield turns into GPU seconds.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis" style="flex-direction:column;gap:16px"><div class="burn"><svg><use href="#logo"/></svg></div><span class="tag">Burns every hour</span></div>
+        <h4>Pay with $<span data-cfg="TICKER">TSRA</span></h4>
+        <p>Pay in $<span data-cfg="TICKER">TSRA</span>. The tokens behind used credits are burned every hour.</p>
+      </div>
+    </div>
+
+    <div class="group-t rv">Ways to run</div>
+    <div class="bento">
+      <div class="b s2 rv tall" style="justify-content:flex-start">
+        <h4>tensora/auto</h4>
+        <p>Reads the VRAM a rental needs and picks the lowest-priced GPU that fits.</p>
+        <div class="vis" style="margin:24px 0 0;align-items:flex-end"><div class="picker">
+          <div class="r"><span>Needs</span><b class="autoNeed">20 GB</b></div>
+          <div class="r"><span>Picks</span><b class="autoPick">RTX A4500</b></div>
+          <div class="r" style="border:0"><span>Rate</span><b class="autoRate"><span class="strike">$0.25</span>$0.17 / hr</b></div>
+          <a class="btn" href="marketplace.html">Rent this GPU</a>
+        </div></div>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis"><div class="modes" id="modes">
+          <div class="mode on"><div class="node"><svg class="ico"><use href="#i-tag"/></svg></div>Cheapest</div>
+          <div class="mode"><div class="node"><svg class="ico"><use href="#i-bolt"/></svg></div>Fastest</div>
+          <div class="mode"><div class="node"><svg class="ico"><use href="#i-shield"/></svg></div>Secure</div>
+        </div></div>
+        <h4>Cheapest, fastest, or secure</h4>
+        <p>Tell it what matters most, and every rental follows that rule.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis"><div class="refund">
+          <span class="chip" id="failChip"><span style="display:flex;gap:10px;align-items:center"><i class="spinner"></i><span id="failTxt">GPU failed to start</span></span><span style="color:var(--dink-2)" id="clock">14:09</span></span>
+          <div class="back" id="back"><span class="coin" style="width:34px;height:34px"><svg class="ico"><use href="#i-refresh"/></svg></span>Credits back</div>
+        </div></div>
+        <h4>A refund if it fails</h4>
+        <p>If a GPU never starts, <span data-cfg="NAME">Tensora</span> moves you to another one or puts your credits back.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis" style="flex-direction:column;gap:14px"><div class="bars" id="bars"></div><span class="mono" style="font-size:12.5px;color:var(--dink-2);display:flex;gap:8px;align-items:center"><svg class="ico" style="width:14px;height:14px"><use href="#i-pause"/></svg><span id="idleTxt">Running a job</span></span></div>
+        <h4>Stops when it goes idle</h4>
+        <p>A GPU with nothing to do shuts down, and your balance stops with it.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="vis"><div class="gauge"><div class="knob"><i id="knob"></i></div><div class="track"><div class="fill" id="gfill" style="width:25%"></div></div><div class="t" id="gtxt">12.40 of 50 credits</div></div></div>
+        <h4>A budget for each agent</h4>
+        <p>A spend cap and a single switch that stops it. Only you can change either one.</p>
+      </div>
+      <div class="b s2 rv">
+        <div class="hashes"><div class="col" id="hashes"></div></div>
+        <div class="vis" style="margin-top:60px"><div class="receipt"><span class="tag" style="color:var(--dink);background:#2a3532">0x7a1e…c09b</span><div class="node" style="width:48px;height:48px"><svg class="ico"><use href="#i-doc"/></svg></div></div></div>
+        <h4>Receipts onchain</h4>
+        <p>A signed record of every GPU second you used and what it cost.</p>
+      </div>
+      <div class="b s4 rv" style="justify-content:flex-start">
+        <h4>A market for GPU seconds</h4>
+        <p>Wallets holding $<span data-cfg="TICKER">TSRA</span> resell GPU seconds they will not use, and buyers get the cheapest ones first.</p>
+        <div class="vis" style="margin:30px 0 0"><div class="market">
+          <div class="seller"><span class="coin" style="width:52px;height:52px"><svg class="ico" style="width:20px;height:20px"><use href="#i-link"/></svg></span>Seller</div>
+          <div class="line" style="margin:0 12px"><i></i></div>
+          <span class="chip"><i class="spinner"></i><span id="sellTxt">Selling 1,000 GPU seconds</span></span>
+          <div class="line" style="margin:0 12px"><i style="animation-delay:.8s"></i></div>
+          <div class="buyers" id="buyers">
+            <div class="buyer"><i class="c"></i><i class="bc"></i><i class="sq"></i></div>
+            <div class="buyer"><i class="c"></i><i class="bc"></i><i class="sq"></i></div>
+            <div class="buyer"><i class="c"></i><i class="bc"></i><i class="sq"></i></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODELS ============ -->
+<section class="sec" id="models">
+  <div class="wrap">
+    <div class="rv">
+      <span class="eyebrow grad">Models</span>
+      <h2 class="h2">Images, video, voice, and 3D, <span class="grad">priced per output</span></h2>
+      <p class="lead">Ready-to-use media models. Send a prompt, receive the result, and each output is paid from your <span data-cfg="NAME">Tensora</span> credits.</p>
+      <a href="catalog.html" class="more">Browse the catalog</a>
+    </div>
+    <div class="cards3">
+      <div class="lc rv">
+        <h4>Every kind of output</h4>
+        <p>Text to image, image to video, image to 3D, and text to voice, all from ready models behind one API.</p>
+        <div class="bottom"><div class="types" id="types">
+          <span class="chiplbl">PROMPT OR IMAGE</span>
+          <div id="typeList" style="margin-top:6px"></div>
+          <div class="grid4">
+            <div class="tb"><svg class="ico"><use href="#i-img"/></svg>Image</div>
+            <div class="tb"><svg class="ico"><use href="#i-vid"/></svg>Video</div>
+            <div class="tb"><svg class="ico"><use href="#i-voice"/></svg>Voice</div>
+            <div class="tb"><svg class="ico"><use href="#i-3d"/></svg>3D</div>
+          </div>
+        </div></div>
+      </div>
+      <div class="lc rv">
+        <h4>A price on every output</h4>
+        <p>Each image, clip, voice file, and 3D asset has its own price, deducted from your credits. No subscription and no seats.</p>
+        <div class="bottom"><div class="box" style="width:100%"><div class="box-pad" style="padding-bottom:14px"><div style="display:flex;justify-content:space-between"><span class="lbl">Tensora credits</span><span class="pill">30% off</span></div><div style="margin-top:10px"><span class="big">24.2280</span> <span style="color:var(--ink-2);font-size:13px">credits</span></div></div><div class="priceList2"></div></div></div>
+      </div>
+      <div class="lc rv">
+        <h4>Agents pay per request</h4>
+        <p>An agent receives a 402 with the price, signs one USDC authorization, and gets its output in the same call.</p>
+        <div class="bottom"><div class="term" id="agentTerm"><div class="h">AGENT.LOG</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GPU RENTAL ============ -->
+<section class="sec" id="rental">
+  <div class="wrap">
+    <div class="rv">
+      <span class="eyebrow grad">GPU rental</span>
+      <h2 class="h2">Rent a whole GPU, <span class="grad">billed by the second</span></h2>
+      <p class="lead">A GPU instance with SSH and Jupyter, anywhere from an RTX 2000 Ada to a B300. Start it when you need it, stop it when you are done, and pay only for the seconds it ran.</p>
+      <a href="marketplace.html" class="more">Open the marketplace</a>
+    </div>
+    <div class="cards3">
+      <div class="lc rv">
+        <h4>One rate per GPU</h4>
+        <p>Each GPU has a single hourly rate. No contract and no minimum term.</p>
+        <div class="bottom"><div class="box" style="width:100%" id="rateBox2"><div class="box-pad" style="display:flex;justify-content:space-between;padding:14px 16px"><span class="lbl">Rates per GPU hour</span><span class="pill">30% off</span></div></div></div>
+      </div>
+      <div class="lc rv">
+        <h4>SSH and Jupyter out of the box</h4>
+        <p>Add your SSH key, choose a GPU, and connect. Every instance also serves Jupyter for notebooks.</p>
+        <div class="bottom"><div class="term" id="sshTerm"><div class="h">SSH</div></div></div>
+      </div>
+      <div class="lc rv">
+        <h4>Billed per second in credits</h4>
+        <p>The meter runs while the instance runs, and the cost leaves your balance second by second.</p>
+        <div class="bottom"><div class="meter">
+          <div class="top"><b style="font-weight:500">Instance running</b><span style="color:var(--ink-2)">H100 SXM</span></div>
+          <div class="row2"><div><div class="lbl">Elapsed</div><div class="v elapsed">00:12:22</div></div><div><div class="lbl">Rate</div><div class="v" style="font-size:15px"><span class="strike">$3.99</span>$2.79 <span style="color:var(--ink-2)">/ hr</span></div></div></div>
+          <div class="lbl">Cost so far</div><div class="v cost">0.8224 credits</div>
+          <button class="btn btn-ghost" style="width:100%">Stop instance</button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AGENTS ============ -->
+<section class="sec" id="agents" style="padding-bottom:120px">
+  <div class="wrap">
+    <div class="center rv">
+      <span class="eyebrow grad">Agents</span>
+      <h2 class="h2">Hand your agent <span class="grad">a GPU</span> and a budget</h2>
+      <p class="lead">With its own balance, an agent rents what it needs: a full instance for its work, or one output at a time. Connect it once over MCP, or let it pay each request with x402.</p>
+    </div>
+    <div class="chipsrow rv">
+      <div class="mq"><div class="mq-track" style="animation-duration:45s" data-chips="Rent an RTX 5090 for one hour|Make four images with FLUX.1 [schnell]|Stop every instance|Show what I spent today"></div></div>
+      <div class="mq rev"><div class="mq-track" style="animation-duration:50s" data-chips="Find the cheapest GPU with 48 GB|Turn this photo into a 3D asset|Spend at most 20 credits today|Start Jupyter on my instance"></div></div>
+      <div class="mq"><div class="mq-track" style="animation-duration:55s" data-chips="Open SSH to my instance|Run this model on an L40S|Shut the GPU down when done|Pay this call with x402"></div></div>
+    </div>
+    <div class="feat3 rv">
+      <div><h4><svg class="ico"><use href="#i-chip"/></svg>Rents its own GPU</h4><p>The agent chooses a GPU, boots an instance, runs the job, and shuts it down. The meter counts every second.</p></div>
+      <div><h4><svg class="ico"><use href="#i-shield"/></svg>Stays inside its budget</h4><p>Every agent has its own balance and a spend cap, plus one switch that stops it. Only you can change them.</p></div>
+      <div><h4><svg class="ico"><use href="#i-bolt"/></svg>Pays per request</h4><p>With x402 an agent pays each call with one signature: no account, no API key, no gas.</p><a href="https://www.x402.org/" target="_blank" class="more" style="margin-top:12px">How x402 works</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GRIDS (DARK) ============ -->
+<section class="dark">
+  <div class="wrap twin">
+    <div class="center rv">
+      <span class="eyebrow grad">GPUs</span>
+      <h2 class="h2">Every GPU, one rate</h2>
+      <p class="lead">From an RTX 2000 Ada for a weekend project to a B300 for your largest model, with one rate per GPU hour.</p>
+      <a href="marketplace.html" class="more" style="color:var(--dink)">See all 28 GPUs</a>
+      <div class="cells" id="gpuCells"></div>
+    </div>
+    <div class="center rv">
+      <span class="eyebrow grad">Models and payments</span>
+      <h2 class="h2">One balance for everything</h2>
+      <p class="lead">Ready models paid per output from your credits, topped up with USDC, HYPE, kHYPE, or $<span data-cfg="TICKER">TSRA</span> on Hyperliquid.</p>
+      <a href="catalog.html" class="more" style="color:var(--dink)">See all models</a>
+      <div class="cells" id="modelCells"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EARN + TOKEN ============ -->
+<section class="sec" style="padding-top:90px">
+  <div class="wrap">
+    <div class="duo">
+      <div class="wc rv" id="earn">
+        <span class="eyebrow grad">Earn</span>
+        <h2 class="h2">Get paid in <span class="grad">HYPE</span></h2>
+        <p>Every wallet holding $<span data-cfg="TICKER">TSRA</span> receives HYPE on Hyperliquid, split by how much $<span data-cfg="TICKER">TSRA</span> each one holds.</p>
+      </div>
+      <div class="wc rv" id="token">
+        <span class="eyebrow grad">$<span data-cfg="TICKER">TSRA</span></span>
+        <h2 class="h2">Your $<span data-cfg="TICKER">TSRA</span> <span class="grad">unlocks free outputs</span></h2>
+        <p>A wallet holding 1,000 $<span data-cfg="TICKER">TSRA</span> gets 50 images and 2 videos free every UTC day in the Playground. Built on Elysium, settled on Hyperliquid.</p>
+        <div style="font-size:13px;font-weight:500;margin-top:22px">Contract address</div>
+        <button class="ca" id="copyCa"><span id="caTxt"></span><svg class="ico"><use href="#i-copy"/></svg></button>
+      </div>
+    </div>
+    <div class="stats4">
+      <div class="st rv"><b>Per second</b><span>billing on every rental</span></div>
+      <div class="st rv"><b>Every hour</b><span>receipts sealed on Hyperliquid</span></div>
+      <div class="st rv"><b>30% off</b><span>every output and rental at launch</span></div>
+      <div class="st rv"><b>Per output</b><span>pricing on every image, clip, voice file, and 3D asset</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<div class="wrap faq" id="faq">
+  <div class="rv"><span class="eyebrow grad">FAQ</span><h2 class="h2">Questions, <span class="grad">answered</span></h2></div>
+  <div class="acc rv" id="acc"></div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <a href="index.html" class="logo" style="border:0;font-size:18px"><svg style="width:30px;height:30px"><use href="#logo"/></svg><span data-cfg="NAME_UP">TENSORA</span></a>
+      <div><h5>Models</h5><a href="catalog.html">Catalog</a><a href="playground.html">Playground</a><a href="3d.html">3D</a><a href="outputs.html">Outputs</a></div>
+      <div><h5>GPUs</h5><a href="marketplace.html">Marketplace</a><a href="instances.html">My instances</a><a href="serverless.html">Serverless</a><a href="ssh-keys.html">SSH keys</a></div>
+      <div><h5 data-cfg="NAME">Tensora</h5><a href="#agents">Agents</a><a href="#earn">Earn</a><a href="#token">$<span data-cfg="TICKER">TSRA</span></a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
+      <div><h5>Built on</h5><a href="https://hyperliquid.xyz" target="_blank">Hyperliquid</a><a href="#">Elysium</a><a href="https://www.x402.org/" target="_blank">x402</a><a href="#" data-link="x">X / Twitter</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
+    </div>
+    <div class="fbot"><span>© 2026 <span data-cfg="NAME">Tensora</span></span><span>Built on Elysium · Settled on Hyperliquid</span></div>
+  </div>
+</footer>
+
+<!-- support -->
+<div class="chat" id="chat">
+  <b style="font-size:14px;font-weight:600"><span data-cfg="NAME">Tensora</span> Support</b>
+  <div class="bubble">Hi! Ask me anything about credits, GPUs, or your agent.</div>
+  <div class="bubble" style="padding:0"><span class="dots"><i></i><i></i><i></i></span></div>
+</div>
+<button class="support" id="supportBtn"><svg class="ico"><use href="#i-chat"/></svg><span>Support</span></button>
+
+<script>
+/* =====================================================================
+   CONFIG — ganti di sini
+   ===================================================================== */
+const CONFIG = {
+  NAME: "Tensora",
+  NAME_UP: "TENSORA",
+  TICKER: "TSRA",
+  CONTRACT: "0x0000000000000000000000000000000000000000",  // ganti dengan CA asli
+  links: { x: "#" }
+};
+/* Daftar GPU: [nama, VRAM, harga listing/jam, harga diskon/jam]  — CONTOH */
+const GPUS = [
+  ["RTX 2000 Ada",16,0.24,0.17],["RTX A4000",16,0.25,0.17],["RTX A4500",20,0.25,0.17],["RTX A5000",24,0.27,0.19],
+  ["RTX 3090",24,0.50,0.35],["L4",24,0.59,0.41],["A40",48,0.59,0.41],["RTX A6000",48,0.59,0.41],["L40",48,0.82,0.57],
+  ["RTX 4090",24,0.89,0.62],["RTX 6000 Ada",48,0.99,0.69],["L40S",48,1.09,0.76],["RTX 5090",32,1.19,0.83],
+  ["A100 SXM",80,1.79,1.25],["H100 SXM",80,3.99,2.79],["H200 SXM",141,5.29,3.70],["B200",180,7.99,5.59],["B300",288,8.99,6.29]
+];
+/* Daftar model: [nama, tipe, satuan, harga listing, harga diskon]  — CONTOH */
+const MODELS = [
+  ["FLUX.1 [schnell]","Image","1 image",0.006,0.0042],["Z-Image Turbo","Image","1 image",0.01,0.007],
+  ["Vidu Q3","Video","5 seconds",1.4,0.98],["WAN 2.6 Video","Video","5 seconds",0.9,0.63],
+  ["MiniMax Speech","Voice","1,000 characters",0.18,0.126],["TRELLIS","3D","1 asset",0.036,0.0252]
+];
+const MORE_MODELS = [["P-Image","Image"],["FLUX.1 [dev]","Image"],["Qwen Image","Image"],["Seedream 4.0","Image"],["Pruna Video","Video"],["Seedance 2.5","Video"],["Chatterbox Turbo","Voice"]];
+const FAQ = [
+  ["What is {N}?","An onchain GPU cloud for people and agents, built on Elysium and settled on Hyperliquid. It has two products: Models, which sells images, video, voice, and 3D assets per output, and GPU rental, which gives you a whole GPU with SSH and Jupyter billed per second."],
+  ["How do I pay?","Top up {N} credits with USDC, HYPE, kHYPE, or ${T} on Hyperliquid, 30% off at launch. Every output and rental takes its price from those credits."],
+  ["What is a {N} credit?","One credit covers $1 of outputs and rentals at their listed prices. At launch a credit costs 0.70 USDC, which makes everything 30% off."],
+  ["What comes with a rental?","An instance on the GPU you choose, with SSH and Jupyter. Its disk is wiped when the rental ends, so keep your data somewhere else."],
+  ["What is Earn?","Earn sends HYPE on Hyperliquid to every wallet holding ${T}, split by how much each wallet holds."],
+  ["Is ${T} live?","Replace this answer with your launch status. Once live, the contract address is shown in the ${T} section, ready to copy."],
+  ["When can I start?","Connect your wallet, top up credits, then make your first output in the Playground or rent a GPU in the Marketplace."]
+];
+
+/* ---------- apply config ---------- */
+document.querySelectorAll('[data-cfg]').forEach(e => e.textContent = CONFIG[e.dataset.cfg]);
+document.querySelectorAll('[data-link]').forEach(e => e.href = CONFIG.links[e.dataset.link] || '#');
+const caTxt = document.getElementById('caTxt'); caTxt.textContent = CONFIG.CONTRACT;
+document.getElementById('copyCa').onclick = () => { navigator.clipboard?.writeText(CONFIG.CONTRACT); caTxt.textContent = 'Copied'; setTimeout(() => caTxt.textContent = CONFIG.CONTRACT, 1400); };
+const icoFor = t => ({Image:'i-img',Video:'i-vid',Voice:'i-voice','3D':'i-3d'})[t];
+const svg = (id, cls = 'ico') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const money = n => '$' + n.toFixed(4).replace(/0{1,2}$/, '');
+
+/* ---------- nav ---------- */
+const nav = document.getElementById('nav');
+document.querySelector('.burger').onclick = () => nav.classList.toggle('open');
+nav.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+function navTheme() {
+  const y = 34; let dark = false;
+  document.querySelectorAll('.dark').forEach(s => { const r = s.getBoundingClientRect(); if (r.top < y && r.bottom > y) dark = true; });
+  nav.classList.toggle('on-dark', dark);
+}
+addEventListener('scroll', navTheme, { passive: true }); navTheme();
+
+/* ---------- lists ---------- */
+const priceRow = m => `<div class="list-row">${svg(icoFor(m[1]))}<div><div>${m[0]}</div><div class="sub">${m[1]} · ${m[2]}</div></div><div class="price"><span class="strike">${money(m[3])}</span>${money(m[4])}</div></div>`;
+document.getElementById('priceList').innerHTML = MODELS.map(priceRow).join('');
+document.querySelector('.priceList2').innerHTML = MODELS.map(priceRow).join('');
+const rateRows = ["RTX 4090","L40S","RTX 5090","A100 SXM","H100 SXM","H200 SXM","B200"].map(n => GPUS.find(g => g[0] === n))
+  .map(g => `<div class="list-row">${svg('i-gpu')}<div><div>${g[0]}</div><div class="sub">${g[1]} GB VRAM</div></div><div class="price"><span class="strike">${money(g[2])}</span>${money(g[3])} <span style="color:var(--ink-2)">/ hr</span></div></div>`).join('');
+document.getElementById('rateBox').insertAdjacentHTML('beforeend', rateRows);
+document.getElementById('rateBox2').insertAdjacentHTML('beforeend', rateRows);
+document.getElementById('typeList').innerHTML = MODELS.map(m => `<div class="item">${svg(icoFor(m[1]))}${m[0]}</div>`).join('');
+
+/* marquees */
+const gpuItems = GPUS.map(g => `<div class="mq-item">${svg('i-gpu','')}<div><b>${g[0]}</b><small>${g[1]} GB VRAM</small></div></div>`).join('');
+document.getElementById('mqGpu').innerHTML = gpuItems + gpuItems;
+const allModels = [...MODELS.map(m => [m[0], m[1]]), ...MORE_MODELS, ["USDC","Hyperliquid"],["Elysium","Built on"],["x402","Payments"]];
+const modelItems = allModels.map(m => `<div class="mq-item">${svg(icoFor(m[1]) || 'i-layers','')}<div><b>${m[0]}</b><small>${m[1]}</small></div></div>`).join('');
+document.getElementById('mqModel').innerHTML = modelItems + modelItems;
+document.querySelectorAll('[data-chips]').forEach(t => { const h = t.dataset.chips.split('|').map(c => `<span class="lchip">${c}</span>`).join(''); t.innerHTML = (h + h + h + h); });
+
+/* grids */
+document.getElementById('gpuCells').innerHTML = ["RTX 3090","RTX 4090","L40S","RTX 5090","A100 SXM","H100 SXM","H200 SXM","B200","B300"].map(n => GPUS.find(g => g[0] === n))
+  .map(g => `<div class="cell">${svg('i-gpu','')}<b>${g[0]}</b><span><span class="strike">${money(g[2])}</span>${money(g[3])} / hr · ${g[1]} GB</span></div>`).join('');
+document.getElementById('modelCells').innerHTML = MODELS.map(m => `<div class="cell">${svg(icoFor(m[1]),'')}<b>${m[0]}</b><span>${m[1]} · <span class="strike">${money(m[3])}</span>${money(m[4])}</span></div>`).join('')
+  + `<div class="cell">${svg('i-coin','')}<b>USDC</b></div><div class="cell">${svg('i-hl','')}<b>Hyperliquid</b></div><div class="cell"><b style="font-size:30px;font-family:var(--mono);font-weight:400;letter-spacing:-.04em">x402</b></div>`;
+
+/* faq */
+const fill = s => s.replaceAll('{N}', CONFIG.NAME).replaceAll('{T}', CONFIG.TICKER);
+document.getElementById('acc').innerHTML = FAQ.map(f => `<details><summary>${fill(f[0])}${svg('i-chev')}</summary><div class="ans">${fill(f[1])}</div></details>`).join('');
+
+/* ---------- reveal ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(e => io.observe(e));
+
+/* ---------- tabs (auto rotate) ---------- */
+const tabs = [...document.querySelectorAll('.tab')], panes = [...document.querySelectorAll('.pane')];
+let tabI = 0, tabTimer;
+function setTab(i) {
+  tabI = i;
+  tabs.forEach((t, j) => { t.classList.toggle('active', j === i); const p = t.querySelector('.prog'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; });
+  panes.forEach((p, j) => p.classList.toggle('active', j === i));
+  clearTimeout(tabTimer); tabTimer = setTimeout(() => setTab((tabI + 1) % tabs.length), 7000);
+}
+tabs.forEach((t, i) => t.onclick = () => setTab(i)); setTab(0);
+
+/* typing prompt */
+const prompts = ["A studio photo of a GPU on a marble table", "A neon wave over a dark ocean, cinematic", "A glass cube floating in mint light"];
+let pI = 0;
+(function typeLoop() {
+  const el = document.getElementById('typed'), txt = prompts[pI++ % prompts.length]; let i = 0;
+  const t = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(t); setTimeout(() => {
+    const b = document.getElementById('makeBtn'); b.innerHTML = '<i class="spinner" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></i> Making…';
+    setTimeout(() => { b.textContent = 'Make image'; const c = document.getElementById('credits'); c.textContent = (parseFloat(c.textContent) - 0.0042).toFixed(4); el.textContent = ''; typeLoop(); }, 1600);
+  }, 1200); } }, 45);
+})();
+
+/* ---------- hero canvas: stacked wireframe GPUs ---------- */
+(function gpuCanvas() {
+  const c = document.getElementById('gpu'); if (!c) return;
+  const ctx = c.getContext('2d'); let W, H, S;
+  const resize = () => { const r = devicePixelRatio || 1; W = c.clientWidth; H = c.clientHeight; c.width = W * r; c.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); S = W / 520; };
+  resize(); addEventListener('resize', resize);
+  const cos = Math.cos(Math.PI / 6), sin = Math.sin(Math.PI / 6);
+  const P = (x, y, z, ox, oy) => [ox + (x - y) * cos * S, oy + (x + y) * sin * S - z * S];
+  const L = 250, D = 120, Hh = 34;
+  const COLORS = ['#00c99a', '#2fd4ff', '#a6f04a', '#ffcf4a'];
+  function poly(pts, stroke, fillStyle) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); } }
+  function card(ox, oy, glow, phase, fan) {
+    const p = (x, y, z) => P(x, y, z, ox, oy);
+    const line = 'rgba(170,255,225,.38)', soft = 'rgba(170,255,225,.16)';
+    ctx.lineWidth = 1;
+    // faces: top, front (y=D), side (x=L)
+    const top = [p(0,0,Hh), p(L,0,Hh), p(L,D,Hh), p(0,D,Hh)];
+    const front = [p(0,D,0), p(L,D,0), p(L,D,Hh), p(0,D,Hh)];
+    const side = [p(L,0,0), p(L,D,0), p(L,D,Hh), p(L,0,Hh)];
+    poly(top, line, 'rgba(3,18,16,.92)');
+    poly(side, line, 'rgba(2,14,12,.95)');
+    // front face with animated gradient glow
+    if (glow > 0) {
+      const a = p(0, D, Hh / 2), b = p(L, D, Hh / 2);
+      const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+      COLORS.forEach((col, i) => g.addColorStop(i / 3, col));
+      ctx.save(); poly(front, null, 'rgba(2,14,12,.95)'); ctx.clip();
+      // sweeping reveal
+      const sx = a[0] + (b[0] - a[0]) * Math.min(1, phase * 1.2);
+      ctx.globalAlpha = glow * .9; ctx.fillStyle = g; ctx.fillRect(a[0] - 10, a[1] - 200, sx - a[0] + 10, 400);
+      ctx.restore();
+    } else poly(front, null, 'rgba(2,14,12,.95)');
+    poly(front, line);
+    // vents on front
+    for (let i = 0; i < 18; i++) { const x = 140 + i * 5.5; const q1 = p(x, D, 6), q2 = p(x, D, Hh - 6); ctx.beginPath(); ctx.moveTo(...q1); ctx.lineTo(...q2); ctx.strokeStyle = soft; ctx.stroke(); }
+    // bracket on left end
+    poly([p(-8,-6,-10), p(-8,D+6,-10), p(-8,D+6,Hh+6), p(-8,-6,Hh+6)], line, 'rgba(3,18,16,.85)');
+    for (let i = 0; i < 4; i++) { const y0 = 14 + i * 24; poly([p(-8,y0,Hh*.45), p(-8,y0+16,Hh*.45), p(-8,y0+16,Hh*.75), p(-8,y0,Hh*.75)], soft); }
+    // PCIe pins on side bottom
+    for (let i = 0; i < 26; i++) { const x = 60 + i * 4; const q1 = p(x, D, -2), q2 = p(x, D, -6); ctx.beginPath(); ctx.moveTo(...q1); ctx.lineTo(...q2); ctx.strokeStyle = soft; ctx.stroke(); }
+    // fan on top
+    if (fan) {
+      const cx = 185, cy = D / 2, R = 44;
+      ctx.beginPath(); for (let a = 0; a <= Math.PI * 2 + .01; a += .1) { const q = p(cx + Math.cos(a) * R, cy + Math.sin(a) * R, Hh); a ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.strokeStyle = line; ctx.stroke();
+      ctx.beginPath(); for (let a = 0; a <= Math.PI * 2 + .01; a += .1) { const q = p(cx + Math.cos(a) * R * .3, cy + Math.sin(a) * R * .3, Hh); a ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.stroke();
+      for (let k = 0; k < 9; k++) { const a0 = k / 9 * Math.PI * 2 + fan; ctx.beginPath();
+        for (let s = 0; s <= 1.001; s += .1) { const rr = R * (.3 + .65 * s), aa = a0 + s * .9; const q = p(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr, Hh); s ? ctx.lineTo(...q) : ctx.moveTo(...q); }
+        ctx.strokeStyle = soft; ctx.stroke(); }
+      if (glow > 0) { const q = p(cx, cy, Hh); const rg = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], 22 * S); rg.addColorStop(0, `rgba(47,212,255,${.5 * glow})`); rg.addColorStop(1, 'rgba(47,212,255,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(q[0], q[1], 22 * S, 0, 7); ctx.fill(); }
+    }
+  }
+  let t0 = performance.now();
+  (function frame(now) {
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    const ox = W * .2, base = H * .22;
+    const cycle = 6, active = Math.floor(t / cycle) % 3, ph = (t % cycle) / cycle;
+    const glowA = ph < .15 ? ph / .15 : ph > .85 ? (1 - ph) / .15 : 1;
+    const stack = [2, 1, 0]; // draw bottom first
+    stack.forEach(i => {
+      const bob = Math.sin(t * 1.2 + i) * 3;
+      const lift = i === active ? -6 * glowA : 0;
+      const oy = base + i * 88 * S + bob + lift;
+      const shift = i === 1 ? 14 : 0;
+      card(ox + shift * S, oy, i === active ? glowA : 0, ph, i < 2 ? t * 1.6 : 0);
+    });
+    requestAnimationFrame(frame);
+  })(t0);
+})();
+
+/* ---------- rolling digits ---------- */
+(function digits() {
+  const el = document.getElementById('digits'); const amounts = ['100.00', '250.00', '042.50', '500.00', '075.25'];
+  const fmt = amounts[0].split('');
+  el.innerHTML = fmt.map(ch => ch === '.' ? '<div class="dg dot">.</div>' : `<div class="dg"><div class="strip">${[...Array(10).keys()].map(n => `<div>${n}</div>`).join('')}</div></div>`).join('');
+  const strips = [...el.querySelectorAll('.strip')]; let k = 0;
+  function set(v) { v.replace('.', '').split('').forEach((d, i) => strips[i].style.transform = `translateY(${-48 * +d}px)`); }
+  set(amounts[0]); setInterval(() => set(amounts[++k % amounts.length]), 2800);
+})();
+
+/* ---------- x402 flow ---------- */
+setInterval(() => { document.getElementById('c402').classList.toggle('dim'); document.getElementById('c200').classList.toggle('dim'); }, 1600);
+
+/* ---------- auto picker ---------- */
+const picks = [[20,'RTX A4500'],[48,'A40'],[80,'A100 SXM'],[24,'RTX A5000']]; let pk = 0;
+setInterval(() => { const [need, name] = picks[++pk % picks.length]; const g = GPUS.find(x => x[0] === name);
+  document.querySelectorAll('.autoNeed').forEach(e => e.textContent = need + ' GB');
+  document.querySelectorAll('.autoPick').forEach(e => e.textContent = name);
+  document.querySelectorAll('.autoRate').forEach(e => e.innerHTML = `<span class="strike">${money(g[2])}</span>${money(g[3])} / hr`); }, 2600);
+
+/* ---------- modes ---------- */
+const modes = [...document.querySelectorAll('.mode')]; let md = 0;
+setInterval(() => { md = (md + 1) % 3; modes.forEach((m, i) => m.classList.toggle('on', i === md)); }, 2000);
+
+/* ---------- refund ---------- */
+let rf = false;
+setInterval(() => { rf = !rf; document.getElementById('failTxt').textContent = rf ? 'Moved to RTX A5000' : 'GPU failed to start';
+  document.getElementById('back').style.color = rf ? 'var(--g1)' : ''; const d = new Date(); document.getElementById('clock').textContent = d.toTimeString().slice(0, 5); }, 2400);
+
+/* ---------- idle bars ---------- */
+(function bars() {
+  const el = document.getElementById('bars'); el.innerHTML = '<i></i>'.repeat(16); const bs = [...el.children]; let t = 0;
+  setInterval(() => { t++; const idle = (t % 20) > 11;
+    bs.forEach((b, i) => { const h = idle ? (i < 16 - (t % 20 - 11) * 2 ? 6 + Math.random() * 6 : 2) : 8 + Math.random() * 16; b.style.height = h + 'px'; b.style.opacity = idle && h <= 2 ? .4 : 1; });
+    document.getElementById('idleTxt').textContent = idle ? 'No work, so it stopped' : 'Running a job'; }, 400);
+})();
+
+/* ---------- budget gauge ---------- */
+let spent = 12.4;
+setInterval(() => { spent = spent > 46 ? 4 : spent + Math.random() * 3; const p = spent / 50;
+  document.getElementById('gfill').style.width = (p * 100) + '%'; document.getElementById('gtxt').textContent = spent.toFixed(2) + ' of 50 credits';
+  document.getElementById('knob').style.transform = `rotate(${-135 + p * 270}deg)`; }, 1500);
+
+/* ---------- hashes ---------- */
+(function hashes() { const hex = () => [...Array(40)].map(() => '0123456789abcdef'[Math.random() * 16 | 0]).join(''); const rows = [...Array(14)].map(hex).join('<br>'); document.getElementById('hashes').innerHTML = rows + '<br>' + rows; })();
+
+/* ---------- market ---------- */
+const buyers = [...document.querySelectorAll('.buyer')]; let bi = 0;
+setInterval(() => { buyers.forEach((b, i) => b.classList.toggle('on', i === bi)); const n = [1000, 750, 400][bi]; document.getElementById('sellTxt').textContent = `Selling ${n.toLocaleString()} GPU seconds`; bi = (bi + 1) % 3; }, 1500);
+
+/* ---------- output types ---------- */
+const items = [...document.querySelectorAll('#typeList .item')], tbs = [...document.querySelectorAll('.types .tb')]; let ti = 0;
+setInterval(() => { ti = (ti + 1) % items.length; items.forEach((e, i) => e.classList.toggle('on', i === ti)); const type = MODELS[ti][1]; tbs.forEach(b => b.classList.toggle('on', b.textContent.trim() === type)); }, 1300);
+
+/* ---------- terminals ---------- */
+function runTerm(id, lines, delay = 900) {
+  const el = document.getElementById(id); if (!el) return;
+  const head = el.firstElementChild.outerHTML;
+  function play() {
+    el.innerHTML = head;
+    lines.forEach((l, i) => { const d = document.createElement('div'); d.className = 'ln'; d.innerHTML = l; el.appendChild(d); setTimeout(() => d.classList.add('show'), (i + 1) * delay); });
+    setTimeout(play, (lines.length + 4) * delay);
+  }
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { play(); o.disconnect(); } }).observe(el);
+}
+const agentLines = [
+  '<span class="dim">→</span><span>POST /v1/outputs model=flux-schnell</span>',
+  '<span class="dim">←</span><span class="badge b402">402</span><span>Payment required: 0.0042 USDC on Hyperliquid</span>',
+  '<span class="dim">→</span><span>POST /v1/outputs + signed USDC authorization</span>',
+  '<span class="dim">←</span><span class="badge b200">200</span><span>Output ready, payment settled</span>'];
+runTerm('agentTerm', agentLines);
+runTerm('agentTerm2', [...agentLines, '<span class="dim">→</span><span>POST /v1/rentals gpu=auto vram=48</span>', '<span class="dim">←</span><span class="badge b200">200</span><span>A40 running · 0.41 credits / hr</span>']);
+runTerm('sshTerm', [
+  '<span>$ ssh root@203.0.113.24 -p 22041</span>', '<span class="dim">Connected to your H100 SXM instance.</span>',
+  '<span>root@tensora:~# nvidia-smi --query-gpu=name,memory.total --format=csv</span>', '<span class="dim">NVIDIA H100 SXM, 80 GB</span>',
+  '<span>root@tensora:~# jupyter lab --ip 0.0.0.0 --port 8888</span>', '<span class="dim">Jupyter is running on port 8888.</span>'], 800);
+
+/* ---------- live meter ---------- */
+let sec = 12 * 60 + 22;
+setInterval(() => { sec++; const h = String(sec / 3600 | 0).padStart(2, '0'), m = String((sec % 3600) / 60 | 0).padStart(2, '0'), s = String(sec % 60).padStart(2, '0');
+  document.querySelectorAll('.elapsed').forEach(e => e.textContent = `${h}:${m}:${s}`);
+  document.querySelectorAll('.cost').forEach(e => e.textContent = (sec * 3.99 / 3600 * 0.5).toFixed(4) + ' credits'); }, 1000);
+
+/* ---------- support ---------- */
+document.getElementById('supportBtn').onclick = () => document.getElementById('chat').classList.toggle('open');
+</script>
+<script src="assets/app.js"></script>
+<script src="assets/live.js"></script>
+</body>
+</html>

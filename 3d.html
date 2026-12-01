@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D — Tensora</title>
+<meta name="description" content="Turn one image into a textured 3D asset with TRELLIS on Tensora. One GLB file, paid per asset in credits.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.three{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px;align-items:start}
+.three>*{min-width:0}
+@media(max-width:1100px){.three{grid-template-columns:minmax(0,1fr)}}
+.drop{border:1.5px dashed rgba(140,255,215,.3);border-radius:14px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;background:rgba(0,0,0,.2)}
+.drop:hover,.drop.over{border-color:var(--g1);background:rgba(0,201,154,.06)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#020b09}
+.drop .ic{margin:0}
+.drop .rm{position:absolute;top:8px;right:8px;z-index:2}
+.view{min-height:480px;display:flex;flex-direction:column}
+.view .area{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:420px;padding:20px}
+#cv3{width:100%;height:440px;cursor:grab;display:block;touch-action:none}
+#cv3:active{cursor:grabbing}
+.lbl-prev{position:absolute;left:18px;top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:5px 9px;border-radius:6px;background:rgba(0,0,0,.55);color:#ffe19a;border:1px solid rgba(255,207,74,.35);z-index:2}
+.hint3{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--ink-2);font-family:var(--mono)}
+.gen-steps{width:min(340px,100%)}
+.gen-steps .st{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink-2);padding:7px 0}
+.gen-steps .st.on{color:var(--ink)}.gen-steps .st.done{color:var(--g1)}
+.gen-steps .st .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex:none}
+.gen-steps .st.on .dot{border-color:var(--g1);border-top-color:transparent;animation:spin .8s linear infinite}
+.gen-steps .st.done .dot{background:var(--g1);border-color:var(--g1)}
+[data-tip]{position:relative}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;font-size:12px;padding:5px 8px;border-radius:6px;background:var(--solid);border:1px solid var(--border);color:var(--ink)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side,.app-main{min-width:0}}
+.card-head{flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body data-page="3d">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div class="spread rv" style="margin-bottom:22px">
+          <div><h1>Image to 3D</h1><p class="muted">One image in, one textured 3D asset out. TRELLIS returns a GLB file, paid per asset.</p></div>
+          <span class="badge-s live">TRELLIS · 3D</span>
+        </div>
+        <div class="demo-bar rv" id="demoBar"></div>
+
+        <div class="three">
+          <div class="card rv">
+            <div class="field"><label>Source image</label>
+              <label class="drop" id="drop" for="file">
+                <div class="ic"><svg class="ico"><use href="#i-upload"/></svg></div>
+                <b style="font-weight:500">Drop an image or click to upload</b>
+                <span class="small muted">PNG, JPG, or WebP · up to 10 MB · one object works best</span>
+              </label>
+              <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+            <div class="field"><label>Texture size</label>
+              <div class="seg" id="tex"><button type="button" data-v="1024" class="on">1024 px</button><button type="button" data-v="2048">2048 px</button></div></div>
+            <div class="field"><label>Mesh detail</label>
+              <div class="seg" id="detail"><button type="button" data-v="low">Low</button><button type="button" data-v="med" class="on">Medium</button><button type="button" data-v="high">High</button></div>
+              <span class="hint">Higher detail keeps finer shapes and makes a larger file.</span></div>
+            <div class="field"><label>Format</label><select class="sel" disabled><option>GLB (binary glTF, textures embedded)</option></select></div>
+            <div class="kv" style="margin:6px 0 16px"><dt>Listed price</dt><dd><span class="strike">$0.03</span></dd><dt>Price on Tensora</dt><dd><b>0.021 credits</b> / asset</dd><dt>Balance</dt><dd><span data-balance>24.2280</span> credits</dd></div>
+            <button class="btn btn-dark" id="go" style="width:100%;padding:12px" disabled></button>
+          </div>
+
+          <div class="card flat view rv">
+            <div class="card-head"><h3 id="vt">3D preview</h3><div class="row" id="acts"></div></div>
+            <div class="area" id="area">
+              <div class="empty"><div class="ic"><svg class="ico"><use href="#i-3d"/></svg></div><h3>No asset yet</h3><p>Upload an image and press Generate to build a 3D asset.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="g3 rv" style="margin-top:14px">
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-img"/></svg></div><h3>Use a clean image</h3><p>One object, plain background, even light. Busy scenes make noisy meshes.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Game- and web-ready</h3><p>GLB opens in Blender, Unity, Unreal, three.js, and model viewers.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-receipt"/></svg></div><h3>Receipt for every asset</h3><p>Each asset gets a signed receipt, sealed hourly on Hyperliquid.</p></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { $, $$, svg, toast, spend, store, hex, fmt } = V;
+  const COST = 0.021;
+  $("#demoBar").innerHTML = `${svg("i-info")}<span>Preview mode: the 3D preview is built in your browser from your image. Connect the API for real TRELLIS assets.</span><a href="docs.html#api" class="btn btn-line btn-sm">Read the API docs</a>`;
+  $("#go").innerHTML = `${svg("i-3d")} Generate 3D asset · 0.021 credits`;
+  let img = null, imgName = "";
+
+  function load(file) {
+    if (!file) return;
+    if (!/image\/(png|jpe?g|webp)/.test(file.type)) return toast("Use a PNG, JPG, or WebP image", "i-warn");
+    if (file.size > 10 * 1024 * 1024) return toast("Image is larger than 10 MB", "i-warn");
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { img = im; imgName = file.name; $("#drop").innerHTML = `<img src="${url}" alt="Uploaded image"><button type="button" class="btn btn-line btn-sm rm" id="rm">${svg("i-x")} Remove</button>`; $("#go").disabled = false;
+      $("#rm").onclick = e => { e.preventDefault(); e.stopPropagation(); reset(); }; };
+    im.src = url;
+  }
+  function reset() { img = null; $("#file").value = ""; $("#go").disabled = true; $("#drop").innerHTML = `<div class="ic"><svg class="ico"><use href="#i-upload"/></svg></div><b style="font-weight:500">Drop an image or click to upload</b><span class="small muted">PNG, JPG, or WebP · up to 10 MB · one object works best</span>`; }
+  $("#file").addEventListener("change", e => load(e.target.files[0]));
+  const d = $("#drop");
+  ["dragenter", "dragover"].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove("over"); }));
+  d.addEventListener("drop", e => load(e.dataTransfer.files[0]));
+
+  /* sample image to a grid of colors + brightness */
+  function sample(im, n) {
+    const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
+    x.drawImage(im, 0, 0, n, n); const d = x.getImageData(0, 0, n, n).data; const out = [];
+    for (let i = 0; i < n * n; i++) out.push([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+    return out;
+  }
+  /* build a displaced UV sphere; colors from the image wrapped around it */
+  function build(det) {
+    const seg = { low: 18, med: 28, high: 40 }[det], ring = Math.round(seg * .6), n = 48, px = sample(img, n);
+    const V3 = [], C = [], E = [];
+    for (let i = 0; i <= ring; i++) {
+      const th = i / ring * Math.PI;
+      for (let j = 0; j < seg; j++) {
+        const ph = j / seg * Math.PI * 2;
+        const u = Math.min(n - 1, (j / seg) * n | 0), v = Math.min(n - 1, (i / ring) * n | 0);
+        const col = px[v * n + u], lum = (col[0] * .3 + col[1] * .59 + col[2] * .11) / 255;
+        const r = 1 + (lum - .5) * .35;
+        V3.push([Math.sin(th) * Math.cos(ph) * r, Math.cos(th) * r * 1.05, Math.sin(th) * Math.sin(ph) * r]);
+        C.push(col);
+        const a = i * seg + j;
+        if (j < seg) E.push([a, i * seg + (j + 1) % seg]);
+        if (i < ring) E.push([a, a + seg]);
+      }
+    }
+    return { V3, C, E, tris: seg * ring * 2 };
+  }
+  let raf = 0;
+  function view(mesh) {
+    const cv = $("#cv3"), ctx = cv.getContext("2d");
+    let rx = -.35, ry = .6, vr = .006, drag = null;
+    const size = () => { const r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+    size(); addEventListener("resize", size);
+    cv.onpointerdown = e => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); vr = 0; };
+    cv.onpointermove = e => { if (!drag) return; ry += (e.clientX - drag[0]) * .01; rx += (e.clientY - drag[1]) * .01; rx = Math.max(-1.4, Math.min(1.4, rx)); drag = [e.clientX, e.clientY]; };
+    cv.onpointerup = () => { drag = null; vr = .004; };
+    cancelAnimationFrame(raf);
+    (function frame() {
+      const W = cv.clientWidth, H = cv.clientHeight, S = Math.min(W, H) * .34;
+      ry += vr; ctx.clearRect(0, 0, W, H);
+      const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const P = mesh.V3.map(([x, y, z]) => { const x1 = x * cy - z * sy, z1 = x * sy + z * cy; const y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx; const f = 3 / (3 + z2); return [W / 2 + x1 * S * f, H / 2 + y1 * S * f, z2]; });
+      // shadow
+      const g = ctx.createRadialGradient(W / 2, H / 2 + S * 1.35, 0, W / 2, H / 2 + S * 1.35, S); g.addColorStop(0, "rgba(0,201,154,.25)"); g.addColorStop(1, "rgba(0,201,154,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const es = mesh.E.map(e => [e, (P[e[0]][2] + P[e[1]][2]) / 2]).sort((a, b) => b[1] - a[1]);
+      for (const [[a, b], z] of es) {
+        const c = mesh.C[a], alpha = Math.max(.08, Math.min(.95, .55 - z * .45));
+        ctx.strokeStyle = `rgba(${c[0] * .6 + 60},${c[1] * .6 + 90},${c[2] * .6 + 80},${alpha})`;
+        ctx.lineWidth = z < 0 ? 1.2 : .6; ctx.beginPath(); ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.stroke();
+      }
+      raf = requestAnimationFrame(frame);
+    })();
+  }
+
+  $("#go").addEventListener("click", async () => {
+    if (!img) return;
+    if (!spend(COST, "TRELLIS 3D asset")) return;
+    $("#go").disabled = true; $("#acts").innerHTML = ""; $("#vt").textContent = "Building…";
+    const list = ["Payment authorized · 0.021 credits", "Removing the background", "Reconstructing geometry", "Baking " + $("#tex .on").dataset.v + " px textures", "Sealing the receipt on Hyperliquid"];
+    $("#area").innerHTML = `<div class="gen-steps">${list.map(s => `<div class="st"><span class="dot"></span>${s}</div>`).join("")}<div class="progress mt"><i id="pb" style="width:0"></i></div></div>`;
+    const els = $$("#area .st");
+    for (let i = 0; i < els.length; i++) { els[i].className = "st on"; $("#pb").style.width = ((i + 1) / els.length * 100) + "%"; await new Promise(r => setTimeout(r, 600 + Math.random() * 500)); els[i].className = "st done"; }
+    const det = $("#detail .on").dataset.v, mesh = build(det);
+    $("#area").innerHTML = `<span class="lbl-prev">PREVIEW — CONNECT THE API FOR REAL OUTPUTS</span><canvas id="cv3" aria-label="Interactive 3D preview"></canvas><span class="hint3">Drag to rotate</span>`;
+    view(mesh);
+    $("#vt").textContent = `TRELLIS · ${fmt(mesh.tris, 0)} triangles`;
+    const receipt = "0x" + hex(64), id = "out_" + hex(8);
+    $("#acts").innerHTML = `<span data-tip="Available with the API"><button class="btn btn-line btn-sm" disabled>${svg("i-download")} Download GLB</button></span><a class="btn btn-line btn-sm" href="receipts.html?id=${receipt}">${svg("i-receipt")} Receipt</a>`;
+    setTimeout(() => {
+      const cv = $("#cv3"); if (!cv) return; const tc = document.createElement("canvas"); tc.width = tc.height = 200; const x = tc.getContext("2d");
+      x.fillStyle = "#020b09"; x.fillRect(0, 0, 200, 200); const s = Math.min(cv.width, cv.height); x.drawImage(cv, (cv.width - s) / 2, (cv.height - s) / 2, s, s, 0, 0, 200, 200);
+      const o = { id, model: "trellis", modelName: "TRELLIS", type: "3D", prompt: "From image: " + imgName, cost: COST, t: Date.now(), size: $("#tex .on").dataset.v + " px · " + det + " detail · GLB", receipt, thumb: tc.toDataURL("image/jpeg", .75) };
+      const all = store.get("outputs", []); all.unshift(o); store.set("outputs", all.slice(0, 24));
+    }, 400);
+    $("#go").disabled = false; toast("3D asset ready · 0.021 credits");
+  });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

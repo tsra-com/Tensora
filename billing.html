@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing — Tensora</title>
+<meta name="description" content="Buy Tensora credits with USDC, HYPE, kHYPE, or $TSRA on Hyperliquid, and review deposits, charges, and refunds.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.app-main,.g2>*,.g3>*,.g4>*{min-width:0}
+.side .bal .btn{color:#00140f}
+.buy{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin-top:28px}
+@media(max-width:1000px){.buy{grid-template-columns:1fr}}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets button{padding:6px 12px;border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--ink-2);transition:.2s}
+.presets button:hover,.presets button.on{color:var(--ink);border-color:rgba(0,201,154,.5)}
+.amt{position:relative}
+.amt .inp{font-size:22px;font-weight:600;padding-right:70px}
+.amt span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--ink-2);font-size:14px}
+.get{background:rgba(0,201,154,.07);border:1px solid rgba(0,201,154,.3);border-radius:14px;padding:18px}
+.get .v{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.tbl a.h{color:var(--g1);font-family:var(--mono);font-size:12.5px;display:inline-flex;gap:6px;align-items:center}
+.tbl a.h .ico{width:12px;height:12px}
+.tabs-b{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:44px 0 14px}
+.tabs-b button{padding:10px 14px;font-size:14px;font-weight:500;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs-b button.on{color:var(--ink);border-bottom-color:var(--g1)}
+</style>
+</head>
+<body data-page="billing">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div id="demoBar"></div>
+        <div class="rv"><h1>Billing</h1><p class="muted">Buy credits, then every output and rental takes its price from them. One credit pays for $1 at listed prices.</p></div>
+
+        <div class="g3 mt2 rv">
+          <div class="stat"><div class="k">Balance</div><div class="v" data-balance>24.2280</div><div class="d">credits</div></div>
+          <div class="stat"><div class="k">Credit price</div><div class="v">0.70 <span style="font-size:15px;color:var(--ink-2)">USDC</span></div><div class="d"><span class="up">30% off</span> at launch</div></div>
+          <div class="stat"><div class="k">Spent this month</div><div class="v">61.0844</div><div class="d">across 412 outputs and 9 rentals</div></div>
+        </div>
+
+        <div class="buy">
+          <div class="card rv">
+            <h3>Buy credits</h3>
+            <p class="small" style="margin-bottom:18px">Pay on Hyperliquid. Your wallet signs one transaction and the credits land once it is confirmed.</p>
+            <div class="field">
+              <label>Pay with</label>
+              <div class="seg" id="paySeg">
+                <button class="on" data-t="USDC">USDC</button><button data-t="HYPE">HYPE</button><button data-t="kHYPE">kHYPE</button><button data-t="TENSORA">$TSRA</button>
+              </div>
+              <span class="hint" id="payHint">Sent straight to the credits contract. No swap.</span>
+            </div>
+            <div class="field">
+              <label for="amt">Amount in USDC</label>
+              <div class="amt"><input id="amt" class="inp" type="number" min="5" max="1000" step="1" value="50" inputmode="decimal"><span>USDC</span></div>
+              <div class="presets" id="presets"><button>10</button><button class="on">50</button><button>100</button><button>250</button><button>1000</button></div>
+              <span class="hint" id="amtHint">Between 5 and 1,000 USDC per purchase.</span>
+            </div>
+            <button class="btn btn-dark" id="buyBtn" style="width:100%;padding:13px">Buy credits</button>
+          </div>
+          <div class="card rv">
+            <div class="get">
+              <div class="lbl">You get</div>
+              <div class="v" id="youGet">71.43</div>
+              <div class="small muted">credits</div>
+            </div>
+            <dl class="kv mt2">
+              <dt>You pay</dt><dd id="youPay">50.00 USDC</dd>
+              <dt>Rate</dt><dd id="rate">1 USDC = 1 USDC</dd>
+              <dt>Credit price</dt><dd>0.70 USDC</dd>
+              <dt>Network fee</dt><dd>≈ 0.0004 HYPE</dd>
+              <dt>Balance after</dt><dd id="after">95.66</dd>
+            </dl>
+            <div class="callout mt2" style="margin-bottom:0"><svg class="ico"><use href="#i-info"/></svg><span class="small">Swaps for HYPE and kHYPE settle at the lower of spot and the 30-minute average. $TSRA used for credits is burned every hour.</span></div>
+          </div>
+        </div>
+
+        <div class="tabs-b rv" id="histTabs"><button class="on" data-h="dep">Deposits</button><button data-h="chg">Charges</button><button data-h="ref">Refunds</button></div>
+        <div class="tbl-wrap rv"><table class="tbl" id="histTbl"></table></div>
+        <div class="row mt small muted rv"><svg class="ico"><use href="#i-shield"/></svg>Balances are always rounded down. Unused credits can be withdrawn to the wallet that bought them.</div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- confirm modal -->
+<div class="modal-bg" id="confirm"><div class="modal" role="dialog" aria-modal="true">
+  <div class="spread"><h3>Confirm purchase</h3><button class="x" data-cl><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div id="cfBody" class="mt"></div>
+  <div class="row mt2"><button class="btn btn-line" data-cl style="flex:1">Cancel</button><button class="btn btn-dark" id="cfGo" style="flex:1">Confirm in wallet</button></div>
+</div></div>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { svg, fmt, store, toast, onWallet, hex, short } = V;
+  onWallet(a => {
+    document.getElementById('demoBar').innerHTML = a ? '' :
+      `<div class="demo-bar">${svg('i-info')}<span>Demo mode. Purchases update a local demo balance only. Connect a wallet to buy for real.</span><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+  });
+
+  /* demo rates: units of token per 1 USDC */
+  const RATES = { USDC: [1, 'Sent straight to the credits contract. No swap.'], HYPE: [1 / 34.2, 'Swapped to USDC in the same transaction. Unused HYPE comes back.'], kHYPE: [1 / 35.1, 'kHYPE is swapped to USDC in the same transaction.'], TENSORA: [1 / 0.00058, 'Priced at the lower of spot and the 30-minute average. Burned hourly once used.'] };
+  let tok = 'USDC';
+  const amt = document.getElementById('amt'), buyBtn = document.getElementById('buyBtn');
+  function calc() {
+    const a = +amt.value, ok = a >= 5 && a <= 1000;
+    const credits = Math.floor(a / 0.7 * 100) / 100;
+    const r = RATES[tok][0], pay = a * r;
+    document.getElementById('youGet').textContent = ok ? fmt(credits, 2) : '—';
+    document.getElementById('youPay').textContent = ok ? fmt(pay, tok === 'TENSORA' ? 0 : tok === 'USDC' ? 2 : 4) + ' ' + (tok === 'TENSORA' ? '$TSRA' : tok) : '—';
+    document.getElementById('rate').textContent = tok === 'USDC' ? '1 USDC = 1 USDC' : '1 ' + (tok === 'TENSORA' ? '$TSRA' : tok) + ' = ' + (1 / r).toFixed(tok === 'TENSORA' ? 5 : 2) + ' USDC';
+    document.getElementById('after').textContent = ok ? fmt(V.balance + credits, 2) : '—';
+    document.getElementById('amtHint').style.color = ok ? '' : '#ff9a9a';
+    document.getElementById('amtHint').textContent = ok ? 'Between 5 and 1,000 USDC per purchase.' : 'Enter an amount between 5 and 1,000 USDC.';
+    buyBtn.disabled = !ok;
+    document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', +b.textContent === a));
+    return { a, credits, pay };
+  }
+  amt.addEventListener('input', calc);
+  document.getElementById('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { amt.value = b.textContent; calc(); } });
+  document.getElementById('paySeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tok = b.dataset.t; document.getElementById('payHint').textContent = RATES[tok][1]; calc(); });
+  calc();
+
+  /* history */
+  const now = Date.now();
+  let deps = store.get('deposits', null) || [
+    { t: now - 864e5, usdc: 50, tok: 'USDC', paid: '50.00 USDC', credits: 71.42, hash: '0x' + hex(64) },
+    { t: now - 5 * 864e5, usdc: 20, tok: 'HYPE', paid: '0.5848 HYPE', credits: 28.57, hash: '0x' + hex(64) },
+    { t: now - 12 * 864e5, usdc: 10, tok: 'TENSORA', paid: '17,241 $TSRA', credits: 14.28, hash: '0x' + hex(64) }
+  ];
+  const charges = [
+    ['Rental', 'H100 SXM · 00:42:10', 1.9608], ['Output', 'WAN 2.6 Video · 5 s', 0.35], ['Output', 'FLUX.1 [schnell] · 4 images', 0.0112],
+    ['Rental', 'RTX 4090 · 01:12:44', 0.7516], ['Output', 'MiniMax Speech · 2,400 chars', 0.1344], ['Output', 'TRELLIS · 1 asset', 0.021], ['Rental', 'L40S · 00:18:02', 0.2284]
+  ].map((c, i) => ({ t: now - (i + 1) * 37e5, type: c[0], what: c[1], cost: c[2], rid: 'rcpt_' + hex(10) }));
+  const refunds = [{ t: now - 3 * 864e5, what: 'A100 SXM failed to start · moved to another host', credits: 0.0, note: 'Moved' }, { t: now - 9 * 864e5, what: 'H200 SXM failed to start', credits: 0.62, note: 'Credits back' }];
+  const dt = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  let tab = 'dep';
+  function renderHist() {
+    const T = document.getElementById('histTbl');
+    if (tab === 'dep') T.innerHTML = `<thead><tr><th>Date</th><th>Paid with</th><th class="num">Amount</th><th class="num">Credits</th><th>Transaction</th><th>Status</th></tr></thead><tbody>${deps.map(d => `<tr><td>${dt(d.t)}</td><td>${d.tok === 'TENSORA' ? '$TSRA' : d.tok}</td><td class="num">${d.paid}</td><td class="num up">+${fmt(d.credits, 2)}</td><td><a class="h" href="#" data-hash="${d.hash}">${short(d.hash)} ${svg('i-ext')}</a></td><td><span class="badge-s live">Confirmed</span></td></tr>`).join('')}</tbody>`;
+    if (tab === 'chg') T.innerHTML = `<thead><tr><th>Date</th><th>Type</th><th>Item</th><th class="num">Credits</th><th>Receipt</th></tr></thead><tbody>${charges.map(c => `<tr><td>${dt(c.t)}</td><td>${c.type}</td><td>${c.what}</td><td class="num">−${fmt(c.cost, 4)}</td><td><a class="h" href="receipts.html">${c.rid} ${svg('i-ext')}</a></td></tr>`).join('')}</tbody>`;
+    if (tab === 'ref') T.innerHTML = `<thead><tr><th>Date</th><th>Event</th><th class="num">Credits back</th><th>Result</th></tr></thead><tbody>${refunds.map(r => `<tr><td>${dt(r.t)}</td><td>${r.what}</td><td class="num up">${r.credits ? '+' + fmt(r.credits, 4) : '—'}</td><td><span class="badge-s next">${r.note}</span></td></tr>`).join('')}</tbody>`;
+  }
+  renderHist();
+  document.getElementById('histTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.h; document.querySelectorAll('#histTabs button').forEach(x => x.classList.toggle('on', x === b)); renderHist(); });
+  document.addEventListener('click', e => { const a = e.target.closest('[data-hash]'); if (a) { e.preventDefault(); navigator.clipboard?.writeText(a.dataset.hash); toast('Transaction hash copied. Explorer link goes here once live.', 'i-info'); } });
+
+  /* buy flow */
+  const cf = document.getElementById('confirm');
+  buyBtn.onclick = () => {
+    const c = calc();
+    document.getElementById('cfBody').innerHTML = `<dl class="kv"><dt>You pay</dt><dd>${document.getElementById('youPay').textContent}</dd><dt>You get</dt><dd class="up">${fmt(c.credits, 2)} credits</dd><dt>Network</dt><dd>Hyperliquid</dd><dt>Recipient</dt><dd class="mono" style="font-size:12.5px">Credits contract</dd></dl>`;
+    cf.classList.add('open');
+  };
+  cf.addEventListener('click', e => { if (e.target === cf || e.target.closest('[data-cl]')) cf.classList.remove('open'); });
+  document.getElementById('cfGo').onclick = () => {
+    const c = calc(), go = document.getElementById('cfGo');
+    go.innerHTML = '<i class="spinner" style="border-color:rgba(0,0,0,.2);border-top-color:#00140f"></i> Confirming…'; go.disabled = true;
+    setTimeout(() => {
+      V.setBalance(V.balance + c.credits);
+      deps.unshift({ t: Date.now(), usdc: c.a, tok, paid: document.getElementById('youPay').textContent, credits: c.credits, hash: '0x' + hex(64) });
+      store.set('deposits', deps.slice(0, 30));
+      const h = store.get('activity', []); h.unshift({ t: Date.now(), label: `Deposit · ${c.a} USDC → ${fmt(c.credits, 2)} credits`, cost: -c.credits }); store.set('activity', h.slice(0, 50));
+      tab = 'dep'; document.querySelectorAll('#histTabs button').forEach(x => x.classList.toggle('on', x.dataset.h === 'dep')); renderHist(); calc();
+      cf.classList.remove('open'); go.textContent = 'Confirm in wallet'; go.disabled = false;
+      toast(`${fmt(c.credits, 2)} credits added`);
+    }, 1400);
+  };
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

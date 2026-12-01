@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground — Tensora</title>
+<meta name="description" content="Make images, video, and voice from a prompt with ready models on Tensora, paid per output in credits.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.pg{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px;align-items:start}
+.pg>*{min-width:0}
+@media(max-width:1100px){.pg{grid-template-columns:minmax(0,1fr)}}
+.stage{min-height:460px;display:flex;flex-direction:column}
+.stage .canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;min-height:380px;position:relative}
+.stage canvas{max-width:100%;max-height:520px;border-radius:12px;box-shadow:0 30px 60px -30px #000;display:block}
+.stage .lbl-prev{position:absolute;left:28px;top:28px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:5px 9px;border-radius:6px;background:rgba(0,0,0,.55);color:#ffe19a;border:1px solid rgba(255,207,74,.35);z-index:2}
+.gen-steps{width:min(340px,100%)}
+.gen-steps .st{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink-2);padding:7px 0}
+.gen-steps .st.on{color:var(--ink)}
+.gen-steps .st.done{color:var(--g1)}
+.gen-steps .st .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex:none}
+.gen-steps .st.on .dot{border-color:var(--g1);border-top-color:transparent;animation:spin .8s linear infinite}
+.gen-steps .st.done .dot{background:var(--g1);border-color:var(--g1)}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.recent a{aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--border);display:block}
+.recent img{width:100%;height:100%;object-fit:cover;display:block}
+.counter{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.pricebox{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--border);margin:6px 0 14px}
+.pricebox b{font-size:20px;font-weight:600}
+.kbd{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:5px;border:1px solid var(--border);color:var(--ink-2)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side,.app-main{min-width:0}}
+.card-head{flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body data-page="playground">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div class="spread rv" style="margin-bottom:22px">
+          <div><h1>Playground</h1><p class="muted">Make images, video, and voice from a prompt. Paid per output from your credits.</p></div>
+          <a href="catalog.html" class="btn btn-line">Browse all models</a>
+        </div>
+        <div class="demo-bar rv" id="demoBar">${svg}</div>
+
+        <div class="pg">
+          <form class="card rv" id="form" autocomplete="off">
+            <div class="field"><label for="model">Model</label><select class="sel" id="model"></select><span class="hint" id="modelDesc"></span></div>
+            <div class="field" id="sizeField"><label>Size</label>
+              <div class="seg" id="size"><button type="button" class="on" data-s="1024x1024">Square</button><button type="button" data-s="1344x768">Wide</button><button type="button" data-s="768x1344">Tall</button></div>
+              <span class="hint" id="sizeHint">1024 × 1024 · 1.05 megapixels</span></div>
+            <div class="field" id="durField" style="display:none"><label>Duration</label>
+              <div class="seg" id="dur"><button type="button" class="on" data-d="5">5 s</button><button type="button" data-d="10">10 s</button></div></div>
+            <div class="field"><div class="spread"><label for="prompt" id="promptLbl">Prompt</label><span class="counter" id="counter">0 / 2000</span></div>
+              <textarea class="ta" id="prompt" maxlength="2000" placeholder="A studio photo of a GPU on a marble table, soft mint light"></textarea>
+              <span class="hint"><span class="kbd">Ctrl</span> / <span class="kbd">⌘</span> + <span class="kbd">Enter</span> to generate</span></div>
+            <div class="pricebox"><div><div class="lbl">Price</div><div class="small muted" style="margin-top:4px">Paid from your Tensora credits</div></div><div style="text-align:right"><span class="strike small" id="pList">$0.006</span><br><b id="pNow">0.0042</b> <span class="small muted">credits</span></div></div>
+            <button class="btn btn-dark" style="width:100%;padding:12px" id="go" type="submit">${svg} Generate</button>
+            <div class="small muted" style="margin-top:12px;display:flex;justify-content:space-between"><span>Balance</span><span><b data-balance style="color:var(--ink)">24.2280</b> credits</span></div>
+          </form>
+
+          <div class="card flat stage rv">
+            <div class="card-head"><h3 id="stageT">Your output</h3><div class="row" id="stageActions"></div></div>
+            <div class="canvas-wrap" id="stage">
+              <div class="empty"><div class="ic"><svg class="ico"><use href="#i-spark"/></svg></div><h3>Nothing made yet</h3><p>Write a prompt and press Generate. Your output shows up here.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-t rv"><b>Recent outputs</b><a href="outputs.html" class="small" style="color:var(--g1)">See all</a></div>
+        <div class="card rv"><div class="recent" id="recent"></div><div class="small muted" id="recentEmpty">Outputs you make are kept in this browser and listed in <a href="outputs.html" style="color:var(--g1)">Outputs</a>.</div></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { MODELS, DISCOUNT, svg, money, fmt, $, $$, toast, store, spend, hex } = V;
+  $("#demoBar").innerHTML = `${svg("i-info")}<span>Preview mode: outputs are rendered in your browser and charged to demo credits. Connect the API for real model outputs.</span><a href="docs.html#api" class="btn btn-line btn-sm">Read the API docs</a>`;
+  $("#go").innerHTML = `${svg("i-spark")} Generate`;
+
+  const usable = MODELS.filter(m => m[2] !== "3D");
+  const groups = ["Image", "Video", "Voice"];
+  $("#model").innerHTML = groups.map(g => `<optgroup label="${g}">${usable.filter(m => m[2] === g).map(m => `<option value="${m[0]}">${m[1]} — ${money(m[4] * DISCOUNT)} / ${m[3]}</option>`).join("")}</optgroup>`).join("") + `<optgroup label="3D"><option value="__3d">TRELLIS — open the 3D page</option></optgroup>`;
+  const qm = new URLSearchParams(location.search).get("model");
+  if (qm && usable.some(m => m[0] === qm)) $("#model").value = qm;
+  if (qm === "trellis") location.href = "3d.html";
+
+  const cur = () => usable.find(m => m[0] === $("#model").value) || usable[0];
+  const sizeVal = () => $("#size .on").dataset.s.split("x").map(Number);
+  const durVal = () => +$("#dur .on").dataset.d;
+
+  function cost() {
+    const m = cur(), p = $("#prompt").value;
+    if (m[2] === "Image") { if (m[3].includes("megapixel")) { const [w, h] = sizeVal(); return m[4] * (w * h / 1e6); } return m[4]; }
+    if (m[2] === "Video") return m[4] * durVal() / 5;
+    return m[4] * Math.max(100, p.length) / 1000; // minimum charge: 100 characters
+  }
+  function update() {
+    const m = cur(), c = cost();
+    $("#modelDesc").textContent = m[5];
+    $("#sizeField").style.display = m[2] === "Image" ? "" : m[2] === "Video" ? "" : "none";
+    $("#durField").style.display = m[2] === "Video" ? "" : "none";
+    $("#promptLbl").textContent = m[2] === "Voice" ? "Text to speak" : "Prompt";
+    $("#prompt").placeholder = m[2] === "Voice" ? "Welcome to Tensora, the onchain GPU cloud on Hyperliquid." : m[2] === "Video" ? "A slow drone shot over a neon ocean at night" : "A studio photo of a GPU on a marble table, soft mint light";
+    const [w, h] = sizeVal();
+    $("#sizeHint").textContent = `${w} × ${h} · ${(w * h / 1e6).toFixed(2)} megapixels`;
+    $("#pList").textContent = money(c, c < 0.01 ? 4 : 3);
+    $("#pNow").textContent = fmt(c * DISCOUNT, 4);
+    $("#counter").textContent = $("#prompt").value.length + " / 2000";
+  }
+  $("#model").addEventListener("change", () => { if ($("#model").value === "__3d") { location.href = "3d.html"; return; } update(); history.replaceState(null, "", "?model=" + $("#model").value); });
+  $("#prompt").addEventListener("input", update);
+  document.addEventListener("click", e => { if (e.target.closest("#size button,#dur button")) setTimeout(update); });
+  $("#prompt").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("#form").requestSubmit(); } });
+  update();
+
+  /* ---------- seeded procedural art ---------- */
+  function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+  const PAL = ["#00c99a", "#2fd4ff", "#a6f04a", "#ffcf4a", "#00574a", "#7fe6ff"];
+  function paint(ctx, W, H, seed, t = 0) {
+    const r = seeded(seed);
+    const g = ctx.createLinearGradient(0, 0, W * r(), H);
+    g.addColorStop(0, "#000307"); g.addColorStop(.55, "#00231f"); g.addColorStop(1, PAL[r() * 4 | 0]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "screen";
+    const n = 5 + (r() * 5 | 0);
+    for (let i = 0; i < n; i++) {
+      const x = W * r() + Math.sin(t * (.4 + r()) + i) * W * .06, y = H * r() + Math.cos(t * (.3 + r()) + i) * H * .06, rad = Math.min(W, H) * (.15 + r() * .45);
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, rad); const col = PAL[r() * PAL.length | 0];
+      rg.addColorStop(0, col + "cc"); rg.addColorStop(1, col + "00"); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+    const lines = 10 + (r() * 14 | 0), amp = H * (.02 + r() * .06), fq = .004 + r() * .01;
+    for (let i = 0; i < lines; i++) {
+      ctx.beginPath(); const y0 = H * (.35 + i / lines * .6);
+      for (let x = 0; x <= W; x += 8) { const y = y0 + Math.sin(x * fq + i * .4 + t) * amp + Math.sin(x * fq * 2.3 - t * .7) * amp * .4; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = `rgba(200,255,235,${.06 + (i % 3) * .05})`; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    const cx = W * (.3 + r() * .4), cy = H * (.3 + r() * .3), s = Math.min(W, H) * (.12 + r() * .1);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(r() * Math.PI + t * .2);
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5; const sides = 3 + (r() * 4 | 0);
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let j = 0; j <= sides; j++) { const a = j / sides * Math.PI * 2; ctx[j ? "lineTo" : "moveTo"](Math.cos(a) * s * (1 - k * .28), Math.sin(a) * s * (1 - k * .28)); } ctx.stroke(); }
+    ctx.restore();
+  }
+  function paintVoice(ctx, W, H, seed, prog = 0) {
+    const r = seeded(seed);
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#000307"); g.addColorStop(1, "#00332d");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const bars = 90, bw = W / bars;
+    for (let i = 0; i < bars; i++) {
+      const v = .15 + Math.abs(Math.sin(i * .21 + r() * 3)) * .6 * (.4 + r() * .6);
+      const h = v * H * .6, x = i * bw;
+      ctx.fillStyle = i / bars < prog ? "#00c99a" : "rgba(200,255,235,.28)";
+      ctx.fillRect(x + bw * .2, H / 2 - h / 2, bw * .6, h);
+    }
+    ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(W * prog, H * .15, 2, H * .7);
+  }
+
+  /* ---------- generate ---------- */
+  let anim = 0;
+  function steps(list) {
+    $("#stage").innerHTML = `<div class="gen-steps">${list.map(s => `<div class="st"><span class="dot"></span>${s}</div>`).join("")}<div class="progress mt"><i id="pbar" style="width:0"></i></div></div>`;
+    const els = $$("#stage .st"); return new Promise(res => {
+      let i = 0; (function next() {
+        if (i > 0) els[i - 1].className = "st done";
+        if (i === els.length) return setTimeout(res, 250);
+        els[i].className = "st on"; $("#pbar").style.width = ((i + 1) / els.length * 100) + "%"; i++; setTimeout(next, 650 + Math.random() * 400);
+      })();
+    });
+  }
+  $("#form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const m = cur(), prompt = $("#prompt").value.trim();
+    if (!prompt) { toast("Write a prompt first", "i-warn"); $("#prompt").focus(); return; }
+    const c = +(cost() * DISCOUNT).toFixed(4);
+    if (!spend(c, m[1] + " output")) return;
+    cancelAnimationFrame(anim);
+    $("#go").disabled = true; $("#stageActions").innerHTML = "";
+    $("#stageT").textContent = "Generating…";
+    await steps(["Payment authorized · " + fmt(c, 4) + " credits", "Routing to the cheapest GPU that fits", "Running " + m[1], "Sealing the receipt on Hyperliquid"]);
+    const [w, h] = m[2] === "Voice" ? [1200, 400] : sizeVal();
+    const scale = Math.min(1, 900 / Math.max(w, h)), W = Math.round(w * scale), H = Math.round(h * scale);
+    $("#stage").innerHTML = `<span class="lbl-prev">PREVIEW — CONNECT THE API FOR REAL OUTPUTS</span><canvas id="cv" width="${W}" height="${H}"></canvas>`;
+    const cv = $("#cv"), ctx = cv.getContext("2d"); const seed = m[0] + "|" + prompt;
+    if (m[2] === "Image") paint(ctx, W, H, seed);
+    if (m[2] === "Video") { const t0 = performance.now(), dur = durVal(); (function loop(now) { const t = ((now - t0) / 1000) % dur; paint(ctx, W, H, seed, t * 1.2); ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(0, H - 4, W, 4); ctx.fillStyle = "#00c99a"; ctx.fillRect(0, H - 4, W * t / dur, 4); anim = requestAnimationFrame(loop); })(t0); }
+    if (m[2] === "Voice") {
+      paintVoice(ctx, W, H, seed, 0);
+      $("#stageActions").insertAdjacentHTML("beforeend", `<button class="btn btn-line btn-sm" id="play">${svg("i-play")} Play</button>`);
+      $("#play").onclick = () => { cancelAnimationFrame(anim); const t0 = performance.now(), d = Math.max(2, prompt.length / 15) * 1000; (function loop(now) { const p = Math.min(1, (now - t0) / d); paintVoice(ctx, W, H, seed, p); if (p < 1) anim = requestAnimationFrame(loop); })(t0); };
+    }
+    // thumbnail
+    const tc = document.createElement("canvas"), ts = 200 / Math.max(W, H); tc.width = Math.round(W * ts); tc.height = Math.round(H * ts);
+    tc.getContext("2d").drawImage(cv, 0, 0, tc.width, tc.height);
+    const out = { id: "out_" + hex(8), model: m[0], modelName: m[1], type: m[2], prompt, cost: c, t: Date.now(), size: m[2] === "Voice" ? prompt.length + " characters" : m[2] === "Video" ? `${w}×${h} · ${durVal()} s` : `${w}×${h}`, receipt: "0x" + hex(64), thumb: tc.toDataURL("image/jpeg", .72) };
+    const list = store.get("outputs", []); list.unshift(out); store.set("outputs", list.slice(0, 24));
+    $("#stageT").textContent = m[1] + " · " + fmt(c, 4) + " credits";
+    $("#stageActions").insertAdjacentHTML("afterbegin", `<button class="btn btn-line btn-sm" id="dl">${svg("i-download")} Save preview</button><a class="btn btn-line btn-sm" href="receipts.html?id=${out.receipt}">${svg("i-receipt")} Receipt</a>`);
+    $("#dl").onclick = () => { const a = document.createElement("a"); a.download = out.id + ".png"; a.href = cv.toDataURL("image/png"); a.click(); };
+    $("#go").disabled = false; renderRecent(); toast("Output ready · " + fmt(c, 4) + " credits");
+  });
+
+  function renderRecent() {
+    const list = store.get("outputs", []).slice(0, 8);
+    $("#recent").innerHTML = list.map(o => `<a href="outputs.html#${o.id}" title="${o.modelName}"><img src="${o.thumb}" alt="${o.modelName} output"></a>`).join("");
+    $("#recentEmpty").style.display = list.length ? "none" : "";
+  }
+  renderRecent();
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

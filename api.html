@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API &amp; x402 — Tensora</title>
+<meta name="description" content="Create Tensora API keys, let agents pay per request with x402, connect over MCP, and set a budget for each agent.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.app-main,.g2>*,.g3>*,.g4>*{min-width:0}
+.side .bal .btn{color:#00140f}
+.flowx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.flowx .card{padding:18px}
+.flowx .n{font-family:var(--mono);font-size:11px;color:var(--g1);letter-spacing:.14em}
+.flowx h4{font-size:14.5px;font-weight:600;margin:8px 0 6px}
+.flowx p{font-size:13.5px}
+@media(max-width:900px){.flowx{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.flowx{grid-template-columns:1fr}}
+.keybox{font-family:var(--mono);font-size:13px;word-break:break-all;padding:14px;border-radius:10px;background:#020b09;border:1px solid rgba(0,201,154,.35);margin:14px 0}
+.cap{display:flex;align-items:center;gap:10px;min-width:150px}
+.cap .progress{flex:1}
+</style>
+</head>
+<body data-page="api">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div id="demoBar"></div>
+        <div class="spread rv">
+          <div><h1>API &amp; x402</h1><p class="muted">Call Tensora from your own code with a key, or let an agent pay each request with one signature.</p></div>
+          <div class="row"><button class="btn btn-dark" id="newKeyBtn">${svg}</button><a href="docs.html#api" class="btn btn-line">API reference</a></div>
+        </div>
+
+        <!-- keys -->
+        <div class="section-t rv"><b>API keys</b><span class="small">Keys spend from your credits. Keep them secret.</span></div>
+        <div class="tbl-wrap rv"><table class="tbl" id="keysTbl"></table></div>
+
+        <!-- x402 -->
+        <div class="section-t rv" id="x402"><b>Pay per request with x402</b><a href="https://www.x402.org/" target="_blank" rel="noopener" class="small" style="color:var(--g1)">x402 spec ↗</a></div>
+        <p class="muted small rv" style="max-width:680px">No account, no API key, no gas. The agent asks for an output, receives a <code class="i">402 Payment Required</code> with the exact price, signs one USDC authorization on Hyperliquid, and gets the result in the same call.</p>
+        <div class="flowx rv">
+          <div class="card"><div class="n">01</div><h4>Request</h4><p>Agent sends <code class="i">POST /v1/outputs</code> with no payment.</p></div>
+          <div class="card"><div class="n">02</div><h4>402 + price</h4><p>Tensora replies with the price, asset, and payee.</p></div>
+          <div class="card"><div class="n">03</div><h4>Sign once</h4><p>Agent signs a USDC transfer authorization. No gas.</p></div>
+          <div class="card"><div class="n">04</div><h4>200 + output</h4><p>Payment settles and the output returns in the same request.</p></div>
+        </div>
+        <div class="g2 rv" style="margin-top:4px">
+          <div id="reqCode"></div>
+          <div id="resCode"></div>
+        </div>
+
+        <!-- MCP -->
+        <div class="section-t rv" id="mcp"><b>Connect over MCP</b><span class="small">One config, then your agent rents GPUs and makes outputs on its own.</span></div>
+        <div class="g2 rv">
+          <div id="mcpCode"></div>
+          <div class="card">
+            <h3>Tools your agent gets</h3>
+            <dl class="kv mt" style="grid-template-columns:auto 1fr">
+              <dt class="mono small">list_gpus</dt><dd class="small muted">Every GPU with VRAM and rate</dd>
+              <dt class="mono small">rent_gpu</dt><dd class="small muted">Start an instance, auto or by name</dd>
+              <dt class="mono small">stop_instance</dt><dd class="small muted">Stop one or all instances</dd>
+              <dt class="mono small">make_output</dt><dd class="small muted">Image, video, voice, or 3D</dd>
+              <dt class="mono small">get_balance</dt><dd class="small muted">Credits left and today's spend</dd>
+              <dt class="mono small">get_receipt</dt><dd class="small muted">Signed receipt for any job</dd>
+            </dl>
+          </div>
+        </div>
+
+        <!-- budgets -->
+        <div class="section-t rv"><b>Agent budgets</b><button class="btn btn-line btn-sm" id="addAgent">${svg}</button></div>
+        <div class="tbl-wrap rv"><table class="tbl" id="agentTbl"></table></div>
+        <p class="small muted mt rv">Only the wallet owner can change a cap or flip the kill switch. A stopped agent cannot rent, make outputs, or pay with x402.</p>
+
+        <!-- limits -->
+        <div class="section-t rv"><b>Rate limits</b></div>
+        <div class="tbl-wrap rv"><table class="tbl">
+          <thead><tr><th>Endpoint</th><th class="num">Requests / min</th><th class="num">Concurrent</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">POST /v1/outputs</td><td class="num">120</td><td class="num">16</td><td class="muted">Video counts as 4 slots</td></tr>
+            <tr><td class="mono">POST /v1/rentals</td><td class="num">20</td><td class="num">8 GPUs</td><td class="muted">Raise on request</td></tr>
+            <tr><td class="mono">GET /v1/*</td><td class="num">600</td><td class="num">—</td><td class="muted">Reads are cheap</td></tr>
+            <tr><td class="mono">x402 (no key)</td><td class="num">60</td><td class="num">4</td><td class="muted">Per paying address</td></tr>
+          </tbody></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- key modals -->
+<div class="modal-bg" id="mNew"><div class="modal" role="dialog" aria-modal="true">
+  <div class="spread"><h3>Create an API key</h3><button class="x" data-cl><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <form id="fNew" class="mt">
+    <div class="field"><label for="kName">Name</label><input id="kName" class="inp" maxlength="40" placeholder="e.g. render-bot" required><span class="hint">Only you see this.</span></div>
+    <div class="field"><label for="kScope">Access</label><select id="kScope" class="sel"><option>Full access</option><option>Outputs only</option><option>Rentals only</option><option>Read only</option></select></div>
+    <div class="row"><button type="button" class="btn btn-line" data-cl style="flex:1">Cancel</button><button class="btn btn-dark" style="flex:1">Create key</button></div>
+  </form>
+</div></div>
+<div class="modal-bg" id="mShow"><div class="modal" role="dialog" aria-modal="true">
+  <div class="spread"><h3>Your new key</h3><button class="x" data-cl><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="callout warn mt"><svg class="ico"><use href="#i-warn"/></svg><span class="small">Copy it now. For your safety it is shown only once.</span></div>
+  <div class="keybox" id="keyVal"></div>
+  <div class="row"><button class="btn btn-line" id="copyKey" style="flex:1">Copy key</button><button class="btn btn-dark" data-cl style="flex:1">Done</button></div>
+</div></div>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { svg, fmt, store, toast, onWallet, hex, codeBlock } = V;
+  onWallet(a => {
+    document.getElementById('demoBar').innerHTML = a ? '' :
+      `<div class="demo-bar">${svg('i-info')}<span>Demo mode. Keys created here are stored only in this browser. Connect a wallet to create real keys.</span><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+  });
+  document.getElementById('newKeyBtn').innerHTML = svg('i-plus') + ' New API key';
+  document.getElementById('addAgent').innerHTML = svg('i-plus') + ' Add agent';
+
+  /* modals */
+  document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-cl]')) m.classList.remove('open'); }));
+
+  /* keys */
+  let keys = store.get('apikeys', null) || [
+    { id: hex(6), name: 'render-bot', prefix: 'vk_live_8f2a', scope: 'Outputs only', created: Date.now() - 6 * 864e5, used: Date.now() - 36e5 },
+    { id: hex(6), name: 'ci-gpu-runner', prefix: 'vk_live_c41e', scope: 'Rentals only', created: Date.now() - 19 * 864e5, used: Date.now() - 2 * 864e5 }
+  ];
+  const d = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never';
+  function renderKeys() {
+    store.set('apikeys', keys);
+    const T = document.getElementById('keysTbl');
+    T.innerHTML = keys.length ? `<thead><tr><th>Name</th><th>Key</th><th>Access</th><th>Created</th><th>Last used</th><th></th></tr></thead><tbody>${keys.map(k => `<tr><td>${k.name.replace(/</g, '&lt;')}</td><td class="mono">${k.prefix}••••••••</td><td><span class="badge-s next">${k.scope}</span></td><td>${d(k.created)}</td><td class="muted">${d(k.used)}</td><td class="num"><button class="btn btn-danger btn-sm" data-revoke="${k.id}">Revoke</button></td></tr>`).join('')}</tbody>`
+      : `<tbody><tr><td><div class="empty"><div class="ic">${svg('i-key')}</div><h3>No API keys yet</h3><p class="small">Create one to call Tensora from your own code.</p></div></td></tr></tbody>`;
+  }
+  renderKeys();
+  document.getElementById('newKeyBtn').onclick = () => { document.getElementById('kName').value = ''; document.getElementById('mNew').classList.add('open'); setTimeout(() => document.getElementById('kName').focus(), 50); };
+  document.getElementById('fNew').addEventListener('submit', e => {
+    e.preventDefault();
+    const full = 'vk_live_' + hex(40), name = document.getElementById('kName').value.trim();
+    keys.unshift({ id: hex(6), name, prefix: full.slice(0, 12), scope: document.getElementById('kScope').value, created: Date.now(), used: null });
+    renderKeys();
+    document.getElementById('mNew').classList.remove('open');
+    document.getElementById('keyVal').textContent = full;
+    document.getElementById('mShow').classList.add('open');
+  });
+  document.getElementById('copyKey').onclick = () => { navigator.clipboard?.writeText(document.getElementById('keyVal').textContent); toast('API key copied'); };
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-revoke]'); if (!r) return;
+    const k = keys.find(x => x.id === r.dataset.revoke);
+    if (confirm(`Revoke "${k.name}"? Apps using it stop working right away.`)) { keys = keys.filter(x => x !== k); renderKeys(); toast('Key revoked'); }
+  });
+
+  /* code */
+  const req = `<span class="tk-c"># 1. Ask without paying</span>
+curl -X POST https://api.tensora.xyz/v1/outputs \\
+  -H <span class="tk-s">"Content-Type: application/json"</span> \\
+  -d <span class="tk-s">'{"model":"flux-schnell","prompt":"a glass cube"}'</span>
+
+<span class="tk-c"># 3. Retry with the signed authorization</span>
+curl -X POST https://api.tensora.xyz/v1/outputs \\
+  -H <span class="tk-s">"X-PAYMENT: eyJzY2hlbWUiOiJleGFjdCIs..."</span> \\
+  -d <span class="tk-s">'{"model":"flux-schnell","prompt":"a glass cube"}'</span>`;
+  const res = `<span class="tk-c">// 2. 402 Payment Required</span>
+{
+  <span class="tk-k">"x402Version"</span>: <span class="tk-n">1</span>,
+  <span class="tk-k">"accepts"</span>: [{
+    <span class="tk-k">"scheme"</span>: <span class="tk-s">"exact"</span>,
+    <span class="tk-k">"network"</span>: <span class="tk-s">"hyperliquid"</span>,
+    <span class="tk-k">"asset"</span>: <span class="tk-s">"USDC"</span>,
+    <span class="tk-k">"maxAmountRequired"</span>: <span class="tk-s">"0.0042"</span>,
+    <span class="tk-k">"payTo"</span>: <span class="tk-s">"0x7a1e…c09b"</span>
+  }]
+}
+<span class="tk-c">// 4. 200 OK → { "id": "out_9f2c", "url": "https://…" }</span>`;
+  const mcp = `{
+  <span class="tk-k">"mcpServers"</span>: {
+    <span class="tk-k">"tensora"</span>: {
+      <span class="tk-k">"url"</span>: <span class="tk-s">"https://mcp.tensora.xyz/sse"</span>,
+      <span class="tk-k">"headers"</span>: {
+        <span class="tk-k">"Authorization"</span>: <span class="tk-s">"Bearer vk_live_…"</span>
+      }
+    }
+  }
+}`;
+  document.getElementById('reqCode').innerHTML = codeBlock(req, 'bash');
+  document.getElementById('resCode').innerHTML = codeBlock(res, 'json');
+  document.getElementById('mcpCode').innerHTML = codeBlock(mcp, 'mcp.json');
+
+  /* agents */
+  let agents = store.get('agents', null) || [
+    { id: hex(6), name: 'research-agent', cap: 20, spent: 12.4, on: true },
+    { id: hex(6), name: 'image-pipeline', cap: 50, spent: 8.07, on: true },
+    { id: hex(6), name: 'nightly-finetune', cap: 120, spent: 118.2, on: false }
+  ];
+  function renderAgents() {
+    store.set('agents', agents);
+    document.getElementById('agentTbl').innerHTML = `<thead><tr><th>Agent</th><th>Spent today</th><th class="num">Daily cap</th><th>Status</th><th class="num">Kill switch</th></tr></thead><tbody>${agents.map(a => {
+      const p = Math.min(100, a.spent / a.cap * 100);
+      return `<tr><td>${svg('i-bot', 'ico', 'vertical-align:-3px;margin-right:8px;color:var(--ink-2)')}${a.name}</td>
+      <td><div class="cap"><div class="progress"><i style="width:${p}%;${p > 90 ? 'background:linear-gradient(90deg,#ffcf4a,#ff7a7a)' : ''}"></i></div><span class="mono small">${fmt(a.spent, 2)}</span></div></td>
+      <td class="num"><input class="inp mono" type="number" min="1" max="10000" value="${a.cap}" data-cap="${a.id}" style="width:90px;padding:6px 8px;text-align:right"></td>
+      <td>${a.on ? '<span class="badge-s live">Active</span>' : '<span class="badge-s err">Stopped</span>'}</td>
+      <td class="num"><label class="switch" title="Allow this agent to spend"><input type="checkbox" data-kill="${a.id}" ${a.on ? 'checked' : ''}><span></span></label></td></tr>`;
+    }).join('')}</tbody>`;
+  }
+  renderAgents();
+  document.getElementById('agentTbl').addEventListener('change', e => {
+    const k = e.target.dataset.kill, c = e.target.dataset.cap;
+    if (k) { const a = agents.find(x => x.id === k); a.on = e.target.checked; renderAgents(); toast(a.on ? `${a.name} can spend again` : `${a.name} stopped`, a.on ? 'i-check' : 'i-stop'); }
+    if (c) { const a = agents.find(x => x.id === c); a.cap = Math.max(1, +e.target.value || 1); renderAgents(); toast(`Cap set to ${a.cap} credits / day`); }
+  });
+  document.getElementById('addAgent').onclick = () => {
+    const n = prompt('Agent name', 'new-agent'); if (!n) return;
+    agents.push({ id: hex(6), name: n.slice(0, 40).replace(/</g, ''), cap: 10, spent: 0, on: true }); renderAgents(); toast('Agent added with a 10 credit daily cap');
+  };
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

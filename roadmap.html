@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap — Tensora</title>
+<meta name="description" content="What is live on Tensora, what we are building next, and what follows.">
+<meta property="og:title" content="Roadmap — Tensora">
+<meta property="og:description" content="What is live on Tensora, what we are building next, and what follows.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px;max-width:720px}
+  .counts .stat .v{font-size:40px}
+  .rm{display:flex;flex-direction:column;gap:12px}
+  .rm .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rm .date{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+  .rm a.more{margin:0;color:var(--g1)}
+  .group{margin-top:50px}
+  .group[hidden]{display:none}
+  .group-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .group-h h2{font-size:24px;font-weight:600;letter-spacing:-.02em}
+  @media(max-width:560px){.counts{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="roadmap">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <span class="eyebrow grad">Roadmap</span>
+      <h1>What is live, and <span class="grad">what comes next</span></h1>
+      <p class="lead">Tensora ships in public. Here is every feature running today, what is being built now, and what follows after that.</p>
+      <div class="actions"><span class="badge-s">Updated Dec 1, 2026</span><a class="btn btn-line btn-sm" href="changelog.html">See every update →</a></div>
+      <div class="counts">
+        <div class="stat"><div class="k">Live</div><div class="v up" data-n="live">0</div><div class="d">features</div></div>
+        <div class="stat"><div class="k">Next</div><div class="v" style="color:var(--g2)" data-n="next">0</div><div class="d">features</div></div>
+        <div class="stat"><div class="k">Planned</div><div class="v" style="color:var(--g4)" data-n="plan">0</div><div class="d">features</div></div>
+      </div>
+    </div>
+
+    <div class="seg rv" id="seg"><button class="on" data-f="all">All</button><button data-f="live">Live</button><button data-f="next">Next</button><button data-f="plan">Planned</button></div>
+
+    <div id="groups"></div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { $, $$, reveal } = V;
+  const T = V.CONFIG.TICKER;
+  const ITEMS = {
+    live: [
+      ["Tensora skill", "One install teaches any coding agent to make outputs and rent GPUs on Tensora, paid from credits.", "Nov 27, 2026", "docs.html#skill", "Read how to install it"],
+      ["MCP server", "Connect an agent once over MCP and it rents GPUs and makes outputs on its own.", "Nov 24, 2026", "docs.html#mcp", "Connect over MCP"],
+      ["x402 per request", "Agents pay each output or rental with one signature: no account, no API key, no gas.", "Nov 20, 2026", "docs.html#x402", "Pay with x402"],
+      ["Agent budgets", "A spend cap and a kill switch for each agent. Only the owner wallet can change them.", "Nov 18, 2026", "settings.html", "Open settings"],
+      ["Serverless", "Run your own model behind one endpoint. GPUs scale with requests and an idle model costs nothing.", "Nov 16, 2026", "serverless.html", "Open Serverless"],
+      ["API keys", "Call Tensora from your own code and spend credits on outputs and rentals.", "Nov 14, 2026", "api.html", "Make an API key"],
+      ["Pay with HYPE, kHYPE, and UBTC", "Spend what is already in your wallet. It is swapped to USDC inside the same transaction.", "Nov 14, 2026", "billing.html", "Open Billing"],
+      ["Support agent", "An assistant on every page that answers from the docs and reads your account once you sign in.", "Nov 13, 2026", "docs.html#support", "How it works"],
+      ["3D assets", "Turn one image into a textured GLB asset, priced per asset.", "Nov 12, 2026", "3d.html", "Open 3D"],
+      [`Pay with $${T}`, `Pay in $${T}. The $${T} behind used credits is burned every hour.`, "Nov 10, 2026", "docs.html#credits", "Read more"],
+      ["GPU rental for every wallet", "Any wallet that signs in can rent from 28 GPUs, billed per second.", "Nov 9, 2026", "marketplace.html", "Open Marketplace"],
+      ["Earn in HYPE", `Every wallet with $${T} receives HYPE on Hyperliquid, split by holdings.`, "Nov 7, 2026", "docs.html#earn", "How Earn works"],
+      ["Onchain receipts", "Every rental and output gets a receipt, sealed hourly in a Merkle root on Hyperliquid.", "Nov 7, 2026", "receipts.html", "See receipts"],
+      ["tensora/auto routing", "Picks the best GPU by VRAM and your priority: cheapest, fastest, or secure.", "Nov 5, 2026", "docs.html#rent-gpu", "Read more"],
+      ["Idle stop and refunds", "Instances stop when idle, and credits come back if a GPU fails to start.", "Nov 3, 2026", "docs.html#rent-gpu", "Read more"],
+      ["Playground", "Make images, video, and voice from a prompt, paid per output.", "Nov 1, 2026", "playground.html", "Open Playground"],
+      ["Docs", "Step-by-step guides for every feature, from first signature to SSH.", "Nov 1, 2026", "docs.html", "Read the docs"],
+      ["Credits on Hyperliquid", "Buy credits with USDC at 0.70 per credit during launch. Unused credits are refundable.", "Oct 30, 2026", "billing.html", "Buy credits"]
+    ],
+    next: [
+      ["Spot GPUs", "Interruptible instances at a deeper discount for jobs that can checkpoint and resume."],
+      ["Persistent volumes", "Network storage that survives between rentals, billed per GB-month."],
+      ["Team wallets", "Share one balance across several wallets with roles and per-member caps."],
+      ["Fine-tuning jobs", "Upload a dataset, pick a base model, and get a LoRA back — billed per second of training."]
+    ],
+    plan: [
+      ["GPU seller program", "Let operators list their own GPUs on Tensora and get paid per second in USDC."],
+      ["Multi-GPU clusters", "Rent 2–8 GPUs on one node with NVLink for training larger models."],
+      ["Private networking", "Connect instances and Serverless endpoints over a private network."],
+      ["Batch outputs", "Submit thousands of prompts in one job at a lower price per output."],
+      ["Mobile app", "Check spend, stop instances, and approve agent budgets from your phone."],
+      ["Fiat on-ramp", "Buy credits with a card, settled to USDC on Hyperliquid."],
+      ["Governance", `Let $${T} holders vote on new models, GPUs, and Earn parameters.`],
+      ["SOC 2 hosts", "A secure tier backed by audited data centers for sensitive workloads."]
+    ]
+  };
+  const META = { live: ["Live on Tensora", "Running today, each with the day it went live.", "live", "Live"], next: ["Next", "Being built now.", "next", "Next"], plan: ["Planned", "On the list after that.", "plan", "Planned"] };
+
+  $("#groups").innerHTML = Object.entries(ITEMS).map(([k, list]) => `<section class="group" data-g="${k}">
+    <div class="group-h rv"><h2>${META[k][0]}</h2><span class="muted small">${META[k][1]}</span></div>
+    <div class="g3">${list.map(it => `<div class="card rm rv"><div class="top"><span class="badge-s ${META[k][2]}">${META[k][3]}</span>${it[2] ? `<span class="date">${it[2]}</span>` : ""}</div>
+      <h3>${it[0]}</h3><p>${it[1]}</p>${it[3] ? `<a class="more" href="${it[3]}">${it[4]} →</a>` : ""}</div>`).join("")}</div></section>`).join("");
+  reveal();
+
+  // animated counters
+  $$("[data-n]").forEach(el => {
+    const end = ITEMS[el.dataset.n].length, t0 = performance.now();
+    (function step(t) { const p = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
+  });
+  $("#seg").addEventListener("click", e => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    $$(".group").forEach(g => g.hidden = b.dataset.f !== "all" && g.dataset.g !== b.dataset.f);
+  });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

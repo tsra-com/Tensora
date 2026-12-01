@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH keys — Tensora</title>
+<meta name="description" content="Add the SSH public keys every new Tensora GPU instance accepts.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.app-main,.g2>*,.g3>*,.g4>*{min-width:0}
+.side .bal .btn{color:#00140f}
+.kgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-top:28px;align-items:start}
+@media(max-width:1000px){.kgrid{grid-template-columns:1fr}}
+.key{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border)}
+.key:last-child{border-bottom:0}
+.key .ic{margin:0;flex:none}
+.key .fp{font-family:var(--mono);font-size:12px;color:var(--ink-2);word-break:break-all}
+.key .btn{margin-left:auto;flex:none}
+.err{color:#ff9a9a!important}
+</style>
+</head>
+<body data-page="ssh-keys">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div id="demoBar"></div>
+        <div class="rv"><h1>SSH keys</h1><p class="muted">Public keys added here are installed on every new instance. Changes apply to instances you start next.</p></div>
+
+        <div class="kgrid">
+          <div class="card flat rv">
+            <div class="card-head"><h3>Your keys</h3><span class="small muted" id="kCount"></span></div>
+            <div id="keys"></div>
+          </div>
+          <div class="card rv">
+            <h3>Add a key</h3><p class="small" style="margin-bottom:16px">Paste the contents of your <code class="i">.pub</code> file. Never share your private key.</p>
+            <form id="fAdd" novalidate>
+              <div class="field"><label for="kName">Name</label><input id="kName" class="inp" maxlength="40" placeholder="e.g. MacBook Pro"></div>
+              <div class="field"><label for="kPub">Public key</label><textarea id="kPub" class="ta mono" placeholder="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA… you@laptop"></textarea><span class="hint" id="kHint">Starts with ssh-ed25519, ssh-rsa, or ecdsa-sha2-nistp256.</span></div>
+              <button class="btn btn-dark" style="width:100%">Add SSH key</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="section-t rv"><b>Create a key</b><span class="small">Takes ten seconds. Ed25519 is recommended.</span></div>
+        <div class="g2 rv">
+          <div id="genCode"></div>
+          <div class="card">
+            <ol class="steps prose" style="font-size:14.5px;margin:0">
+              <li>Run <code class="i">ssh-keygen</code> on your computer and press Enter to accept the default path.</li>
+              <li>Copy the public key with the second command, then paste it in <strong>Add a key</strong>.</li>
+              <li>Rent a GPU in the <a href="marketplace.html">Marketplace</a> and connect with the command shown in <a href="instances.html">My instances</a>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { svg, store, toast, onWallet, hex, codeBlock } = V;
+  onWallet(a => {
+    document.getElementById('demoBar').innerHTML = a ? '' :
+      `<div class="demo-bar">${svg('i-info')}<span>Demo mode. Keys are stored only in this browser. Connect a wallet to save them to your account.</span><button class="btn btn-dark btn-sm" data-connect data-keep-text>Connect wallet</button></div>`;
+  });
+  document.getElementById('genCode').innerHTML = codeBlock(`<span class="tk-c"># 1. Create a key pair</span>
+ssh-keygen -t ed25519 -C <span class="tk-s">"you@tensora"</span>
+
+<span class="tk-c"># 2. Copy the public key (macOS / Linux)</span>
+cat ~/.ssh/id_ed25519.pub | pbcopy      <span class="tk-c"># macOS</span>
+cat ~/.ssh/id_ed25519.pub | xclip -sel c <span class="tk-c"># Linux</span>
+
+<span class="tk-c"># Windows PowerShell</span>
+Get-Content $env:USERPROFILE\\.ssh\\id_ed25519.pub | Set-Clipboard`, 'bash');
+
+  let keys = store.get('sshkeys', null) || [
+    { id: hex(6), name: 'MacBook Pro', type: 'ED25519', fp: 'SHA256:' + btoa(hex(32)).slice(0, 43), added: Date.now() - 9 * 864e5 },
+    { id: hex(6), name: 'CI runner', type: 'RSA 4096', fp: 'SHA256:' + btoa(hex(32)).slice(0, 43), added: Date.now() - 30 * 864e5 }
+  ];
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  function render() {
+    store.set('sshkeys', keys);
+    document.getElementById('kCount').textContent = keys.length + (keys.length === 1 ? ' key' : ' keys');
+    document.getElementById('keys').innerHTML = keys.length ? keys.map(k => `<div class="key"><span class="ic">${svg('i-key')}</span><div style="min-width:0"><div style="font-weight:500">${esc(k.name)} <span class="badge-s" style="margin-left:6px">${k.type}</span></div><div class="fp">${k.fp}</div><div class="small muted">Added ${new Date(k.added).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div></div><button class="btn btn-danger btn-sm" data-del="${k.id}">${svg('i-trash')} Delete</button></div>`).join('')
+      : `<div class="empty"><div class="ic">${svg('i-key')}</div><h3>No SSH keys</h3><p class="small">Add one to connect to your instances.</p></div>`;
+  }
+  render();
+
+  const hint = document.getElementById('kHint'), pub = document.getElementById('kPub');
+  const RE = /^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521))\s+[A-Za-z0-9+/=]{40,}(\s+.*)?$/;
+  pub.addEventListener('input', () => { hint.classList.remove('err'); hint.textContent = 'Starts with ssh-ed25519, ssh-rsa, or ecdsa-sha2-nistp256.'; });
+  document.getElementById('fAdd').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = pub.value.trim().replace(/\s+/g, ' ');
+    if (/PRIVATE KEY/.test(v)) { hint.classList.add('err'); hint.textContent = 'That is a private key. Paste the .pub file instead, and keep the private key secret.'; return; }
+    if (!RE.test(v)) { hint.classList.add('err'); hint.textContent = 'This does not look like an SSH public key. It should start with ssh-ed25519, ssh-rsa, or ecdsa-sha2-….'; return; }
+    const body = v.split(' ')[1];
+    if (keys.some(k => k.body === body)) { hint.classList.add('err'); hint.textContent = 'This key is already added.'; return; }
+    const type = v.startsWith('ssh-ed25519') ? 'ED25519' : v.startsWith('ssh-rsa') ? 'RSA' : 'ECDSA';
+    const name = document.getElementById('kName').value.trim() || v.split(' ')[2] || 'Untitled key';
+    keys.unshift({ id: hex(6), name: name.slice(0, 40), type, body, fp: 'SHA256:' + btoa(body.slice(-32)).replace(/=/g, '').slice(0, 43), added: Date.now() });
+    render(); e.target.reset(); toast('SSH key added');
+  });
+  document.getElementById('keys').addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const k = keys.find(x => x.id === b.dataset.del);
+    if (confirm(`Delete "${k.name}"? Running instances keep it until they stop.`)) { keys = keys.filter(x => x !== k); render(); toast('SSH key deleted'); }
+  });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

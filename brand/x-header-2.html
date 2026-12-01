@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1500px;height:500px;overflow:hidden;background:#000;font-family:'Geist Mono',monospace;color:#f2fbf8}
+.hd{position:relative;width:1500px;height:500px;overflow:hidden;background:#000}
+svg{position:absolute;inset:0}
+.grain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.text{position:absolute;right:96px;top:50%;transform:translateY(-50%);text-align:right}
+.t1{font-size:62px;font-weight:600;letter-spacing:.06em;line-height:1;text-transform:uppercase}
+.grad{background:linear-gradient(90deg,#2fd4ff,#00c99a 35%,#a6f04a 70%,#ffcf4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t2{font-size:27px;font-weight:400;color:#b9cdc7;margin-top:22px;display:flex;justify-content:flex-end;align-items:center;gap:14px}
+.t2 svg{position:static;width:24px;height:24px}
+.brand{position:absolute;right:96px;top:40px;display:flex;align-items:center;gap:10px;font-size:18px;font-weight:600;letter-spacing:.24em;color:#93a8a2}
+.brand svg{position:static;width:24px;height:24px}
+</style></head><body>
+<div class="hd">
+  <svg width="1500" height="500" viewBox="0 0 1500 500">
+    <defs>
+      <radialGradient id="core" cx="310" cy="250" r="430" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset=".07" stop-color="#e9fff8"/>
+        <stop offset=".22" stop-color="#7dffd6" stop-opacity=".85"/>
+        <stop offset=".5" stop-color="#00c99a" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#00c99a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="cy" cx="120" cy="40" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2fd4ff" stop-opacity=".7"/><stop offset="1" stop-color="#2fd4ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="am" cx="560" cy="30" r="330" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffcf4a" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="li" cx="380" cy="520" r="320" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a6f04a" stop-opacity=".85"/><stop offset="1" stop-color="#a6f04a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mi" cx="60" cy="460" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00c99a" stop-opacity=".45"/><stop offset="1" stop-color="#00c99a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fadeR" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".38" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="1"/></linearGradient>
+      <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b0a"/><stop offset="1" stop-color="#020303"/></linearGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <!-- cahaya -->
+    <g filter="url(#soft)">
+      <rect width="900" height="500" fill="url(#cy)"/>
+      <rect width="900" height="500" fill="url(#am)"/>
+      <rect width="900" height="500" fill="url(#li)"/>
+      <rect width="900" height="500" fill="url(#mi)"/>
+      <rect width="900" height="500" fill="url(#core)"/>
+    </g>
+    <rect width="1500" height="500" fill="url(#fadeR)"/>
+    <!-- tiga sisi kubus (gelap) dengan celah bercahaya -->
+    <g id="faces" fill="url(#face)" stroke="url(#face)" stroke-width="44" stroke-linejoin="round"></g>
+  </svg>
+  <div class="grain"></div>
+
+  <div class="brand">
+    <svg viewBox="0 0 64 64"><defs><linearGradient id="tsA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".45" stop-color="#2fd4ff"/><stop offset="1" stop-color="#a6f04a"/></linearGradient><linearGradient id="tsB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd4ff"/><stop offset=".5" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient><linearGradient id="tsD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5a4b"/><stop offset="1" stop-color="#03231e"/></linearGradient></defs><path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#tsA)"/><path d="M7 19.5 32 34v26L7 45.5z" fill="url(#tsD)"/><path d="M57 19.5 32 34v26l25-14.5z" fill="url(#tsB)"/></svg>
+    TENSORA
+  </div>
+  <div class="text">
+    <div class="t1">The <span class="grad">onchain</span> GPU cloud</div>
+    <div class="t2">AI models <svg viewBox="0 0 64 64"><use href="#mini"/></svg> GPU rental <svg viewBox="0 0 64 64"><use href="#mini"/></svg> x402</div>
+  </div>
+  <svg width="0" height="0" style="position:absolute"><symbol id="mini" viewBox="0 0 64 64"><path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#tsA)"/><path d="M7 19.5 32 34v26L7 45.5z" fill="url(#tsD)"/><path d="M57 19.5 32 34v26l25-14.5z" fill="url(#tsB)"/></symbol></svg>
+</div>
+<script>
+const C=[310,250], R=335, c30=Math.cos(Math.PI/6);
+const T=[C[0],C[1]-R], UL=[C[0]-R*c30,C[1]-R/2], UR=[C[0]+R*c30,C[1]-R/2], LL=[C[0]-R*c30,C[1]+R/2], LR=[C[0]+R*c30,C[1]+R/2], B=[C[0],C[1]+R];
+const g=44; // jarak geser tiap sisi dari pusat (lebar celah)
+const faces=[
+  {pts:[T,UR,C,UL], d:[0,-1]},
+  {pts:[UL,C,B,LL], d:[-c30,.5]},
+  {pts:[C,UR,LR,B], d:[c30,.5]}
+];
+document.getElementById('faces').innerHTML=faces.map(f=>{
+  // geser keluar dari pusat, lalu kecilkan sedikit agar sudut membulat tetap rapi
+  const cx=f.pts.reduce((a,p)=>a+p[0],0)/4, cy=f.pts.reduce((a,p)=>a+p[1],0)/4, s=.9;
+  const pts=f.pts.map(p=>[(cx+(p[0]-cx)*s)+f.d[0]*g,(cy+(p[1]-cy)*s)+f.d[1]*g]);
+  return `<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')} Z"/>`;
+}).join('');
+</script>
+</body></html>

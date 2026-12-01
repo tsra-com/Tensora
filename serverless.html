@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serverless — Tensora</title>
+<meta name="description" content="Run your own model from Hugging Face or a container behind one endpoint. GPUs start with requests, stop when idle, and every second is paid in Tensora credits.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.sv>*{min-width:0}
+@media(max-width:1100px){.sv{grid-template-columns:minmax(0,1fr)}}
+.flowx{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.flowx .node{white-space:nowrap;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,.25);color:var(--ink)}
+.flowx .ico{width:15px;height:15px}
+.url{display:flex;align-items:center;gap:6px}
+.url code{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.icon-btn{width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.icon-btn:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.spin{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(47,212,255,.3);border-top-color:var(--g2);animation:spin .8s linear infinite;display:inline-block}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side,.app-main{min-width:0}}
+</style>
+</head>
+<body data-page="serverless">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="app">
+      <div id="side-slot"></div>
+      <section class="app-main">
+        <div class="spread rv" style="margin-bottom:22px">
+          <div><h1>Serverless</h1><p class="muted">Your own model behind one endpoint. GPUs start with the requests and stop when they end.</p></div>
+          <a href="#deploy" class="btn btn-dark" id="newBtn"></a>
+        </div>
+
+        <div class="card rv" style="margin-bottom:14px">
+          <div class="flowx">
+            <span class="node"><svg class="ico"><use href="#i-bot"/></svg>Your app or agent</span><svg class="ico"><use href="#i-arrow"/></svg>
+            <span class="node"><svg class="ico"><use href="#i-globe"/></svg>One endpoint</span><svg class="ico"><use href="#i-arrow"/></svg>
+            <span class="node"><svg class="ico"><use href="#i-gpu"/></svg>Workers scale 0 → N</span><svg class="ico"><use href="#i-arrow"/></svg>
+            <span class="node"><svg class="ico"><use href="#i-receipt"/></svg>Receipt per request</span>
+          </div>
+        </div>
+
+        <div class="g3 rv">
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Bring any model</h3><p>Point at a Hugging Face model id or your own container image. Tensora builds it and serves it over HTTPS.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-pause"/></svg></div><h3>Idle costs nothing</h3><p>Workers stop after the idle timeout. With zero minimum workers, an idle endpoint costs 0 credits.</p></div>
+          <div class="card"><div class="ic"><svg class="ico"><use href="#i-bolt"/></svg></div><h3>Pay per second</h3><p>Each second of GPU time is paid in credits, and agents can pay each request with x402.</p></div>
+        </div>
+
+        <div class="section-t rv"><b>Your endpoints</b><span class="small" id="epCount"></span></div>
+        <div class="tbl-wrap rv">
+          <table class="tbl">
+            <thead><tr><th>Endpoint</th><th>Source</th><th>GPU</th><th>Workers</th><th>Status</th><th>URL</th><th></th></tr></thead>
+            <tbody id="eps"></tbody>
+          </table>
+        </div>
+
+        <div class="sv" style="margin-top:14px" id="deploy">
+          <form class="card rv" id="form" autocomplete="off">
+            <h3 style="margin-bottom:16px">Deploy an endpoint</h3>
+            <div class="field"><label for="name">Name</label><input class="inp" id="name" placeholder="my-llm" pattern="[a-z0-9-]{2,32}" required><span class="hint">Lowercase letters, numbers, and dashes.</span></div>
+            <div class="field"><label>Source</label><div class="seg" id="src"><button type="button" class="on" data-v="hf">Hugging Face</button><button type="button" data-v="img">Container image</button></div></div>
+            <div class="field"><label for="ref" id="refL">Model id</label><input class="inp mono" id="ref" placeholder="meta-llama/Llama-3.1-8B-Instruct" required></div>
+            <div class="field"><label for="gpu">GPU</label><select class="sel" id="gpu"></select></div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label for="minW">Min workers</label><input class="inp" id="minW" type="number" min="0" max="10" value="0"></div>
+              <div class="field"><label for="maxW">Max workers</label><input class="inp" id="maxW" type="number" min="1" max="20" value="3"></div>
+            </div>
+            <div class="field"><label for="idle">Idle timeout</label><select class="sel" id="idle"><option value="5">5 seconds</option><option value="30" selected>30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select><span class="hint">How long a worker waits for the next request before it stops.</span></div>
+            <div class="callout" style="margin:4px 0 16px"><svg class="ico"><use href="#i-info"/></svg><div class="small" id="costNote"></div></div>
+            <button class="btn btn-dark" type="submit" style="width:100%;padding:12px" id="deployBtn"></button>
+          </form>
+          <div class="rv">
+            <div class="card"><h3>Call your endpoint</h3><p>Every request returns its output and a receipt id. Receipts are sealed hourly on Hyperliquid.</p><div id="code"></div></div>
+            <div class="card mt">
+              <h3>Pricing</h3>
+              <p>You pay the GPU's per-second rate only while a worker runs. Cold starts are billed from the moment the worker is ready.</p>
+              <div class="tbl-wrap mt" style="background:transparent"><table class="tbl" style="min-width:0"><thead><tr><th>GPU</th><th class="num">Per second</th><th class="num">Per hour</th></tr></thead><tbody id="price"></tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { GPUS, svg, money, fmt, $, $$, toast, store, hex, codeBlock } = V;
+  $("#newBtn").innerHTML = `${svg("i-plus")} New endpoint`;
+  $("#deployBtn").innerHTML = `${svg("i-upload")} Deploy endpoint`;
+  const pick = ["L4", "A40", "RTX 4090", "L40S", "RTX 5090", "A100 SXM", "H100 SXM", "H200 SXM"].map(n => GPUS.find(g => g[0] === n));
+  $("#gpu").innerHTML = pick.map(g => `<option value="${g[0]}"${g[0] === "L40S" ? " selected" : ""}>${g[0]} · ${g[1]} GB · ${money(g[3] / 3600, 6)}/s</option>`).join("");
+  $("#price").innerHTML = pick.map(g => `<tr><td>${g[0]}</td><td class="num mono">${money(g[3] / 3600, 6)}</td><td class="num">${money(g[3], 2)}</td></tr>`).join("");
+
+  function note() {
+    const g = GPUS.find(x => x[0] === $("#gpu").value), mn = +$("#minW").value || 0;
+    $("#costNote").innerHTML = mn > 0 ? `${mn} always-on worker${mn > 1 ? "s" : ""} on ${g[0]} cost about <b>${fmt(g[3] * mn * 24, 2)} credits per day</b>, plus extra workers per second under load.` : `With 0 minimum workers this endpoint costs <b>0 credits while idle</b>. Under load, each worker costs ${money(g[3] / 3600, 6)} per second.`;
+  }
+  ["gpu", "minW"].forEach(id => $("#" + id).addEventListener("input", note)); note();
+  document.addEventListener("click", e => { const b = e.target.closest("#src button"); if (!b) return; setTimeout(() => { const hf = b.dataset.v === "hf"; $("#refL").textContent = hf ? "Model id" : "Container image"; $("#ref").placeholder = hf ? "meta-llama/Llama-3.1-8B-Instruct" : "ghcr.io/acme/my-model:1.2.0"; }); });
+
+  function code(name) {
+    $("#code").innerHTML = codeBlock(
+`curl https://${name || "my-llm"}.run.tensora.xyz/v1/predict \\
+  -H <span class="tk-s">"Authorization: Bearer $TSRA_KEY"</span> \\
+  -H <span class="tk-s">"Content-Type: application/json"</span> \\
+  -d <span class="tk-s">'{"input": {"prompt": "Explain Hyperliquid in one line"}}'</span>
+
+<span class="tk-c"># Response</span>
+{ <span class="tk-k">"output"</span>: <span class="tk-s">"…"</span>, <span class="tk-k">"gpu_seconds"</span>: <span class="tk-n">1.84</span>, <span class="tk-k">"cost"</span>: <span class="tk-n">0.000388</span>, <span class="tk-k">"receipt"</span>: <span class="tk-s">"0x91c4…e2a0"</span> }`, "bash");
+  }
+
+  const badge = s => s === "ready" ? '<span class="badge-s live">Ready</span>' : s === "paused" ? '<span class="badge-s plan">Paused</span>' : '<span class="badge-s next"><span class="spin"></span> Deploying</span>';
+  function render() {
+    const eps = store.get("endpoints", []);
+    $("#epCount").textContent = eps.length + " endpoint" + (eps.length === 1 ? "" : "s");
+    $("#eps").innerHTML = eps.length ? eps.map((e, i) => {
+      const st = e.status === "deploying" && Date.now() - e.created > 6000 ? "ready" : e.status;
+      if (st !== e.status) { e.status = st; store.set("endpoints", eps); }
+      return `<tr><td><b style="font-weight:500">${e.name}</b><div class="small muted">${new Date(e.created).toLocaleDateString()}</div></td>
+      <td class="mono muted" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.ref}</td><td>${e.gpu}</td><td>${e.min}–${e.max}</td><td>${badge(st)}</td>
+      <td><span class="url"><code>${e.name}.run.tensora.xyz</code><button class="icon-btn" data-copy="https://${e.name}.run.tensora.xyz/v1/predict" title="Copy URL">${svg("i-copy")}</button></span></td>
+      <td class="num"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn btn-line btn-sm" data-tog="${i}" ${st === "deploying" ? "disabled" : ""}>${st === "paused" ? "Resume" : "Pause"}</button><button class="icon-btn" data-del="${i}" title="Delete">${svg("i-trash")}</button></div></td></tr>`;
+    }).join("") : `<tr><td colspan="7"><div class="empty"><div class="ic">${svg("i-layers")}</div><h3>No endpoints yet</h3><p>Deploy a model below. It is live in about a minute.</p></div></td></tr>`;
+  }
+  $("#eps").addEventListener("click", e => {
+    const t = e.target.closest("[data-tog]"), d = e.target.closest("[data-del]"); const eps = store.get("endpoints", []);
+    if (t) { const x = eps[+t.dataset.tog]; x.status = x.status === "paused" ? "ready" : "paused"; store.set("endpoints", eps); render(); toast(x.name + (x.status === "paused" ? " paused" : " resumed")); }
+    if (d) { const x = eps.splice(+d.dataset.del, 1)[0]; store.set("endpoints", eps); render(); toast(x.name + " deleted"); }
+  });
+  $("#form").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("#name").value.trim(), ref = $("#ref").value.trim(), mn = Math.max(0, +$("#minW").value || 0), mx = Math.max(1, +$("#maxW").value || 1);
+    if (!/^[a-z0-9-]{2,32}$/.test(name)) return toast("Use 2–32 lowercase letters, numbers, or dashes", "i-warn");
+    if (mn > mx) return toast("Min workers cannot be more than max workers", "i-warn");
+    const eps = store.get("endpoints", []);
+    if (eps.some(x => x.name === name)) return toast("An endpoint with that name exists", "i-warn");
+    eps.unshift({ id: "ep_" + hex(6), name, ref, src: $("#src .on").dataset.v, gpu: $("#gpu").value, min: mn, max: mx, idle: +$("#idle").value, status: "deploying", created: Date.now() });
+    store.set("endpoints", eps); render(); code(name); $("#form").reset(); note();
+    toast(name + " is deploying", "i-upload");
+    setTimeout(render, 6200);
+    $("#eps").closest(".tbl-wrap").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  code(store.get("endpoints", [])[0]?.name); render();
+  setInterval(() => { if (store.get("endpoints", []).some(x => x.status === "deploying")) render(); }, 2000);
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

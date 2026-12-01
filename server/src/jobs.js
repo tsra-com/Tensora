@@ -1,0 +1,30 @@
+// In-process background jobs. Each job takes a Postgres advisory lock, so running several
+// app instances is safe: only one instance runs a given job at a time.
+import { sealHours } from "./services/receipts.js";
+
+const LOCKS = { outputs: 70_001, gpus: 70_002, receipts: 70_003 };
+
+export function startJobs(ctx) {
+  const { db, log } = ctx;
+  const timers = [];
+  const every = (ms, name, fn) => {
+    let busy = false;
+    const run = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        await db.withLock(LOCKS[name], fn);
+      } catch (e) {
+        log(`job ${name} failed: ${e.message}`);
+      } finally {
+        busy = false;
+      }
+    };
+    timers.push(setInterval(run, ms));
+    setTimeout(run, 2_000);
+  };
+  if (ctx.fal.configured) every(5_000, "outputs", () => ctx.outputs.pollOpen());
+  if (ctx.runpod.configured) every(60_000, "gpus", () => ctx.gpus.tick());
+  every(5 * 60_000, "receipts", () => sealHours(db, { log }));
+  return () => timers.forEach(clearInterval);
+}

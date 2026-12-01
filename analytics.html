@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics — Tensora</title>
+<meta name="description" content="Tensora in numbers: GPU hours rented, hourly $TSRA burns, buybacks, and HYPE shared through Earn, each traceable on Hyperliquid.">
+<meta property="og:title" content="Analytics — Tensora">
+<meta property="og:description" content="GPU hours, burns, buybacks, and Earn, all traceable onchain.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr}}
+.stat .v small{font-size:15px;color:var(--ink-2);font-weight:500}
+.chart-card{padding:20px 20px 10px}
+.chart-card .spread{margin-bottom:12px}
+.chart-card .tot{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.hbar{display:grid;grid-template-columns:70px 1fr 90px;gap:12px;align-items:center;font-size:14px;margin:12px 0}
+.hbar .tr{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:6px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.hbar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.live-dot{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--g1)}
+.live-dot i{width:8px;height:8px;border-radius:50%;background:var(--g1);box-shadow:0 0 0 0 rgba(0,201,154,.6);animation:lp 1.6s infinite}
+@keyframes lp{70%{box-shadow:0 0 0 8px rgba(0,201,154,0)}100%{box-shadow:0 0 0 0 rgba(0,201,154,0)}}
+tr.fresh{animation:fresh 2.4s ease}
+@keyframes fresh{from{background:rgba(0,201,154,.18)}to{background:transparent}}
+.tbl a.tx{color:var(--g1)}
+.tbl a.tx:hover{text-decoration:underline}
+.demo-note{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+</style>
+</head>
+<body data-page="analytics">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <span class="eyebrow grad">Analytics</span>
+      <h1><span data-cfg="NAME">Tensora</span> in numbers</h1>
+      <p class="lead">GPU hours come from <a href="receipts.html" style="color:var(--g1)">Tensora receipts</a>. Burns, buybacks, and Earn come from Hyperliquid, each one linked to its transaction.</p>
+      <div class="spread" style="margin-top:26px">
+        <div class="seg" id="range"><button data-r="24h">24h</button><button data-r="7d">7d</button><button data-r="30d" class="on">30d</button><button data-r="all">All time</button></div>
+        <div class="row"><span class="live-dot"><i></i>Live</span><span class="demo-note">Demo data</span></div>
+      </div>
+    </div>
+
+    <div class="kpis rv" id="kpis"></div>
+
+    <div class="section-t rv"><b>Growth</b><span id="rangeTxt" class="small"></span></div>
+    <div class="g2 rv">
+      <div class="card chart-card"><div class="spread"><div><div class="lbl">GPU hours rented</div><div class="tot" id="tHours"></div></div></div><div id="cHours"></div></div>
+      <div class="card chart-card"><div class="spread"><div><div class="lbl">Hourly burns of $<span data-cfg="TICKER">TSRA</span></div><div class="tot" id="tBurn"></div></div></div><div id="cBurn"></div></div>
+      <div class="card chart-card"><div class="spread"><div><div class="lbl">HYPE shared by Earn</div><div class="tot" id="tEarn"></div></div></div><div id="cEarn"></div></div>
+      <div class="card chart-card" style="padding-bottom:20px"><div class="spread"><div><div class="lbl">Outputs by type</div><div class="tot" id="tOut"></div></div></div><div id="hbars"></div></div>
+    </div>
+
+    <div class="section-t rv"><b>Top GPUs by hours</b><a href="marketplace.html" class="small" style="color:var(--g1)">Open the marketplace →</a></div>
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>#</th><th>GPU</th><th>VRAM</th><th class="num">GPU hours</th><th class="num">Share</th><th class="num">Rate / hr</th></tr></thead><tbody id="topGpus"></tbody></table></div>
+
+    <div class="section-t rv"><b>Newest hourly burns</b><span class="small">Every hour at minute 15 UTC, the credits contract burns the $<span data-cfg="TICKER">TSRA</span> behind credits people used.</span></div>
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Time (UTC)</th><th class="num">$<span data-cfg="TICKER">TSRA</span></th><th class="num">Price then</th><th class="num">Value then</th><th>Transaction</th></tr></thead><tbody id="burns"></tbody></table></div>
+
+    <div class="section-t rv"><b>Buybacks</b><span class="small">$<span data-cfg="TICKER">TSRA</span> bought on the open market for partnerships, the community, its own use, and burns.</span></div>
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Time (UTC)</th><th class="num">$<span data-cfg="TICKER">TSRA</span></th><th class="num">Price then</th><th class="num">Value then</th><th>Purpose</th><th>Transaction</th></tr></thead><tbody id="buybacks"></tbody></table></div>
+
+    <p class="small muted rv" style="margin-top:22px">All figures on this page are demo data generated for the template. Connect the indexer described in <a href="docs.html" style="color:var(--g1)">Docs</a> to show live values.</p>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+const { fmt, money, svg, CONFIG, GPUS } = V;
+const EXPLORER = "#"; // ganti dengan URL explorer, mis. "https://explorer.example/tx/"
+const SUPPLY = 1_000_000_000;
+
+/* seeded RNG supaya angka demo stabil */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261201);
+const hexR = (r, n) => [...Array(n)].map(() => "0123456789abcdef"[r() * 16 | 0]).join("");
+
+/* 60 hari data per jam (dibangun sekali) */
+const NOW = Date.UTC(2026, 11, 1, 9, 0);
+const HOURS = 60 * 24;
+const series = [];
+let price = 0.00041;
+for (let i = 0; i < HOURS; i++) {
+  const t = NOW - (HOURS - 1 - i) * 3600e3;
+  const growth = 0.25 + 0.75 * (i / HOURS);
+  const day = Math.sin((i % 24) / 24 * Math.PI * 2 - 1.2) * .35 + 1;
+  price *= 1 + (R() - 0.485) * 0.035;
+  series.push({
+    t,
+    hours: Math.max(0, growth * day * (2.4 + R() * 2.2)),
+    burn: Math.max(0, growth * day * (1400 + R() * 2600)),
+    earn: i % 12 === 0 ? growth * (2.2 + R() * 4.6) : 0,
+    outputs: growth * day * (180 + R() * 260),
+    price
+  });
+}
+const RANGES = { "24h": 24, "7d": 24 * 7, "30d": 24 * 30, all: HOURS };
+const fmtDate = t => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const fmtTime = t => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+
+function bucket(rows, n) {
+  const size = Math.ceil(rows.length / n), out = [];
+  for (let i = 0; i < rows.length; i += size) {
+    const g = rows.slice(i, i + size);
+    out.push({ t: g[0].t, hours: g.reduce((a, b) => a + b.hours, 0), burn: g.reduce((a, b) => a + b.burn, 0), earn: g.reduce((a, b) => a + b.earn, 0) });
+  }
+  return out;
+}
+function cumulative(arr, k) { let s = 0; return arr.map(d => ({ v: (s += d[k]), l: d.l })); }
+
+function countUp(el, end, dec, prefix = "", suffix = "") {
+  const t0 = performance.now(), dur = 1300;
+  (function step(now) { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.innerHTML = prefix + fmt(end * e, dec) + suffix; if (p < 1) requestAnimationFrame(step); })(t0);
+}
+
+function render(key) {
+  const rows = series.slice(-RANGES[key]);
+  const n = key === "24h" ? 24 : key === "7d" ? 42 : 60;
+  const b = bucket(rows, n).map(d => ({ ...d, l: key === "24h" ? new Date(d.t).toISOString().slice(11, 16) + " UTC" : fmtDate(d.t) }));
+  const tot = k => rows.reduce((a, r) => a + r[k], 0);
+  const hours = tot("hours"), burn = tot("burn"), earn = tot("earn"), outs = tot("outputs");
+  const allBurn = series.reduce((a, r) => a + r.burn, 0);
+  const bought = burn * 0.31, wallets = Math.round(1800 + earn * 46);
+  const last = series[series.length - 1].price;
+
+  document.getElementById("rangeTxt").textContent = `${fmtTime(rows[0].t)} – ${fmtTime(rows[rows.length - 1].t)} UTC`;
+  document.getElementById("kpis").innerHTML = [
+    ["GPU hours rented", "k1", `${Math.round(2 + (hours % 5))} GPUs running now`],
+    [`$${CONFIG.TICKER} burned`, "k2", `${fmt(allBurn / SUPPLY * 100, 2)}% of supply, all time`],
+    [`$${CONFIG.TICKER} bought back`, "k3", `${money(bought * last, 2)} in ${Math.max(1, Math.round(rows.length / 40))} buybacks`],
+    ["HYPE shared by Earn", "k4", `≈ ${money(earn * 38.4, 2)} at today's price`],
+    ["Wallets paid by Earn", "k5", `Split by $${CONFIG.TICKER} held`],
+    ["Outputs made", "k6", `Images, video, voice, and 3D`]
+  ].map(([k, id, d]) => `<div class="stat"><div class="k">${k}</div><div class="v" id="${id}">0</div><div class="d">${d}</div></div>`).join("");
+  countUp(document.getElementById("k1"), hours, 1);
+  countUp(document.getElementById("k2"), burn, 0);
+  countUp(document.getElementById("k3"), bought, 0);
+  countUp(document.getElementById("k4"), earn, 2, "", " <small>HYPE</small>");
+  countUp(document.getElementById("k5"), wallets, 0);
+  countUp(document.getElementById("k6"), outs, 0);
+
+  const step = Math.max(1, Math.floor(b.length / 5));
+  const labels = b.map((d, i) => [i, key === "24h" ? new Date(d.t).toISOString().slice(11, 16) : fmtDate(d.t)]).filter((_, i) => i % step === 0);
+  document.getElementById("tHours").textContent = fmt(hours, 1) + " GPU hours";
+  document.getElementById("tBurn").textContent = fmt(burn, 0) + " $" + CONFIG.TICKER;
+  document.getElementById("tEarn").textContent = fmt(earn, 2) + " HYPE";
+  document.getElementById("tOut").textContent = fmt(outs, 0) + " outputs";
+  V.chart(document.getElementById("cHours"), cumulative(b, "hours"), { labels, tick: v => v >= 1000 ? (v / 1000).toFixed(1) + "K" : v.toFixed(0), fmt: v => fmt(v, 1) + " GPU hours" });
+  V.chart(document.getElementById("cBurn"), b.map(d => ({ v: d.burn, l: d.l })), { type: "bar", color: "#2fd4ff", labels, fmt: v => fmt(v, 0) + " $" + CONFIG.TICKER });
+  V.chart(document.getElementById("cEarn"), cumulative(b, "earn"), { color: "#a6f04a", labels, fmt: v => fmt(v, 2) + " HYPE" });
+
+  const types = [["Image", .64, "#00c99a"], ["Video", .17, "#2fd4ff"], ["Voice", .12, "#a6f04a"], ["3D", .07, "#ffcf4a"]];
+  document.getElementById("hbars").innerHTML = types.map(([t, s, c]) => `<div class="hbar"><span>${svg(V.icoFor(t))} ${t}</span><div class="tr"><i style="background:${c}" data-w="${s * 100}"></i></div><span class="n">${fmt(outs * s, 0)}</span></div>`).join("");
+  requestAnimationFrame(() => document.querySelectorAll("#hbars i").forEach(i => i.style.width = (i.dataset.w / .64) + "%"));
+
+  const top = ["RTX 4090", "H100 SXM", "RTX 5090", "L40S", "A100 SXM", "RTX 3090", "H200 SXM", "B200"].map(n => GPUS.find(g => g[0] === n));
+  const shares = [.24, .19, .15, .12, .1, .08, .07, .05];
+  document.getElementById("topGpus").innerHTML = top.map((g, i) => `<tr><td class="muted">${i + 1}</td><td>${svg("i-gpu")} ${g[0]}</td><td class="muted">${g[1]} GB</td><td class="num">${fmt(hours * shares[i], 1)}</td><td class="num">${fmt(shares[i] * 100, 0)}%</td><td class="num"><span class="strike">${money(g[2], 2)}</span>${money(g[3], 2)}</td></tr>`).join("");
+}
+
+/* tabel burns & buybacks */
+const burnRow = r => `<tr><td>${fmtTime(r.t)}</td><td class="num">${fmt(r.amt, 2)}</td><td class="num">${money(r.price, 6)}</td><td class="num">${money(r.amt * r.price, 2)}</td><td class="mono"><a class="tx" href="${EXPLORER}" title="View on explorer">0x${r.tx.slice(0, 4)}…${r.tx.slice(-4)} ${svg("i-ext", "ico", "width:12px;height:12px")}</a></td></tr>`;
+const burns = series.slice(-12).reverse().map(s => ({ t: s.t + 15 * 60e3, amt: s.burn, price: s.price, tx: hexR(R, 64) }));
+const burnBody = document.getElementById("burns");
+burnBody.innerHTML = burns.map(burnRow).join("");
+const purposes = ["Burn", "Community", "Partnerships", "Treasury"];
+document.getElementById("buybacks").innerHTML = [...Array(8)].map((_, i) => {
+  const s = series[series.length - 1 - i * 17 - Math.floor(R() * 9)], amt = 40000 + R() * 220000;
+  return `<tr><td>${fmtTime(s.t + Math.floor(R() * 59) * 60e3)}</td><td class="num">${fmt(amt, 2)}</td><td class="num">${money(s.price, 6)}</td><td class="num">${money(amt * s.price, 2)}</td><td><span class="badge-s ${i % 4 === 0 ? "live" : "next"}">${purposes[i % 4]}</span></td><td class="mono"><a class="tx" href="${EXPLORER}">0x${hexR(R, 4)}…${hexR(R, 4)} ${svg("i-ext", "ico", "width:12px;height:12px")}</a></td></tr>`;
+}).join("");
+
+/* live: tambah burn baru tiap ~10 detik */
+let liveT = burns[0].t, livePrice = burns[0].price;
+setInterval(() => {
+  liveT += 3600e3; livePrice *= 1 + (Math.random() - .48) * .03;
+  burnBody.insertAdjacentHTML("afterbegin", burnRow({ t: liveT, amt: 1600 + Math.random() * 3200, price: livePrice, tx: V.hex(64) }));
+  burnBody.firstElementChild.classList.add("fresh");
+  while (burnBody.children.length > 12) burnBody.lastElementChild.remove();
+}, 10000);
+
+/* range */
+let cur = "30d";
+document.getElementById("range").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.r === cur) return; cur = b.dataset.r; render(cur); });
+render(cur);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => render(cur), 250); });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

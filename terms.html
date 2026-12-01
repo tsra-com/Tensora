@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Service — Tensora</title>
+<meta name="description" content="The terms that apply when you use Tensora, the onchain GPU cloud built on Elysium and settled on Hyperliquid.">
+<meta property="og:title" content="Terms of Service — Tensora">
+<meta property="og:description" content="The terms that apply when you use Tensora.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.legal{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;align-items:start}
+.legal .toc a{counter-increment:t}
+.legal .prose h2{counter-increment:h;font-size:22px}
+.legal .prose h2::before{content:counter(h) ". ";color:var(--ink-3)}
+.legal .prose{counter-reset:h}
+.meta-row{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:18px}
+@media(max-width:860px){.legal{grid-template-columns:minmax(0,1fr);gap:20px}.legal .toc{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.legal .toc h5{display:none}.legal .toc a{border:1px solid var(--border);border-radius:999px;white-space:nowrap;padding:6px 12px}}
+@media print{.nav,.toc,footer,.support,.bg,.grain{display:none!important}body{background:#fff;color:#000}.prose{color:#000}}
+</style>
+</head>
+<body data-page="terms">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <div class="crumbs"><a href="index.html">Home</a> / <span>Legal</span></div>
+      <h1>Terms of Service</h1>
+      <p class="lead">These terms govern your use of <span data-cfg="NAME">Tensora</span>: the website, the dashboard, the API, the MCP server, GPU rentals, model outputs, and the credits that pay for them.</p>
+      <div class="meta-row"><span>Last updated: December 1, 2026</span><span>Effective: December 1, 2026</span><a href="privacy.html" style="color:var(--g1)">Privacy Policy →</a></div>
+    </div>
+
+    <div class="callout warn rv"><svg class="ico"><use href="#i-warn"/></svg><div><b>Template notice.</b> This document is a starting template, not legal advice. Have it reviewed by a qualified lawyer in your jurisdiction and replace every bracketed placeholder, such as [Company Name] and [Jurisdiction], before you publish it.</div></div>
+
+    <div class="legal mt2">
+      <nav class="toc toc-l" id="toc"><h5>On this page</h5></nav>
+      <article class="prose" id="doc">
+        <h2 id="acceptance">Acceptance of these terms</h2>
+        <p>These Terms of Service ("Terms") form a binding agreement between you and [Company Name] ("<span data-cfg="NAME">Tensora</span>", "we", "us"). By connecting a wallet, buying credits, renting a GPU, making an output, calling the API, or otherwise using the services (together, the "Services"), you agree to these Terms and to our <a href="privacy.html">Privacy Policy</a>. If you do not agree, do not use the Services.</p>
+        <p>If you use the Services on behalf of a company or other entity, you confirm that you have authority to bind that entity, and "you" refers to it.</p>
+
+        <h2 id="eligibility">Eligibility</h2>
+        <p>You may use the Services only if:</p>
+        <ul>
+          <li>you are at least 18 years old, or the age of majority where you live;</li>
+          <li>you are not a person or entity subject to sanctions, and you are not located in, or a resident of, a sanctioned or restricted territory;</li>
+          <li>using the Services does not break any law that applies to you.</li>
+        </ul>
+        <p>We may restrict access from certain regions at any time, including by blocking wallet addresses or IP ranges.</p>
+
+        <h2 id="wallets">Wallets and accounts</h2>
+        <p>Your wallet is your account. You sign in by signing a message, which costs no gas and moves no funds. We never hold your private keys or seed phrase and cannot recover them.</p>
+        <p>You are responsible for everything done with your wallet, your API keys, and any agent you authorise, including spend made by agents within the budget you set. Keep your keys secure and revoke any API key you believe has been exposed.</p>
+
+        <h2 id="credits">Credits and payments</h2>
+        <p>The Services are paid with <span data-cfg="NAME">Tensora</span> credits ("Credits"). One Credit pays for one US dollar of outputs and rentals at their listed prices. Launch pricing and discounts are shown at the time of purchase and may change.</p>
+        <ul>
+          <li>You can buy Credits with USDC, HYPE, kHYPE, or $<span data-cfg="TICKER">TSRA</span> on Hyperliquid. Non-USDC assets are swapped to USDC through third-party liquidity at the rate available at execution, which may include slippage and fees.</li>
+          <li>Credits bought with $<span data-cfg="TICKER">TSRA</span> are spent first, and the $<span data-cfg="TICKER">TSRA</span> behind used Credits is burned by the credits contract every hour at minute 15 UTC.</li>
+          <li>Balances are rounded down, never up. Credits have no cash value, are not a deposit, do not earn interest, and may not be transferred except as the Services allow.</li>
+          <li>Agents may pay individual requests through x402 by signing a USDC authorisation. Each signed authorisation is final once settled.</li>
+        </ul>
+        <p>Blockchain transactions are irreversible. You pay any network fees, and you are responsible for sending assets to the correct address on the correct network.</p>
+
+        <h2 id="refunds">Refunds</h2>
+        <p>If a GPU instance fails to start, we will move your rental to another GPU or return the Credits charged for it. If an output fails to generate, the Credits for that output are returned automatically.</p>
+        <p>Unused Credits may be refunded to the wallet that bought them, in the asset described in the Docs, subject to any processing fees. We do not refund Credits already spent on completed outputs or on rental seconds that ran, including seconds an instance spent idle before being stopped.</p>
+
+        <h2 id="rental">GPU rental and acceptable use</h2>
+        <p>A rental gives you temporary access to a GPU instance with SSH and Jupyter. Rentals are billed per second while the instance runs. Instances may be stopped automatically after a period of inactivity, when your balance or agent budget runs out, or when you press stop.</p>
+        <p>Instance storage ends with the rental. Keep your data elsewhere; we are not responsible for data left on an instance after it stops.</p>
+        <p>You must not use an instance to:</p>
+        <ul>
+          <li>mine cryptocurrency, unless a listing expressly allows it;</li>
+          <li>attack, scan, or disrupt any system or network, or send spam;</li>
+          <li>host or distribute malware or unlawful content;</li>
+          <li>circumvent metering, billing, rate limits, or security controls;</li>
+          <li>resell access to an instance in a way that hides your identity from us.</li>
+        </ul>
+
+        <h2 id="outputs">Outputs and intellectual property</h2>
+        <p>As between you and us, you own the prompts and inputs you submit and, to the extent permitted by law and by the licence of the model used, the outputs you make. Some models carry their own licence terms, which are linked in the Catalog; you must follow them.</p>
+        <p>You are responsible for your inputs and for how you use outputs. Outputs are generated by machine learning models, can be inaccurate or similar to other content, and are provided without any guarantee of uniqueness.</p>
+        <p>The Services, the <span data-cfg="NAME">Tensora</span> name and logo, and our software remain our property. These Terms do not grant you any right to our trademarks.</p>
+
+        <h2 id="prohibited">Prohibited uses</h2>
+        <p>You must not use the Services to create or distribute content that sexualises minors; that is non-consensual intimate imagery; that impersonates a real person to deceive; that infringes the rights of others; or that facilitates violence, fraud, money laundering, or other illegal activity. We may scan inputs and outputs for these purposes, suspend wallets, and report unlawful content to authorities.</p>
+
+        <h2 id="token">The $<span data-cfg="TICKER">TSRA</span> token</h2>
+        <p>$<span data-cfg="TICKER">TSRA</span> is a utility token used to pay for Credits within the Services and to access holder features such as free daily outputs and Earn. It is not an investment, security, share, or claim on [Company Name] or its revenue.</p>
+        <ul>
+          <li>We make no promise that $<span data-cfg="TICKER">TSRA</span> will have or keep any value, liquidity, or listing.</li>
+          <li>Burns, buybacks, and Earn distributions are features of the Services that may change, pause, or end, and past activity does not predict future activity.</li>
+          <li>Earn distributions of HYPE depend on Service revenue and on the parameters set in the Docs, and may be zero.</li>
+          <li>Digital assets are volatile. You may lose all value you put into them. Nothing on the Services is financial, investment, legal, or tax advice.</li>
+        </ul>
+
+        <h2 id="third-party">Third-party services</h2>
+        <p>The Services rely on third parties we do not control, including the Hyperliquid network, the Elysium layer, the x402 payment protocol, decentralised exchanges used for swaps, wallet software, GPU providers, and model providers. Their availability, fees, and rules are outside our control, and your use of them may be subject to their own terms. We are not liable for their failures, downtime, forks, or security incidents.</p>
+
+        <h2 id="fees">Fees and pricing changes</h2>
+        <p>Prices for each GPU and model are listed in the Marketplace and the Catalog. We may change prices, discounts, and fees at any time; changes apply to rentals started and outputs requested after the change. Taxes that apply to your purchases are your responsibility unless we are required to collect them.</p>
+
+        <h2 id="disclaimers">Disclaimers</h2>
+        <p>The Services are provided "as is" and "as available". To the fullest extent permitted by law, we disclaim all warranties, express or implied, including merchantability, fitness for a particular purpose, non-infringement, and any warranty that the Services will be uninterrupted, secure, or error-free, or that GPU capacity will be available when you need it.</p>
+
+        <h2 id="liability">Limitation of liability</h2>
+        <p>To the fullest extent permitted by law, we will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for lost profits, data, tokens, or goodwill. Our total liability for any claim relating to the Services is limited to the greater of the Credits you spent in the 30 days before the claim arose or one hundred US dollars (US$100).</p>
+
+        <h2 id="indemnity">Indemnity</h2>
+        <p>You will defend and indemnify [Company Name] and its affiliates, officers, and contributors against claims, losses, and costs (including reasonable legal fees) arising from your use of the Services, your inputs or outputs, or your breach of these Terms or of any law.</p>
+
+        <h2 id="termination">Suspension and termination</h2>
+        <p>You may stop using the Services at any time. We may suspend or end your access, stop running instances, or decline transactions if we reasonably believe you have broken these Terms, if required by law, or to protect the Services or other users. Unused Credits on a terminated wallet will be handled as described in the refunds section, unless the termination is due to fraud or illegal use.</p>
+
+        <h2 id="changes">Changes to these terms</h2>
+        <p>We may update these Terms. We will change the "Last updated" date and, for material changes, give notice on the Services. Continuing to use the Services after a change takes effect means you accept the updated Terms.</p>
+
+        <h2 id="law">Governing law and disputes</h2>
+        <p>These Terms are governed by the laws of [Jurisdiction], without regard to conflict-of-law rules. Any dispute will be resolved by [binding arbitration in / the courts of] [Venue], and you waive any right to a class action, to the extent permitted by law.</p>
+
+        <h2 id="contact">Contact</h2>
+        <p>Questions about these Terms: <a href="mailto:support@example.com" data-mail>support@example.com</a>, or use Support in the corner of any page. [Company Name], [Registered address].</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+/* daftar isi otomatis + scroll-spy */
+(() => {
+  const toc = document.getElementById("toc"), hs = [...document.querySelectorAll("#doc h2")];
+  document.querySelectorAll("[data-mail]").forEach(a => { a.href = "mailto:" + V.CONFIG.SUPPORT_EMAIL; a.textContent = V.CONFIG.SUPPORT_EMAIL; });
+  hs.forEach((h, i) => toc.insertAdjacentHTML("beforeend", `<a href="#${h.id}">${i + 1}. ${h.textContent}</a>`));
+  const links = [...toc.querySelectorAll("a")];
+  const spy = () => { let cur = 0; hs.forEach((h, i) => { if (h.getBoundingClientRect().top < 140) cur = i; }); links.forEach((a, i) => a.classList.toggle("on", i === cur)); };
+  addEventListener("scroll", spy, { passive: true }); spy();
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

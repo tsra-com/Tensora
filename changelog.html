@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — Tensora</title>
+<meta name="description" content="Every release of Tensora, with what was added, improved, and fixed.">
+<meta property="og:title" content="Changelog — Tensora">
+<meta property="og:description" content="Every release of Tensora, with what was added, improved, and fixed.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+  .cl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;align-items:start}
+  .tl-item .when{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .ver{font-family:var(--mono);font-size:13px;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.07)}
+  .when .date{font-size:13px;color:var(--ink-2)}
+  .tl-item h3{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px}
+  .notes{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .notes li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;color:#c9dbd5}
+  .kind{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;flex:none;margin-top:2px;min-width:72px;text-align:center}
+  .k-added{background:rgba(0,201,154,.14);color:var(--g1)}
+  .k-improved{background:rgba(47,212,255,.12);color:var(--g2)}
+  .k-fixed{background:rgba(255,207,74,.12);color:var(--g4)}
+  .tl-item[hidden],.notes li[hidden]{display:none}
+  .aside{position:sticky;top:96px;display:flex;flex-direction:column;gap:10px}
+  @media(max-width:900px){.cl{grid-template-columns:1fr}.aside{position:static}}
+</style>
+</head>
+<body data-page="changelog">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <span class="eyebrow grad">Changelog</span>
+      <h1>Every update, <span class="grad">in order</span></h1>
+      <p class="lead">What shipped on Tensora and when. For what is coming next, see the <a href="roadmap.html" style="color:var(--g1)">Roadmap</a>.</p>
+    </div>
+    <div class="cl">
+      <div>
+        <div class="row rv" id="filters" style="margin-bottom:34px">
+          <button class="chip-f on" data-k="all">All</button><button class="chip-f" data-k="added">Added</button><button class="chip-f" data-k="improved">Improved</button><button class="chip-f" data-k="fixed">Fixed</button>
+        </div>
+        <div class="timeline" id="tl"></div>
+      </div>
+      <aside class="aside rv">
+        <div class="card">
+          <div class="ic"><svg class="ico"><use href="#i-clock"/></svg></div>
+          <h3>Follow updates</h3>
+          <p>Subscribe to the feed in any RSS reader, or follow us on X.</p>
+          <div class="code" style="margin:14px 0 10px"><pre style="padding:12px 44px 12px 12px;white-space:pre-wrap;word-break:break-all">https://tensora.example/changelog.xml</pre><button class="cp" data-copy="https://tensora.example/changelog.xml" title="Copy"><svg class="ico"><use href="#i-copy"/></svg></button></div>
+          <a class="btn btn-line btn-sm" data-x href="#" style="width:100%">Follow on X</a>
+        </div>
+        <div class="card">
+          <div class="k lbl">Releases</div>
+          <div class="kv mt" id="sum"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const { $, $$, reveal, CONFIG } = V;
+  const T = CONFIG.TICKER;
+  const R = [
+    ["1.9.0", "Nov 27, 2026", "Tensora skill for coding agents", [["added", "Tensora skill: one install lets coding agents make outputs and rent GPUs."], ["improved", "MCP tool descriptions now include live prices."], ["fixed", "Playground kept the previous model's size after switching models."]]],
+    ["1.8.0", "Nov 24, 2026", "MCP server", [["added", "MCP server with tools to list models, make outputs, rent and stop GPUs, and read balance."], ["improved", "API errors now return a stable machine-readable code."]]],
+    ["1.7.0", "Nov 20, 2026", "x402 per request", [["added", "x402 payments on /outputs and /rentals: pay per request with one USDC signature."], ["added", "Settlement transaction returned in the X-PAYMENT-RESPONSE header."], ["fixed", "Rare double charge when a client retried a finished output within one second."]]],
+    ["1.6.0", "Nov 18, 2026", "Agent budgets", [["added", "Per-agent balances, daily spend caps, and a kill switch."], ["improved", "Overview shows spend per agent for today and the last 7 days."]]],
+    ["1.5.0", "Nov 16, 2026", "Serverless", [["added", "Serverless endpoints from Hugging Face models or container images."], ["added", "Scale-to-zero with configurable minimum and maximum workers."], ["improved", "Cold start time reduced by about 40% for models under 10 GB."]]],
+    ["1.4.0", "Nov 14, 2026", "API keys and wallet swaps", [["added", "API keys with per-key spend limits."], ["added", "Pay with HYPE, kHYPE, or UBTC, swapped to USDC in the same transaction."], ["fixed", "Billing history showed swapped amounts in the wrong decimals."]]],
+    ["1.3.0", "Nov 12, 2026", "3D assets", [["added", "Image to 3D with TRELLIS, delivered as GLB."], ["improved", "Outputs page loads thumbnails lazily for faster scrolling."]]],
+    ["1.2.0", "Nov 10, 2026", `Pay with $${T}`, [["added", `Buy credits with $${T}, priced at the lower of spot and the 30-minute average.`], ["added", `Hourly burn of $${T} behind used credits at minute 15 UTC.`], ["fixed", "Balance badge did not refresh after a top-up on mobile."]]],
+    ["1.1.0", "Nov 7, 2026", "Receipts and Earn", [["added", "Signed receipts for every output and rental, sealed hourly on Hyperliquid."], ["added", `Earn: HYPE payouts to $${T} holders, pro rata.`], ["improved", "Marketplace sorts by price per VRAM GB."]]],
+    ["1.0.0", "Oct 30, 2026", "Launch", [["added", "Credits on Hyperliquid at 0.70 USDC per credit."], ["added", "Playground with seven image, four video, and two voice models."], ["added", "GPU rental on 28 GPUs with SSH and Jupyter, billed per second."], ["added", "tensora/auto routing, idle stop, and refunds if a GPU fails to start."]]]
+  ];
+  const label = { added: "Added", improved: "Improved", fixed: "Fixed" };
+  $("#tl").innerHTML = R.map(([v, date, title, notes]) => `<div class="tl-item rv" id="v${v.replace(/\./g, "-")}"><div class="when"><a class="ver" href="#v${v.replace(/\./g, "-")}">v${v}</a><span class="date">${date}</span></div>
+    <h3>${title}</h3><ul class="notes">${notes.map(([k, t]) => `<li data-k="${k}"><span class="kind k-${k}">${label[k]}</span><span>${t}</span></li>`).join("")}</ul></div>`).join("");
+  reveal();
+  const all = R.flatMap(r => r[3]);
+  $("#sum").innerHTML = `<dt>Total releases</dt><dd>${R.length}</dd><dt>Added</dt><dd>${all.filter(n => n[0] === "added").length}</dd><dt>Improved</dt><dd>${all.filter(n => n[0] === "improved").length}</dd><dt>Fixed</dt><dd>${all.filter(n => n[0] === "fixed").length}</dd><dt>Latest</dt><dd>v${R[0][0]}</dd>`;
+  $("[data-x]").href = CONFIG.links.x;
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    $$("#filters .chip-f").forEach(x => x.classList.toggle("on", x === b));
+    const k = b.dataset.k;
+    $$(".tl-item").forEach(it => {
+      let any = false; $$("li", it).forEach(li => { li.hidden = k !== "all" && li.dataset.k !== k; if (!li.hidden) any = true; });
+      it.hidden = !any;
+    });
+  });
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

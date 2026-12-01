@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipts — Tensora</title>
+<meta name="description" content="Every Tensora rental and output gets a signed receipt. Each hour of receipts is sealed into one Merkle root on Hyperliquid, and anyone can verify a receipt in the browser.">
+<meta property="og:title" content="Receipts — Tensora">
+<meta property="og:description" content="Signed receipts for every GPU second and output, sealed hourly on Hyperliquid.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.verify{display:grid;grid-template-columns:1.1fr .9fr;gap:10px}
+@media(max-width:900px){.verify{grid-template-columns:1fr}}
+.vform{display:flex;gap:8px;margin-top:16px}
+.vform .inp{flex:1}
+@media(max-width:520px){.vform{flex-direction:column}}
+.vsteps{list-style:none;margin-top:6px}
+.vsteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--ink-3);transition:color .3s}
+.vsteps li:last-child{border:0}
+.vsteps li .st-ic{width:22px;height:22px;border-radius:50%;flex:none;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.vsteps li.run{color:var(--ink)}
+.vsteps li.run .st-ic{border-color:rgba(255,255,255,.2);border-top-color:var(--g1);animation:spin .8s linear infinite}
+.vsteps li.ok{color:var(--ink)}
+.vsteps li.ok .st-ic{background:var(--g1);border-color:var(--g1);color:#00140f}
+.vsteps li.bad{color:#ff9a9a}
+.vsteps li.bad .st-ic{background:#ff7a7a;border-color:#ff7a7a;color:#200}
+.vsteps li .st-ic .ico{width:12px;height:12px;stroke-width:2.6}
+.vsteps .d{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:3px;word-break:break-all}
+.vresult{margin-top:14px;padding:14px;border-radius:12px;display:none;font-size:14px}
+.vresult.ok{display:block;border:1px solid rgba(0,201,154,.35);background:rgba(0,201,154,.08)}
+.vresult.bad{display:block;border:1px solid rgba(255,122,122,.35);background:rgba(255,122,122,.07)}
+.fields .kv{font-size:13.5px}
+.fields .kv dd{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+.tbl tbody tr.click{cursor:pointer}
+.tree{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 4px}
+.tree .lv{display:flex;gap:6px;justify-content:center}
+.tree .nd{font-family:var(--mono);font-size:10.5px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:rgba(0,0,0,.25);color:var(--ink-2);transition:.3s}
+.tree .nd.hl{border-color:rgba(0,201,154,.6);color:var(--g1);box-shadow:0 0 0 3px rgba(0,201,154,.12)}
+.tree .nd.root{border-color:rgba(47,212,255,.5);color:var(--g2)}
+.modal.wide{width:min(640px,100%)}
+.modal .code{max-height:56vh}
+.demo-note{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+</style>
+</head>
+<body data-page="receipts">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <span class="eyebrow grad">Receipts</span>
+      <h1>A receipt for every GPU second</h1>
+      <p class="lead">Each rental and output gets a receipt signed by <span data-cfg="NAME">Tensora</span>. Every hour, the receipts of that hour are sealed into one Merkle root on Hyperliquid, so anyone can check that a charge is real and was never changed.</p>
+    </div>
+
+    <!-- explainer -->
+    <div class="g4 rv">
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-receipt"/></svg></div><h3>What it records</h3><p>The wallet, the GPU or model, the seconds or units used, the rate, and the credits charged.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-key"/></svg></div><h3>Signed</h3><p>The metering service signs each receipt, so its fields cannot be edited after the fact.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Sealed hourly</h3><p>At the end of each UTC hour, all receipts become leaves of one Merkle tree, and its root is posted on Hyperliquid.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-shield"/></svg></div><h3>Verifiable by anyone</h3><p>A short proof links any receipt to its onchain root. No account and no trust in <span data-cfg="NAME">Tensora</span> needed.</p></div>
+    </div>
+
+    <!-- verify -->
+    <div class="section-t rv"><b>Verify a receipt</b><span class="demo-note">Demo data</span></div>
+    <div class="verify rv">
+      <div class="card">
+        <h3>Check a receipt against its onchain root</h3>
+        <p>Paste a receipt ID (<code class="i">rcpt_…</code>) or the transaction hash of a sealed root (<code class="i">0x…</code>, 64 hex characters).</p>
+        <form class="vform" id="vform">
+          <input class="inp mono" id="vin" placeholder="rcpt_01jf8k2m9x4q7v3t or 0x…" autocomplete="off" spellcheck="false">
+          <button class="btn btn-dark" type="submit">Verify</button>
+        </form>
+        <div class="row small muted" style="margin-top:10px">Try: <button class="chip-f" id="tryOne" type="button">a recent receipt</button><button class="chip-f" id="tryBad" type="button">an invalid ID</button></div>
+        <ol class="vsteps" id="vsteps">
+          <li data-s="0"><span class="st-ic"></span><div>Fetch the receipt<div class="d"></div></div></li>
+          <li data-s="1"><span class="st-ic"></span><div>Hash it into a leaf<div class="d"></div></div></li>
+          <li data-s="2"><span class="st-ic"></span><div>Walk the Merkle proof<div class="d"></div></div></li>
+          <li data-s="3"><span class="st-ic"></span><div>Compare with the root on Hyperliquid<div class="d"></div></div></li>
+        </ol>
+        <div class="vresult" id="vres"></div>
+      </div>
+      <div class="card">
+        <div class="spread"><h3>Merkle proof</h3><span class="badge-s" id="vbadge">Waiting</span></div>
+        <p>Your leaf is hashed with each sibling, level by level, until it reaches the root posted for that hour.</p>
+        <div class="tree" id="tree"></div>
+        <div class="fields mt" id="vfields"></div>
+      </div>
+    </div>
+
+    <!-- roots -->
+    <div class="section-t rv"><b>Latest sealed roots</b><span class="small">One root per UTC hour, posted by the receipts contract.</span></div>
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Hour (UTC)</th><th class="num">Receipts</th><th>Merkle root</th><th class="num">Credits</th><th>Transaction</th><th>Status</th></tr></thead><tbody id="roots"></tbody></table></div>
+
+    <!-- recent -->
+    <div class="section-t rv"><b>Recent receipts</b><span class="small">Click a row to see the full receipt.</span></div>
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Receipt</th><th>Type</th><th>Resource</th><th class="num">Used</th><th class="num">Credits</th><th>Leaf hash</th></tr></thead><tbody id="recent"></tbody></table></div>
+
+    <!-- schema -->
+    <div class="section-t rv"><b>Receipt format</b><a href="docs.html" class="small" style="color:var(--g1)">Read the docs →</a></div>
+    <div class="g2 rv" style="align-items:start">
+      <div class="card">
+        <h3>Fields</h3>
+        <p style="margin-bottom:14px">Every receipt is canonical JSON, hashed with keccak256 to form its leaf.</p>
+        <dl class="kv small" id="schemaKv"></dl>
+      </div>
+      <div id="schema"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-bg" id="rModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="rmT">
+  <div class="spread"><h3 id="rmT">Receipt</h3><button class="x" data-rclose>${'<svg class="ico"><use href="#i-x"/></svg>'}</button></div>
+  <div id="rmBody"></div>
+  <div class="row mt"><button class="btn btn-dark" id="rmVerify">Verify this receipt</button><button class="btn btn-line" id="rmCopy">Copy JSON</button></div>
+</div></div>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+const { fmt, money, svg, CONFIG, GPUS, MODELS, DISCOUNT } = V;
+const EXPLORER = "#"; // ganti dengan URL explorer
+document.querySelector("[data-rclose]").innerHTML = svg("i-x");
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(424242);
+const hexR = n => [...Array(n)].map(() => "0123456789abcdef"[R() * 16 | 0]).join("");
+const b32 = "0123456789abcdefghjkmnpqrstvwxyz";
+const idR = () => "rcpt_01" + [...Array(14)].map(() => b32[R() * 32 | 0]).join("");
+const NOW = Date.UTC(2026, 11, 1, 9, 0);
+const iso = t => new Date(t).toISOString().replace(".000", "");
+const fmtH = t => new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+const sh = h => h.slice(0, 6) + "…" + h.slice(-4);
+
+/* roots */
+const roots = [...Array(10)].map((_, i) => ({ hour: NOW - i * 3600e3, count: Math.round(380 + R() * 900), root: "0x" + hexR(64), tx: "0x" + hexR(64), credits: 40 + R() * 160 }));
+document.getElementById("roots").innerHTML = roots.map((r, i) => `<tr><td>${fmtH(r.hour)}–${new Date(r.hour + 3600e3).toISOString().slice(11, 16)}</td><td class="num">${fmt(r.count, 0)}</td><td class="mono" title="${r.root}">${sh(r.root)}</td><td class="num">${fmt(r.credits, 2)}</td><td class="mono"><a href="${EXPLORER}" style="color:var(--g1)">${sh(r.tx)} ${svg("i-ext", "ico", "width:12px;height:12px")}</a></td><td>${i === 0 ? '<span class="badge-s next">Sealing</span>' : '<span class="badge-s live">Sealed</span>'}</td></tr>`).join("");
+
+/* receipts */
+const wallets = [...Array(6)].map(() => "0x" + hexR(40));
+const receipts = [...Array(14)].map((_, i) => {
+  const rental = R() < .45, t = NOW + 3600e3 - Math.floor(R() * 3500) * 1000 - 3600e3 * (i > 8 ? 1 : 0);
+  let r;
+  if (rental) {
+    const g = GPUS[Math.floor(R() * GPUS.length)], secs = Math.round(120 + R() * 7200);
+    r = { kind: "rental", resource: g[0], unit: "seconds", quantity: secs, rate_per_hour: +g[2].toFixed(2), credits: +(g[2] * secs / 3600).toFixed(6) };
+  } else {
+    const m = MODELS[Math.floor(R() * MODELS.length)], q = 1 + Math.floor(R() * 4);
+    r = { kind: "output", resource: m[1], model_id: m[0], unit: m[3], quantity: q, rate_per_unit: m[4], credits: +(m[4] * q).toFixed(6) };
+  }
+  return { id: idR(), version: 1, wallet: wallets[Math.floor(R() * wallets.length)], ...r, paid_with: ["credits", "credits", "x402"][Math.floor(R() * 3)], started_at: iso(t - (r.kind === "rental" ? r.quantity * 1000 : 4000)), ended_at: iso(t), hour: iso(Math.floor(t / 3600e3) * 3600e3), leaf: "0x" + hexR(64), signature: "0x" + hexR(130), chain: CONFIG.CHAIN };
+}).sort((a, b) => b.ended_at.localeCompare(a.ended_at));
+document.getElementById("recent").innerHTML = receipts.map((r, i) => `<tr class="click" data-i="${i}"><td class="mono">${r.id.slice(0, 14)}…</td><td><span class="badge-s ${r.kind === "rental" ? "next" : "live"}">${r.kind === "rental" ? "Rental" : "Output"}</span></td><td>${svg(r.kind === "rental" ? "i-gpu" : V.icoFor(MODELS.find(m => m[1] === r.resource)?.[2]))} ${r.resource}</td><td class="num">${r.kind === "rental" ? fmt(r.quantity, 0) + " s" : r.quantity + " × " + r.unit}</td><td class="num">${fmt(r.credits, 4)}</td><td class="mono">${sh(r.leaf)}</td></tr>`).join("");
+
+/* modal */
+const modal = document.getElementById("rModal"); let open = null;
+const jsonOf = r => JSON.stringify(r, null, 2);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const hl = s => esc(s).replace(/("[^"]+")(\s*:)/g, '<span class="tk-k">$1</span>$2').replace(/: ("[^"]*")/g, ': <span class="tk-s">$1</span>').replace(/: (-?\d[\d.e+-]*)/g, ': <span class="tk-n">$1</span>');
+document.getElementById("recent").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-i]"); if (!tr) return; open = receipts[tr.dataset.i];
+  document.getElementById("rmT").textContent = "Receipt " + open.id;
+  document.getElementById("rmBody").innerHTML = V.codeBlock(hl(jsonOf(open)), "json");
+  modal.classList.add("open");
+});
+modal.addEventListener("click", e => { if (e.target === modal || e.target.closest("[data-rclose]")) modal.classList.remove("open"); });
+document.getElementById("rmCopy").onclick = () => navigator.clipboard?.writeText(jsonOf(open)).then(() => V.toast("Receipt JSON copied"));
+document.getElementById("rmVerify").onclick = () => { modal.classList.remove("open"); document.getElementById("vin").value = open.id; document.getElementById("vform").requestSubmit(); document.getElementById("vform").scrollIntoView({ behavior: "smooth", block: "center" }); };
+
+/* tree */
+const tree = document.getElementById("tree");
+function drawTree(hlPath) {
+  const lv = [8, 4, 2, 1];
+  tree.innerHTML = lv.map((n, l) => `<div class="lv">${[...Array(n)].map((_, i) => `<span class="nd ${l === 3 ? "root" : ""} ${hlPath && hlPath[l] === i ? "hl" : ""}" data-l="${l}" data-i="${i}">${l === 3 ? "root" : l === 0 ? "L" + i : "h" + l + "." + i}</span>`).join("")}</div>`).reverse().join("");
+}
+drawTree(null);
+
+/* verify */
+const steps = [...document.querySelectorAll("#vsteps li")];
+const res = document.getElementById("vres"), badge = document.getElementById("vbadge"), fields = document.getElementById("vfields");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let running = false;
+function reset() { steps.forEach(s => { s.className = ""; s.querySelector(".st-ic").innerHTML = ""; s.querySelector(".d").textContent = ""; }); res.className = "vresult"; badge.className = "badge-s"; badge.textContent = "Checking"; fields.innerHTML = ""; drawTree(null); }
+async function step(i, detail, ok = true) {
+  const s = steps[i]; s.className = "run"; await sleep(650);
+  s.className = ok ? "ok" : "bad"; s.querySelector(".st-ic").innerHTML = svg(ok ? "i-check" : "i-x").replace("i-check", "i-check"); s.querySelector(".d").textContent = detail;
+}
+document.getElementById("vform").addEventListener("submit", async e => {
+  e.preventDefault(); if (running) return;
+  const q = document.getElementById("vin").value.trim();
+  if (!q) { V.toast("Paste a receipt ID or transaction hash", "i-info"); return; }
+  running = true; reset();
+  const isId = /^rcpt_[0-9a-z]{16}$/.test(q), isTx = /^0x[0-9a-fA-F]{64}$/.test(q);
+  if (!isId && !isTx) {
+    await step(0, "Not a receipt ID (rcpt_ + 16 characters) or a 64-character transaction hash.", false);
+    res.className = "vresult bad"; res.innerHTML = `<b>Could not verify.</b> Check the format and try again.`; badge.className = "badge-s err"; badge.textContent = "Invalid"; running = false; return;
+  }
+  let r = receipts.find(x => x.id === q);
+  const root = roots.find(x => x.tx.toLowerCase() === q.toLowerCase());
+  if (!r) { r = receipts[Math.floor(Math.random() * receipts.length)]; }
+  if (isId && !receipts.find(x => x.id === q)) {
+    await step(0, "No receipt with this ID was found in any sealed hour.", false);
+    res.className = "vresult bad"; res.innerHTML = `<b>Receipt not found.</b> It may still be in the current hour, which seals at minute 0 UTC.`; badge.className = "badge-s err"; badge.textContent = "Not found"; running = false; return;
+  }
+  const path = [Math.floor(Math.random() * 8)]; for (let l = 1; l < 4; l++) path[l] = path[l - 1] >> 1;
+  await step(0, isTx ? `Root tx ${sh(q)} → sample receipt ${r.id}` : `${r.id} · ${r.kind} · ${r.resource}`);
+  drawTree([path[0]]);
+  await step(1, "keccak256(canonical JSON) = " + r.leaf);
+  for (let l = 1; l < 4; l++) { await sleep(260); drawTree(path.slice(0, l + 1)); }
+  await step(2, "3 sibling hashes · index " + path[0]);
+  const hr = root || roots[1 + Math.floor(Math.random() * 9)];
+  await step(3, "Root " + sh(hr.root) + " matches tx " + sh(hr.tx));
+  res.className = "vresult ok"; res.innerHTML = `${svg("i-check", "ico", "color:var(--g1);vertical-align:-3px")} <b>Verified.</b> This receipt is part of the root sealed on ${CONFIG.CHAIN} for ${fmtH(hr.hour)} UTC.`;
+  badge.className = "badge-s live"; badge.textContent = "Verified";
+  fields.innerHTML = `<dl class="kv"><dt>Wallet</dt><dd>${V.short(r.wallet)}</dd><dt>Resource</dt><dd>${r.resource}</dd><dt>Used</dt><dd>${r.kind === "rental" ? fmt(r.quantity, 0) + " seconds" : r.quantity + " × " + r.unit}</dd><dt>Credits</dt><dd>${fmt(r.credits, 6)}</dd><dt>Ended</dt><dd>${r.ended_at}</dd></dl>`;
+  running = false;
+});
+document.getElementById("tryOne").onclick = () => { document.getElementById("vin").value = receipts[2].id; document.getElementById("vform").requestSubmit(); };
+document.getElementById("tryBad").onclick = () => { document.getElementById("vin").value = "receipt-123"; document.getElementById("vform").requestSubmit(); };
+
+/* schema */
+const schema = [["id", "string", "Unique receipt ID, rcpt_ + 16 chars"], ["version", "number", "Schema version, currently 1"], ["wallet", "address", "Wallet that paid"], ["kind", "rental | output", "What was bought"], ["resource", "string", "GPU name or model name"], ["unit", "string", "seconds, images, 5-second clips…"], ["quantity", "number", "Units used"], ["credits", "number", "Credits charged, rounded down"], ["paid_with", "credits | x402", "Payment route"], ["started_at / ended_at", "ISO 8601", "UTC timestamps"], ["hour", "ISO 8601", "Hour the receipt is sealed in"], ["leaf", "bytes32", "keccak256 of the canonical JSON"], ["signature", "bytes", "Signature of the metering key"]];
+document.getElementById("schemaKv").innerHTML = schema.map(([k, t, d]) => `<dt><code class="i">${k}</code></dt><dd style="text-align:left"><span class="muted">${t}</span> · ${d}</dd>`).join("");
+const sample = { id: "rcpt_01jf8k2m9x4q7v3t", version: 1, wallet: "0x7a1e…c09b", kind: "rental", resource: "H100 SXM", unit: "seconds", quantity: 742, rate_per_hour: 3.99, credits: 0.822, paid_with: "credits", started_at: "2026-12-01T08:47:11Z", ended_at: "2026-12-01T08:59:33Z", hour: "2026-12-01T08:00:00Z", leaf: "0x9f2c…1a24", signature: "0x…", chain: CONFIG.CHAIN };
+document.getElementById("schema").innerHTML = V.codeBlock(hl(JSON.stringify(sample, null, 2)), "json");
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>

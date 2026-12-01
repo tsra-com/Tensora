@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Tensora</title>
+<meta name="description" content="How Tensora collects, uses, and protects information when you use the onchain GPU cloud.">
+<meta property="og:title" content="Privacy Policy — Tensora">
+<meta property="og:description" content="How Tensora collects, uses, and protects your information.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<style>
+.legal{display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px;align-items:start}
+.legal .prose h2{counter-increment:h;font-size:22px}
+.legal .prose h2::before{content:counter(h) ". ";color:var(--ink-3)}
+.legal .prose{counter-reset:h}
+.meta-row{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:18px}
+.ptable{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0;min-width:520px}
+.ptable th,.ptable td{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
+.ptable th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:400}
+.ptable td:first-child{color:var(--ink);white-space:nowrap}
+.pt-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.pt-wrap .ptable{margin:0}
+.pt-wrap tr:last-child td{border-bottom:0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+@media(max-width:860px){.sum{grid-template-columns:1fr}.legal{grid-template-columns:minmax(0,1fr);gap:20px}.legal .toc{position:static;max-height:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.legal .toc h5{display:none}.legal .toc a{border:1px solid var(--border);border-radius:999px;white-space:nowrap;padding:6px 12px}}
+@media print{.nav,.toc,footer,.support,.bg,.grain{display:none!important}body{background:#fff;color:#000}.prose{color:#000}}
+</style>
+</head>
+<body data-page="privacy">
+<div id="nav-slot"></div>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head rv">
+      <div class="crumbs"><a href="index.html">Home</a> / <span>Legal</span></div>
+      <h1>Privacy Policy</h1>
+      <p class="lead">What <span data-cfg="NAME">Tensora</span> collects when you use the onchain GPU cloud, why, who we share it with, and the choices you have.</p>
+      <div class="meta-row"><span>Last updated: December 1, 2026</span><span>Effective: December 1, 2026</span><a href="terms.html" style="color:var(--g1)">Terms of Service →</a></div>
+    </div>
+
+    <div class="callout warn rv"><svg class="ico"><use href="#i-warn"/></svg><div><b>Template notice.</b> This policy is a starting template, not legal advice. Have it reviewed by a qualified lawyer, make sure it matches how your service really handles data, and replace every bracketed placeholder before you publish it.</div></div>
+
+    <div class="sum rv">
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-wallet"/></svg></div><h3>No email, no password</h3><p>Your wallet is your account. We do not ask for your name, email, or ID to use the Services.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-globe"/></svg></div><h3>Onchain is public</h3><p>Payments, burns, and sealed receipt roots on Hyperliquid are public and permanent by design.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-lock"/></svg></div><h3>We do not sell data</h3><p>We never sell your information or use your prompts to train models.</p></div>
+    </div>
+
+    <div class="legal mt2">
+      <nav class="toc toc-l" id="toc"><h5>On this page</h5></nav>
+      <article class="prose" id="doc">
+        <h2 id="scope">Who we are and what this covers</h2>
+        <p>[Company Name] ("<span data-cfg="NAME">Tensora</span>", "we", "us") operates the <span data-cfg="NAME">Tensora</span> website, dashboard, API, MCP server, and related services (the "Services"). This policy explains how we handle information about you when you use them. For data protection law, we are the controller of the information described here, except where we process data on your behalf, such as files on a rented instance.</p>
+
+        <h2 id="collect">Information we collect</h2>
+        <div class="pt-wrap"><table class="ptable">
+          <thead><tr><th>Category</th><th>Examples</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Wallet data</td><td>Wallet address, sign-in signatures, connected network</td><td>Your wallet</td></tr>
+            <tr><td>Onchain data</td><td>Credit purchases, swaps, $<span data-cfg="TICKER">TSRA</span> balances for Earn, x402 authorisations</td><td>Hyperliquid and Elysium</td></tr>
+            <tr><td>Usage data</td><td>Rentals, GPU seconds, outputs, spend, receipts, agent budgets, API key metadata</td><td>The Services</td></tr>
+            <tr><td>Content</td><td>Prompts, uploaded images, generated outputs, SSH public keys</td><td>You</td></tr>
+            <tr><td>Technical data</td><td>IP address, browser type, device, approximate location, error logs</td><td>Your browser</td></tr>
+            <tr><td>Support data</td><td>Messages to Support, bug reports, emails</td><td>You</td></tr>
+          </tbody>
+        </table></div>
+        <p>We do not collect your private keys or seed phrase, and we never ask for them.</p>
+
+        <h2 id="use">How we use information</h2>
+        <ul>
+          <li><strong>To provide the Services:</strong> sign you in, run rentals, make outputs, meter usage, and charge Credits.</li>
+          <li><strong>To create receipts:</strong> sign a receipt for each rental and output and seal each hour of receipts on Hyperliquid.</li>
+          <li><strong>To run token features:</strong> process burns, buybacks, and Earn distributions to $<span data-cfg="TICKER">TSRA</span> holders.</li>
+          <li><strong>For safety and abuse prevention:</strong> detect fraud, enforce the <a href="terms.html">Terms</a>, scan for prohibited content, and screen sanctioned addresses.</li>
+          <li><strong>To improve the Services:</strong> measure performance, fix bugs, and plan GPU capacity, using aggregated data where possible.</li>
+          <li><strong>To communicate:</strong> answer support requests and announce material changes.</li>
+        </ul>
+        <p>Where the GDPR or similar laws apply, our legal bases are performance of a contract, our legitimate interests in running a secure service, compliance with legal obligations, and your consent where we ask for it.</p>
+        <p>We do not use your prompts, inputs, or outputs to train machine learning models.</p>
+
+        <h2 id="onchain">Onchain data is public and permanent</h2>
+        <p>Transactions on Hyperliquid and Elysium, including credit purchases, burns, and sealed receipt roots, are recorded on public ledgers. Anyone can see them, and neither we nor you can change or delete them. Receipt roots do not reveal receipt contents, but an individual receipt you share can be linked to your wallet address.</p>
+
+        <h2 id="sharing">How we share information</h2>
+        <p>We share information only as needed to run the Services:</p>
+        <ul>
+          <li><strong>GPU providers</strong> that host your instances receive what is needed to run them, such as your SSH public key and the workload you start.</li>
+          <li><strong>Model providers</strong> receive the prompts and inputs needed to make your outputs, under terms that forbid them from using it to train models where we can require that.</li>
+          <li><strong>Infrastructure providers</strong> for hosting, storage, RPC access, and error monitoring.</li>
+          <li><strong>Analytics</strong> tools that receive limited, aggregated or pseudonymous usage data.</li>
+          <li><strong>Authorities</strong> when required by law, or to protect the rights and safety of users and the public.</li>
+          <li><strong>A successor</strong> in a merger, acquisition, or sale of assets, under this policy.</li>
+        </ul>
+        <p>We do not sell your personal information or share it for cross-context behavioural advertising.</p>
+
+        <h2 id="cookies">Cookies and local storage</h2>
+        <p>The Services use your browser's local storage to remember your connected wallet, your demo balance, and interface preferences. We use only cookies that are needed for the Services to work and, if enabled, privacy-friendly analytics. Outputs in the Playground may be kept in your browser only. You can clear local storage in your browser settings at any time.</p>
+
+        <h2 id="retention">How long we keep information</h2>
+        <ul>
+          <li>Usage records and receipts: as long as needed for billing, audits, and legal duties, typically [7 years].</li>
+          <li>Outputs stored by us: until you delete them, or [90 days] after creation.</li>
+          <li>Instance disks: deleted when the rental ends.</li>
+          <li>Technical logs: up to [30 days], unless needed to investigate abuse.</li>
+          <li>Onchain data: permanent, outside our control.</li>
+        </ul>
+
+        <h2 id="security">Security</h2>
+        <p>We use encryption in transit, isolated instances, scoped API keys, least-privilege access, and regular reviews to protect information. No system is perfectly secure, so keep your wallet and API keys safe and tell us at once if you suspect misuse.</p>
+
+        <h2 id="rights">Your rights</h2>
+        <p>Depending on where you live, you may have the right to access, correct, delete, or export your information; to object to or restrict certain processing; to withdraw consent; and to complain to your local data protection authority. Because your account is a wallet, we may ask you to sign a message to prove you control the address before we act on a request.</p>
+        <p>We cannot delete or change information recorded on public blockchains.</p>
+
+        <h2 id="children">Children</h2>
+        <p>The Services are not meant for anyone under 18, and we do not knowingly collect information from children. If you believe a child has used the Services, contact us and we will delete the related information we hold.</p>
+
+        <h2 id="transfers">International transfers</h2>
+        <p>We and our providers may process information in countries other than yours. Where required, we protect transfers with appropriate safeguards, such as standard contractual clauses.</p>
+
+        <h2 id="changes">Changes to this policy</h2>
+        <p>We may update this policy. We will change the "Last updated" date and, for material changes, give notice on the Services before they take effect.</p>
+
+        <h2 id="contact">Contact</h2>
+        <p>For privacy questions or requests: <a href="mailto:support@example.com" data-mail>support@example.com</a>. [Company Name], [Registered address]. If you are in the EU or UK, our representative is [Representative name and address].</p>
+      </article>
+    </div>
+  </div>
+</main>
+
+<div id="footer-slot"></div>
+<script src="assets/app.js"></script>
+<script>
+(() => {
+  const toc = document.getElementById("toc"), hs = [...document.querySelectorAll("#doc h2")];
+  document.querySelectorAll("[data-mail]").forEach(a => { a.href = "mailto:" + V.CONFIG.SUPPORT_EMAIL; a.textContent = V.CONFIG.SUPPORT_EMAIL; });
+  hs.forEach((h, i) => toc.insertAdjacentHTML("beforeend", `<a href="#${h.id}">${i + 1}. ${h.textContent}</a>`));
+  const links = [...toc.querySelectorAll("a")];
+  const spy = () => { let cur = 0; hs.forEach((h, i) => { if (h.getBoundingClientRect().top < 140) cur = i; }); links.forEach((a, i) => a.classList.toggle("on", i === cur)); };
+  addEventListener("scroll", spy, { passive: true }); spy();
+})();
+</script>
+<script src="assets/live.js"></script>
+</body>
+</html>
