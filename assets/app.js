@@ -13,7 +13,7 @@ const CONFIG = {
   CHAIN: "Hyperliquid",
   BUILT_ON: "Elysium",
   SUPPORT_EMAIL: "support@entertensora.com",
-  links: { x: "https://x.com/entertensora", telegram: "#", elysium: "https://elysium.kinetiq.xyz", hyperliquid: "https://hyperliquid.xyz", x402: "https://www.x402.org/" }
+  links: { x: "https://x.com/entertensora", github: "https://github.com/tsra-com/Tensora", elysium: "https://elysium.kinetiq.xyz", hyperliquid: "https://hyperliquid.xyz", x402: "https://www.x402.org/" }
 };
 
 /* [nama, VRAM GB, harga listing/jam, harga Tensora/jam, arsitektur] */
@@ -175,7 +175,7 @@ if (footSlot) {
       <div><h5>Models</h5><a href="catalog.html">Catalog</a><a href="playground.html">Playground</a><a href="3d.html">3D</a><a href="outputs.html">Outputs</a></div>
       <div><h5>GPUs</h5><a href="marketplace.html">Marketplace</a><a href="instances.html">My instances</a><a href="serverless.html">Serverless</a><a href="ssh-keys.html">SSH keys</a></div>
       <div><h5>${CONFIG.NAME}</h5><a href="index.html#agents">Agents</a><a href="index.html#earn">Earn</a><a href="index.html#token">$${CONFIG.TICKER}</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
-      <div><h5>Built on</h5><a href="${CONFIG.links.hyperliquid}" target="_blank" rel="noopener">Hyperliquid</a><a href="${CONFIG.links.elysium}">Elysium</a><a href="${CONFIG.links.x402}" target="_blank" rel="noopener">x402</a><a href="${CONFIG.links.x}">X / Twitter</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
+      <div><h5>Built on</h5><a href="${CONFIG.links.hyperliquid}" target="_blank" rel="noopener">Hyperliquid</a><a href="${CONFIG.links.elysium}">Elysium</a><a href="${CONFIG.links.x402}" target="_blank" rel="noopener">x402</a><a href="${CONFIG.links.x}" target="_blank" rel="noopener">X / Twitter</a><a href="${CONFIG.links.github}" target="_blank" rel="noopener">GitHub</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
     </div>
     <div class="fbot"><span>© 2026 ${CONFIG.NAME}</span><span>Built on ${CONFIG.BUILT_ON} · Settled on ${CONFIG.CHAIN}</span></div>
   </div></footer>`;

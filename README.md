@@ -317,7 +317,7 @@ Migrations run automatically on start. Health check: `GET /healthz`.
 - [ ] `ADMIN_ADDRESSES` set and a refund tested
 - [ ] Low `MAX_DEPOSIT_USDC` for the first weeks
 - [ ] Terms and Privacy reviewed by a lawyer; `[Company Name]` / `[Jurisdiction]` placeholders filled
-- [ ] Social links (X, Telegram) filled in `CONFIG`
+- [ ] Social links (X, GitHub) filled in `CONFIG`
 - [ ] Independent security review of the backend (and of contracts in phase 2)
 - [ ] When $TSRA launches: set `TOKEN_ADDRESS`, update the contract address shown on the site
 
@@ -360,7 +360,7 @@ Found a vulnerability? Please report it privately to the maintainers instead of 
 |---|---|
 | `brand/tensora-logo.svg` | Logo, vector (any size) |
 | `brand/tensora-logo-512.png` | Logo, transparent PNG — token listings, DEXs |
-| `brand/tensora-avatar-400.png` | Profile picture for X / Telegram |
+| `brand/tensora-avatar-400.png` | Profile picture for X |
 | `brand/tensora-x-header-1500x500.png` | X header (also 3000×1000 for retina) |
 
 Palette: mint `#00c99a` · cyan `#2fd4ff` · lime `#a6f04a` · amber `#ffcf4a` on black-green `#000307 → #008a6c`.
