@@ -140,6 +140,9 @@ document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style=
 </svg>`);
 
 /* ---------- background ---------- */
+/* Tensor lattice: the animated isometric grid behind every page (assets/lattice.js) */
+{ const me = document.currentScript || [...document.scripts].find(s => /assets\/app\.js/.test(s.src));
+  const sc = document.createElement("script"); sc.src = new URL("lattice.js", me ? me.src : location.href).href; sc.defer = true; document.head.appendChild(sc); }
 if (!$(".bg")) document.body.insertAdjacentHTML("afterbegin", '<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div><div class="grain" aria-hidden="true"></div>');
 
 /* ---------- nav ---------- */
