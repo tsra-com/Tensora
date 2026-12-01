@@ -1,0 +1,219 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:Geist,sans-serif;color:#eef8f4}
+#bg{position:absolute;inset:0}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;will-change:transform,opacity}
+.h{font-size:108px;font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.h2{font-size:76px;font-weight:600;letter-spacing:-.03em;line-height:1.08}
+.sub{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.22em;color:#93a8a2;text-transform:uppercase;margin-top:34px}
+.grad{background:linear-gradient(90deg,#2fd4ff,#00c99a 35%,#a6f04a 68%,#ffcf4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ticker{font-family:'Geist Mono',monospace;font-size:30px;color:#7fa69b;white-space:nowrap;margin-top:56px;letter-spacing:.06em}
+.ticker b{color:#eef8f4;font-weight:500}
+.words{display:flex;gap:44px;font-size:112px;font-weight:700;letter-spacing:-.04em}
+.words span{display:inline-block}
+.term{font-family:'Geist Mono',monospace;font-size:30px;line-height:1.9;text-align:left;background:rgba(2,14,12,.85);border:1px solid rgba(140,255,215,.18);border-radius:22px;padding:34px 44px;margin-top:50px;min-width:980px;box-shadow:0 40px 120px -40px rgba(0,201,154,.45)}
+.term div{opacity:0}
+.dim{color:#5d7a72}.c402{color:#ffcf4a}.c200{color:#00c99a}
+.pills{display:flex;gap:22px;margin-top:54px}
+.pill{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.14em;padding:16px 28px;border-radius:999px;border:1px solid rgba(140,255,215,.25);background:rgba(0,0,0,.45);color:#b9d6cd}
+.pill b{color:#00c99a;font-weight:500}
+#logo{width:300px;height:300px;overflow:visible}
+.word{font-size:150px;font-weight:600;letter-spacing:.08em;margin-top:30px}
+.word span{display:inline-block}
+#soon{background:linear-gradient(90deg,#2fd4ff,#00c99a,#a6f04a,#ffcf4a,#2fd4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.soon{font-size:190px;font-weight:800;letter-spacing:.02em;line-height:1}
+.url{font-family:'Geist Mono',monospace;font-size:34px;letter-spacing:.2em;color:#cfe6df;margin-top:46px}
+.url b{color:#00c99a;font-weight:500}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65));pointer-events:none}
+#grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#flash{position:absolute;inset:0;background:#e9fff8;opacity:0;pointer-events:none}
+</style></head><body>
+<canvas id="bg" width="1920" height="1080"></canvas>
+
+<!-- S1 -->
+<div class="layer" id="s1" style="justify-content:flex-end;padding-bottom:150px">
+  <div class="h2">Every AI model needs a <span class="grad">GPU.</span></div>
+</div>
+<!-- S2 -->
+<div class="layer" id="s2">
+  <div class="h">Rent any GPU.</div>
+  <div class="h grad" id="s2b">Pay by the second.</div>
+  <div class="ticker" id="tick"></div>
+</div>
+<!-- S3 -->
+<div class="layer" id="s3">
+  <div class="words"><span>Images.</span><span>Video.</span><span>Voice.</span><span class="grad">3D.</span></div>
+  <div class="sub" id="s3b">Paid per output</div>
+</div>
+<!-- S4 -->
+<div class="layer" id="s4">
+  <div class="h2">Agents that <span class="grad">pay for themselves.</span></div>
+  <div class="term">
+    <div><span class="dim">→</span> POST /v1/outputs  model=flux-schnell</div>
+    <div><span class="dim">←</span> <span class="c402">402</span> Payment required · 0.0042 USDC</div>
+    <div><span class="dim">→</span> POST /v1/outputs + signed authorization</div>
+    <div><span class="dim">←</span> <span class="c200">200</span> Output ready · settled</div>
+  </div>
+</div>
+<!-- S5 -->
+<div class="layer" id="s5">
+  <div class="h">Built on <span class="grad">Elysium.</span></div>
+  <div class="h" style="margin-top:6px">Settled on Hyperliquid.</div>
+  <div class="pills"><span class="pill">PAY WITH <b>USDC</b></span><span class="pill">PAY WITH <b>HYPE</b></span><span class="pill">BILLED <b>PER SECOND</b></span></div>
+</div>
+<!-- S6 -->
+<div class="layer" id="s6">
+  <svg id="logo" viewBox="0 0 64 64">
+    <defs>
+      <linearGradient id="tsA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".45" stop-color="#2fd4ff"/><stop offset="1" stop-color="#a6f04a"/></linearGradient>
+      <linearGradient id="tsB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd4ff"/><stop offset=".5" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient>
+      <linearGradient id="tsD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5a4b"/><stop offset="1" stop-color="#03231e"/></linearGradient>
+    </defs>
+    <g id="fTop"><path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#tsA)"/><path d="M19.5 12.2 44.5 26.8M44.5 12.2 19.5 26.8" stroke="#000507" stroke-width="1.2" opacity=".55"/></g>
+    <g id="fLeft"><path d="M7 19.5 32 34v26L7 45.5z" fill="url(#tsD)"/><path d="M19.5 26.8v26M7 32.5 32 47" stroke="#7dffd6" stroke-width="1" opacity=".45"/></g>
+    <g id="fRight"><path d="M57 19.5 32 34v26l25-14.5z" fill="url(#tsB)"/><path d="M44.5 26.8v26M32 47l25-14.5" stroke="#000507" stroke-width="1.2" opacity=".55"/></g>
+  </svg>
+  <div class="word" id="word"></div>
+  <div class="sub" id="s6b">The onchain GPU cloud</div>
+</div>
+<!-- S7 -->
+<div class="layer" id="s7">
+  <div class="soon grad" id="soon">COMING SOON</div>
+  <div class="url" id="url"><b>ENTERTENSORA.COM</b> · $TSRA</div>
+</div>
+
+<div id="vignette"></div><div id="grain"></div><div id="flash"></div>
+
+<script>
+const W=1920,H=1080,DUR=22.5;
+const $=id=>document.getElementById(id);
+const clamp=x=>Math.max(0,Math.min(1,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);            // ease out
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const ctx=$('bg').getContext('2d');
+const GPUS="RTX 4090 · L40S · RTX 5090 · A100 · H100 · H200 · B200 · B300 · RTX 6000 Ada · A40 · L4 · ";
+$('tick').innerHTML=(GPUS+GPUS+GPUS).split(' · ').map(g=>`<b>${g}</b>`).join('  ·  ');
+$('word').innerHTML=[..."TENSORA"].map(c=>`<span>${c}</span>`).join('');
+
+// layer envelope: fade in over 0.5s, hold, fade out over 0.45s, slight drift
+function env(el,t,a,b,{rise=40,scaleIn=.97}={}){
+  const i=eo(seg(t,a,a+.55)), o=seg(t,b-.45,b);
+  const op=Math.min(i,1-o);
+  el.style.opacity=op;
+  el.style.transform=`translateY(${(1-i)*rise - o*20}px) scale(${scaleIn+(1-scaleIn)*i + o*.02})`;
+  el.style.filter=`blur(${(1-i)*8+o*6}px)`;
+  return op>0;
+}
+
+// ---------- background ----------
+const iso=(x,y,s,cx,cy)=>[cx+(x-y)*Math.cos(Math.PI/6)*s, cy+(x+y)*0.5*s];
+function cubeFaces(cx,cy,R,gap){
+  const c30=Math.cos(Math.PI/6);
+  const C=[cx,cy],T=[cx,cy-R],UL=[cx-R*c30,cy-R/2],UR=[cx+R*c30,cy-R/2],LL=[cx-R*c30,cy+R/2],LR=[cx+R*c30,cy+R/2],B=[cx,cy+R];
+  return [{p:[T,UR,C,UL],d:[0,-1]},{p:[UL,C,B,LL],d:[-c30,.5]},{p:[C,UR,LR,B],d:[c30,.5]}].map(f=>{
+    const mx=f.p.reduce((a,q)=>a+q[0],0)/4,my=f.p.reduce((a,q)=>a+q[1],0)/4,s=.9;
+    return f.p.map(q=>[mx+(q[0]-mx)*s+f.d[0]*gap,my+(q[1]-my)*s+f.d[1]*gap]);
+  });
+}
+function roundPoly(pts,r){
+  ctx.beginPath();
+  for(let i=0;i<pts.length;i++){
+    const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],p2=pts[(i+1)%pts.length];
+    const v1=[p0[0]-p1[0],p0[1]-p1[1]],v2=[p2[0]-p1[0],p2[1]-p1[1]];
+    const l1=Math.hypot(...v1),l2=Math.hypot(...v2);
+    const a=[p1[0]+v1[0]/l1*r,p1[1]+v1[1]/l1*r],b=[p1[0]+v2[0]/l2*r,p1[1]+v2[1]/l2*r];
+    i?ctx.lineTo(...a):ctx.moveTo(...a);ctx.quadraticCurveTo(p1[0],p1[1],...b);
+  }
+  ctx.closePath();
+}
+function glow(x,y,r,stops){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);stops.forEach(([o,c])=>g.addColorStop(o,c));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+}
+function drawBg(t){
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  // base green tide (stronger in the middle of the film)
+  const tide=.35+.65*Math.sin(Math.PI*clamp(t/DUR));
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#000306');g.addColorStop(.55,'#00141a');g.addColorStop(1,`rgba(0,${Math.round(90+60*tide)},${Math.round(70+40*tide)},1)`);
+  ctx.fillStyle=g;ctx.globalAlpha=.55+.45*tide;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  // flowing waves
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<26;i++){
+    const y0=H*(.18+i/26*.82);ctx.beginPath();
+    for(let x=0;x<=W;x+=12){const y=y0+Math.sin(x*.004+t*.9+i*.5)*26+Math.sin(x*.009-t*.45+i)*12+Math.sin(x*.0016+t*.3)*20;x?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.strokeStyle=`rgba(120,255,210,${.025+(i%3)*.02})`;ctx.lineWidth=1.2;ctx.stroke();
+  }
+  // S1: light through the seams of a dark cube
+  const s1=Math.min(eo(seg(t,0,2.2)),1-seg(t,3.4,4.4));
+  if(s1>0){
+    const cx=W/2,cy=H*.43,R=330+40*seg(t,0,4.4),gap=24+30*eio(seg(t,0,4.2));
+    ctx.globalAlpha=s1;
+    glow(cx,cy,520,[[0,'rgba(255,255,255,1)'],[.08,'rgba(220,255,245,.95)'],[.25,'rgba(125,255,214,.7)'],[.55,'rgba(0,201,154,.25)'],[1,'rgba(0,201,154,0)']]);
+    glow(cx-420,cy-300,520,[[0,'rgba(47,212,255,.55)'],[1,'rgba(47,212,255,0)']]);
+    glow(cx+440,cy-300,520,[[0,'rgba(255,207,74,.5)'],[1,'rgba(255,207,74,0)']]);
+    glow(cx+60,cy+420,520,[[0,'rgba(166,240,74,.45)'],[1,'rgba(166,240,74,0)']]);
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#030606';
+    cubeFaces(cx,cy,R,gap).forEach(f=>{roundPoly(f,26);ctx.fill();});
+    ctx.globalAlpha=1;
+  }
+  // S6/S7 bloom behind the logo
+  const b=Math.min(eo(seg(t,15.6,17)),1-seg(t,21.6,22.5));
+  if(b>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=b;
+    glow(W/2,H*.42,620,[[0,'rgba(0,201,154,.45)'],[.5,'rgba(0,201,154,.12)'],[1,'rgba(0,201,154,0)']]);ctx.globalAlpha=1;}
+  ctx.globalCompositeOperation='source-over';
+}
+
+// ---------- scenes ----------
+function render(t){
+  drawBg(t);
+  env($('s1'),t,1.1,4.2);
+  if(env($('s2'),t,4.2,7.2)){
+    $('s2b').style.opacity=eo(seg(t,4.7,5.3));
+    $('tick').style.transform=`translateX(${-(t-4.2)*160}px)`;
+  }
+  if(env($('s3'),t,7.2,10.2)){
+    [...$('s3').querySelectorAll('.words span')].forEach((s,i)=>{const k=eo(seg(t,7.3+i*.22,7.75+i*.22));s.style.opacity=k;s.style.transform=`translateY(${(1-k)*60}px) scale(${.8+.2*k})`;});
+    $('s3b').style.opacity=eo(seg(t,8.4,8.9));
+  }
+  if(env($('s4'),t,10.2,13.4)){
+    [...$('s4').querySelectorAll('.term div')].forEach((d,i)=>{const k=eo(seg(t,10.8+i*.45,11.1+i*.45));d.style.opacity=k;d.style.transform=`translateX(${(1-k)*-24}px)`;});
+  }
+  if(env($('s5'),t,13.4,16)){
+    [...$('s5').querySelectorAll('.pill')].forEach((p,i)=>{const k=eo(seg(t,14+i*.18,14.45+i*.18));p.style.opacity=k;p.style.transform=`translateY(${(1-k)*30}px)`;});
+  }
+  // S6: logo faces fly in and lock together
+  const s6=$('s6');
+  if(env(s6,t,15.8,19.6,{rise:0,scaleIn:1})){
+    const k=eio(seg(t,15.8,17));
+    const off=(1-k)*160;
+    $('fTop').setAttribute('transform',`translate(0 ${-off/6})`);
+    $('fLeft').setAttribute('transform',`translate(${-off/7} ${off/12})`);
+    $('fRight').setAttribute('transform',`translate(${off/7} ${off/12})`);
+    $('logo').style.transform=`scale(${.75+.25*eo(seg(t,15.8,17.2))}) rotate(${(1-k)*-8}deg)`;
+    $('logo').style.filter=`drop-shadow(0 30px 80px rgba(0,201,154,${.25+.35*k}))`;
+    [...$('word').children].forEach((s,i)=>{const q=eo(seg(t,16.9+i*.07,17.35+i*.07));s.style.opacity=q;s.style.transform=`translateY(${(1-q)*50}px)`;s.style.filter=`blur(${(1-q)*10}px)`;});
+    $('s6b').style.opacity=eo(seg(t,17.8,18.4));
+  }
+  // flash between logo and coming soon
+  $('flash').style.opacity=Math.max(0,.75-Math.abs(t-19.6)*3.2);
+  // S7
+  if(env($('s7'),t,19.55,22.5,{rise:0,scaleIn:1.06})){
+    const k=eo(seg(t,19.55,20.5));
+    $('soon').style.letterSpacing=`${.3-.28*k}em`;
+    $('soon').style.backgroundPosition=`${(t-19.5)*60}% 0`;
+    $('soon').style.backgroundSize='300% 100%';
+    $('url').style.opacity=eo(seg(t,20.4,21));
+  }
+  // global fade to black
+  document.body.style.opacity=1-seg(t,22.1,22.5)*1;
+}
+window.render=render;window.DUR=DUR;
+render(0);
+</script>
+</body></html>
