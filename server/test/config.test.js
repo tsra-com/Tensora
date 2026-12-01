@@ -51,3 +51,14 @@ describe("production safety", () => {
     expect(() => loadConfig({ ...base, ALLOW_EPHEMERAL_DB: "true" })).not.toThrow();
   });
 });
+
+describe("chain defaults", () => {
+  it("uses the verified Elysium USDC when none is set, and keeps an explicit one", () => {
+    const base = { NODE_ENV: "development", CHAIN_ID: "99901" };
+    expect(loadConfig(base).USDC_ADDRESS).toBe("0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65");
+    expect(loadConfig({ ...base, TREASURY_ADDRESS: "0x" + "1".repeat(40) }).depositsEnabled).toBe(true);
+    const other = "0x" + "2".repeat(40);
+    expect(loadConfig({ ...base, USDC_ADDRESS: other }).USDC_ADDRESS.toLowerCase()).toBe(other);
+    expect(loadConfig({ NODE_ENV: "development", CHAIN_ID: "999" }).USDC_ADDRESS).toBeFalsy();
+  });
+});

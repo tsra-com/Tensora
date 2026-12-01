@@ -120,6 +120,9 @@ export function loadConfig(env = process.env) {
   // PGlite keeps data in memory only: in production every restart would wipe balances and users.
   if (c.NODE_ENV === "production" && (!c.DATABASE_URL || c.DATABASE_URL.startsWith("pglite")) && env.ALLOW_EPHEMERAL_DB !== "true")
     throw new Error("DATABASE_URL is required in production (set ALLOW_EPHEMERAL_DB=true only for throwaway demos)");
+  // Elysium mainnet USDC (https://elysium.kinetiq.xyz/docs/contract-addresses). Used only when no address is set
+  // and the chain is Elysium mainnet, so the operator only has to provide TREASURY_ADDRESS.
+  if (!c.USDC_ADDRESS && c.CHAIN_ID === 99901) c.USDC_ADDRESS = "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65";
   c.admins = c.ADMIN_ADDRESSES.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   c.corsOrigins = c.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
   c.tokenLaunched = Boolean(c.TOKEN_ADDRESS);
