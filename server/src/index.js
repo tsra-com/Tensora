@@ -4,7 +4,25 @@ import { createContext } from "./context.js";
 import { createApp } from "./app.js";
 import { startJobs } from "./jobs.js";
 
-const ctx = await createContext();
+// A failed background promise should be logged, not take the whole API down.
+process.on("unhandledRejection", (err) => console.error("[unhandledRejection]", err instanceof Error ? err.stack : err));
+
+// Hosted private networks (e.g. Railway) can need a few seconds before the database answers, so retry the
+// first connection + migrations instead of crashing on the first ECONNREFUSED / ENOTFOUND.
+async function connectWithRetry(attempts = 10, delayMs = 3000) {
+  for (let i = 1; ; i++) {
+    try {
+      return await createContext();
+    } catch (err) {
+      const config = /configuration|required|must be/i.test(err.message);
+      if (config || i >= attempts) throw err;
+      console.error(`[startup] database not ready (${err.message}); retry ${i}/${attempts - 1} in ${delayMs / 1000}s`);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+}
+
+const ctx = await connectWithRetry();
 const app = createApp(ctx);
 const stopJobs = ctx.cfg.JOBS_ENABLED ? startJobs(ctx) : () => {};
 

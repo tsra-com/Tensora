@@ -16,7 +16,18 @@ export async function createDb(url = "") {
 
 async function createPg(url) {
   // Parse BIGINT (int8) as JS number is unsafe; keep as string and convert explicitly with BigInt where needed.
-  const pool = new pg.Pool({ connectionString: url, max: 10, ssl: /sslmode=require/.test(url) ? { rejectUnauthorized: false } : undefined });
+  const pool = new pg.Pool({
+    connectionString: url,
+    max: 10,
+    ssl: /sslmode=require/.test(url) ? { rejectUnauthorized: false } : undefined,
+    keepAlive: true,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+  });
+  // Hosted Postgres (Railway, Render, …) closes idle or long-lived connections. node-postgres reports that
+  // as an 'error' event on the pool; unhandled, it crashes the whole process. The pool already discards the
+  // broken client and opens a new one on the next query, so logging is all that is needed here.
+  pool.on("error", (err) => console.error(`[db] idle connection closed: ${err.message}`));
   const q = (text, params) => pool.query(text, params);
   return {
     kind: "postgres",
