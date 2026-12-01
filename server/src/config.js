@@ -95,6 +95,9 @@ export function loadConfig(env = process.env) {
     c.SESSION_SECRET = "dev-only-insecure-secret-change-me-0123456789";
   }
   if (c.SESSION_SECRET.length < 32 && c.NODE_ENV === "production") throw new Error("SESSION_SECRET must be at least 32 characters");
+  // PGlite keeps data in memory only: in production every restart would wipe balances and users.
+  if (c.NODE_ENV === "production" && (!c.DATABASE_URL || c.DATABASE_URL.startsWith("pglite")) && env.ALLOW_EPHEMERAL_DB !== "true")
+    throw new Error("DATABASE_URL is required in production (set ALLOW_EPHEMERAL_DB=true only for throwaway demos)");
   c.admins = c.ADMIN_ADDRESSES.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
   c.corsOrigins = c.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
   c.tokenLaunched = Boolean(c.TOKEN_ADDRESS);

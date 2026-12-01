@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { setup } from "./helpers.js";
+import { loadConfig } from "../src/config.js";
 
 describe("public /v1/config", () => {
   let t;
@@ -36,5 +37,17 @@ describe("SIWE nonce with address", () => {
     expect(res.status).toBe(200);
     const bad = await t.req("/v1/auth/nonce?address=0x123");
     expect(bad.status).toBe(400);
+  });
+});
+
+describe("production safety", () => {
+  const base = { NODE_ENV: "production", SESSION_SECRET: "x".repeat(40), PUBLIC_URL: "https://entertensora.com" };
+  it("refuses to start in production without a persistent database", () => {
+    expect(() => loadConfig({ ...base })).toThrow(/DATABASE_URL is required/);
+    expect(() => loadConfig({ ...base, DATABASE_URL: "pglite:" })).toThrow(/DATABASE_URL is required/);
+  });
+  it("accepts a postgres URL, or an explicit opt-in for throwaway demos", () => {
+    expect(() => loadConfig({ ...base, DATABASE_URL: "postgres://u:p@db:5432/tensora" })).not.toThrow();
+    expect(() => loadConfig({ ...base, ALLOW_EPHEMERAL_DB: "true" })).not.toThrow();
   });
 });

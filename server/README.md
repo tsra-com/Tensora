@@ -38,7 +38,7 @@ cd server
 npm install
 cp .env.example .env      # leave DATABASE_URL empty to use embedded PGlite (in-memory)
 npm run dev               # http://localhost:8787  (serves the website too)
-npm test                  # 43 tests on PGlite
+npm test                  # 45 tests on PGlite
 TEST_DATABASE_URL=postgres://user@localhost:5432/postgres npm test   # same tests on a real PostgreSQL
 npm run smoke             # against a running server (BASE_URL=...)
 ```
@@ -115,7 +115,7 @@ When building the Docker image from the website root, add a `.dockerignore` ther
 
 ## Status
 
-Works and is tested (43 tests, PGlite and real Postgres 16): SIWE auth, sessions, API keys with budgets and kill switch,
+Works and is tested (45 tests, PGlite and real Postgres 16): SIWE auth, sessions, API keys with budgets and kill switch,
 ledger invariants, USDC deposit verification, refund queue, fal.ai outputs (reserve/settle/refund), Runpod pods
 (create/start/stop/terminate, metering, empty-balance/budget/idle stop, start timeout, queued-pod cancel), x402 v2 (402 shape,
 verify/settle, replay protection), receipts with Merkle proofs, MCP over HTTP and stdio, `/v1/config`.

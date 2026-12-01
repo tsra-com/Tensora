@@ -12,7 +12,7 @@
 
 <p align="center">
   <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D20-00c99a">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-43%20passing-2fd4ff">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-45%20passing-2fd4ff">
   <img alt="Status" src="https://img.shields.io/badge/status-pre--launch-ffcf4a">
   <img alt="Token" src="https://img.shields.io/badge/%24TSRA-not%20launched-a6f04a">
 </p>
@@ -83,7 +83,7 @@ burns, Earn) is switched off and clearly labelled "launching soon".
 - MCP server over streamable HTTP (`/mcp`) and stdio
 - Receipts for every charge, sealed hourly into OpenZeppelin-compatible Merkle roots with proofs
 - Public stats endpoint powering the Analytics page
-- Dockerfile, docker-compose, migrations, 43 automated tests
+- Dockerfile, docker-compose, migrations, 45 automated tests
 
 ---
 
@@ -269,7 +269,7 @@ curl -H "Authorization: Bearer $TENSORA_KEY" https://entertensora.com/v1/models
 
 ```bash
 cd server
-npm test                                                        # 43 tests on embedded PGlite
+npm test                                                        # 45 tests on embedded PGlite
 TEST_DATABASE_URL=postgres://user@localhost:5432/postgres npm test   # same tests on a real PostgreSQL
 npm run smoke                                                   # end-to-end check against a running server
 ```
