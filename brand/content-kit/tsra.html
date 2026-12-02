@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$TSRA content kit</title>
+<link rel="icon" href="https://entertensora.com/assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000507;--card:#071513;--line:rgba(140,255,215,.14);--ink:#eaf6f2;--ink2:#93a8a2;--g1:#00c99a;--g2:#2fd4ff;--g3:#a6f04a;--g4:#ffcf4a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,system-ui,sans-serif;background:linear-gradient(180deg,#000307,#00171a 40%,#003a34 85%,#00574a);background-attachment:fixed;color:var(--ink);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 20px 80px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header img{width:40px;height:40px}
+header h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em}
+.grad{background:linear-gradient(90deg,var(--g2),var(--g1) 35%,var(--g3) 68%,var(--g4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--ink2);font-size:17px;line-height:1.6;margin:14px 0 26px;max-width:820px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:26px}
+.tip{background:rgba(3,20,17,.7);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;line-height:1.55;color:var(--ink2)}
+.tip b{color:var(--ink);display:block;margin-bottom:4px;font-size:15px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;position:sticky;top:0;padding:12px 0;background:linear-gradient(#000507ee,#000507cc);backdrop-filter:blur(8px);z-index:5}
+.bar button{font:inherit;font-size:14px;font-weight:500;color:var(--ink2);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.bar button.on{color:#00140f;background:var(--g1);border-color:var(--g1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.media{position:relative;aspect-ratio:16/9;background:#000}
+.media img,.media video{width:100%;height:100%;object-fit:cover;display:block}
+.kind{position:absolute;top:10px;left:10px;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line)}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.day{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase}
+.badge{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px}
+.badge.live{background:rgba(0,201,154,.14);color:var(--g1)}
+.badge.soon{background:rgba(255,207,74,.12);color:var(--g4)}
+.badge.pin{background:rgba(47,212,255,.12);color:var(--g2)}
+h3{font-size:19px;letter-spacing:-.01em}
+.cap{position:relative;background:#020b09;border:1px solid var(--line);border-radius:12px;padding:14px 14px 48px}
+.cap pre{white-space:pre-wrap;font:14px/1.55 Geist,system-ui,sans-serif;color:#d6ebe4}
+.cap .lbl{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--ink2);text-transform:uppercase;margin-bottom:6px}
+.reply{border-style:dashed}
+.copy{position:absolute;right:10px;bottom:10px;font:inherit;font-size:13px;font-weight:600;color:#00140f;background:var(--g1);border:0;border-radius:8px;padding:7px 12px;cursor:pointer}
+.copy.ok{background:var(--g3)}
+.foot{margin-top:auto}
+.len{font-family:'Geist Mono',monospace;font-size:12px;color:var(--ink2)}
+.dl{font-size:13px;font-weight:500;color:var(--g1);text-decoration:none;border:1px solid rgba(0,201,154,.4);border-radius:8px;padding:6px 10px}
+footer{margin-top:40px;color:var(--ink2);font-size:13px;line-height:1.6}
+</style></head><body><div class="wrap">
+<header><svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00c99a"/><stop offset=".45" stop-color="#2fd4ff"/><stop offset="1" stop-color="#a6f04a"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fd4ff"/><stop offset=".5" stop-color="#a6f04a"/><stop offset="1" stop-color="#ffcf4a"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5a4b"/><stop offset="1" stop-color="#03231e"/></linearGradient></defs><path d="M32 5 57 19.5 32 34 7 19.5z" fill="url(#a)"/><path d="M7 19.5 32 34v26L7 45.5z" fill="url(#d)"/><path d="M57 19.5 32 34v26l25-14.5z" fill="url(#b)"/><g stroke="#000507" stroke-width="1.2" opacity=".55" fill="none"><path d="M19.5 12.2 44.5 26.8M44.5 12.2 19.5 26.8"/><path d="M44.5 26.8v26M32 47l25-14.5"/></g></svg>
+<h1><span class="grad">$TSRA</span> content kit</h1></header>
+<p class="lead">20 posts about $TSRA for X: 10 images and 10 videos (1920×1080), each with a caption under 280 characters and a reply that links the GitHub repository. Post one per day, in order. The official contract on Elysium is <code style="word-break:break-all">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</code>.</p>
+<div class="tips">
+  <div class="tip"><b>1. Post</b>Attach the image or video, paste the caption, post.</div>
+  <div class="tip"><b>2. Reply</b>Open your post, tap Reply, paste the GitHub reply.</div>
+  <div class="tip"><b>3. Pin</b>Pin Day 1 now, and Day 20 at the end of the run.</div>
+  <div class="tip"><b>Honesty</b>"Live" works today. "Rolling out" is planned: say so, never promise price or profit.</div>
+</div>
+<div class="bar"><button class="on" data-f="all">All 20</button><button data-f="video">Videos</button><button data-f="image">Images</button></div>
+<div class="grid">
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t2-live-pc.mp4" poster="posters/tsra/tensora-t2-live-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 1</span><span class="badge pin">Pin to profile</span></div>
+    <h3>$TSRA is live · 10 s</h3>
+    <div class="cap"><pre>$TSRA is live on Elysium.
+
+The token of Tensora, the onchain GPU cloud.
+
+Official contract:
+0x40B64599c11e749c5Cef575e27267f1570b57Ffd
+
+Only trust this address, shown on entertensora.com and here.
+
+Not financial advice.</pre><button class="copy" data-text="$TSRA is live on Elysium.
+
+The token of Tensora, the onchain GPU cloud.
+
+Official contract:
+0x40B64599c11e749c5Cef575e27267f1570b57Ffd
+
+Only trust this address, shown on entertensora.com and here.
+
+Not financial advice.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">219/280</span><a class="dl" href="../video/social/out/tsra/tensora-t2-live-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/02-official-ca.jpg" alt="Official contract address" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 2</span><span class="badge live">Live</span></div>
+    <h3>Official contract address</h3>
+    <div class="cap"><pre>The only official $TSRA:
+
+0x40B64599c11e749c5Cef575e27267f1570b57Ffd
+Network: Elysium (Hyperliquid L2)
+
+Match it with entertensora.com, character by character. Any other address is not ours.</pre><button class="copy" data-text="The only official $TSRA:
+
+0x40B64599c11e749c5Cef575e27267f1570b57Ffd
+Network: Elysium (Hyperliquid L2)
+
+Match it with entertensora.com, character by character. Any other address is not ours.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">190/280</span><a class="dl" href="../images/out/tsra/02-official-ca.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/01-tsra-intro.jpg" alt="Meet $TSRA" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 3</span><span class="badge live">Live</span></div>
+    <h3>Meet $TSRA</h3>
+    <div class="cap"><pre>Meet $TSRA, the token of the onchain GPU cloud.
+
+Tensora lets people and AI agents rent GPUs by the second and pay for AI outputs per use, with a wallet as the account.
+
+$TSRA connects to that, and we&#x27;ll ship it in steps.</pre><button class="copy" data-text="Meet $TSRA, the token of the onchain GPU cloud.
+
+Tensora lets people and AI agents rent GPUs by the second and pay for AI outputs per use, with a wallet as the account.
+
+$TSRA connects to that, and we&#x27;ll ship it in steps.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">221/280</span><a class="dl" href="../images/out/tsra/01-tsra-intro.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t1-sting-pc.mp4" poster="posters/tsra/tensora-t1-sting-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 4</span><span class="badge live">Live</span></div>
+    <h3>$TSRA sting · 7 s</h3>
+    <div class="cap"><pre>$TSRA.
+
+The token of Tensora.
+
+entertensora.com</pre><button class="copy" data-text="$TSRA.
+
+The token of Tensora.
+
+entertensora.com">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">47/280</span><a class="dl" href="../video/social/out/tsra/tensora-t1-sting-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/03-three-uses.jpg" alt="Three uses" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 5</span><span class="badge soon">Rolling out</span></div>
+    <h3>Three uses</h3>
+    <div class="cap"><pre>What $TSRA is for:
+
+01 Pay for compute: top up credits with $TSRA
+02 Burn on use: $TSRA behind used credits is burned
+03 Holder perks: discounts and free daily outputs
+
+All three are rolling out. We&#x27;ll announce each one as it ships.</pre><button class="copy" data-text="What $TSRA is for:
+
+01 Pay for compute: top up credits with $TSRA
+02 Burn on use: $TSRA behind used credits is burned
+03 Holder perks: discounts and free daily outputs
+
+All three are rolling out. We&#x27;ll announce each one as it ships.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">232/280</span><a class="dl" href="../images/out/tsra/03-three-uses.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t6-three-uses-pc.mp4" poster="posters/tsra/tensora-t6-three-uses-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 6</span><span class="badge soon">Rolling out</span></div>
+    <h3>Three uses · 20 s</h3>
+    <div class="cap"><pre>Pay. Burn. Perks.
+
+Three things $TSRA is built to do on Tensora, rolling out one by one:
+
+→ Pay for GPUs and AI models
+→ Burn the $TSRA behind used credits
+→ Unlock holder discounts and free outputs</pre><button class="copy" data-text="Pay. Burn. Perks.
+
+Three things $TSRA is built to do on Tensora, rolling out one by one:
+
+→ Pay for GPUs and AI models
+→ Burn the $TSRA behind used credits
+→ Unlock holder discounts and free outputs">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">198/280</span><a class="dl" href="../video/social/out/tsra/tensora-t6-three-uses-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/04-pay-with-tsra.jpg" alt="Pay with $TSRA" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 7</span><span class="badge soon">Rolling out</span></div>
+    <h3>Pay with $TSRA</h3>
+    <div class="cap"><pre>From token to compute.
+
+Your wallet → $TSRA → credits → GPUs and AI models.
+
+USDC and HYPE top ups are live today. Paying with $TSRA is the next payment option, rolling out soon.</pre><button class="copy" data-text="From token to compute.
+
+Your wallet → $TSRA → credits → GPUs and AI models.
+
+USDC and HYPE top ups are live today. Paying with $TSRA is the next payment option, rolling out soon.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">178/280</span><a class="dl" href="../images/out/tsra/04-pay-with-tsra.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t3-pay-pc.mp4" poster="posters/tsra/tensora-t3-pay-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 8</span><span class="badge soon">Rolling out</span></div>
+    <h3>Pay with $TSRA · 12 s</h3>
+    <div class="cap"><pre>One more way to top up.
+
+Soon you&#x27;ll be able to buy Tensora credits with $TSRA, right next to USDC and HYPE, and spend them on GPUs, AI models and agents.
+
+Rolling out.</pre><button class="copy" data-text="One more way to top up.
+
+Soon you&#x27;ll be able to buy Tensora credits with $TSRA, right next to USDC and HYPE, and spend them on GPUs, AI models and agents.
+
+Rolling out.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">168/280</span><a class="dl" href="../video/social/out/tsra/tensora-t3-pay-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/05-burn.jpg" alt="Burned on use" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 9</span><span class="badge soon">Rolling out</span></div>
+    <h3>Burned on use</h3>
+    <div class="cap"><pre>Used credits, burned $TSRA.
+
+When credits bought with $TSRA are used, the $TSRA behind them goes to the dead address, in a public transaction anyone can check.
+
+Planned, and we&#x27;ll publish the schedule before it starts.</pre><button class="copy" data-text="Used credits, burned $TSRA.
+
+When credits bought with $TSRA are used, the $TSRA behind them goes to the dead address, in a public transaction anyone can check.
+
+Planned, and we&#x27;ll publish the schedule before it starts.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">218/280</span><a class="dl" href="../images/out/tsra/05-burn.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t4-burn-pc.mp4" poster="posters/tsra/tensora-t4-burn-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 10</span><span class="badge soon">Rolling out</span></div>
+    <h3>Burn · 15 s</h3>
+    <div class="cap"><pre>Every credit bought with $TSRA and spent on compute means $TSRA sent to the dead address.
+
+Burns will run on a published schedule, each one an onchain transaction you can verify.
+
+Planned.</pre><button class="copy" data-text="Every credit bought with $TSRA and spent on compute means $TSRA sent to the dead address.
+
+Burns will run on a published schedule, each one an onchain transaction you can verify.
+
+Planned.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">188/280</span><a class="dl" href="../video/social/out/tsra/tensora-t4-burn-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/06-holder-perks.jpg" alt="Holder perks" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 11</span><span class="badge soon">Rolling out</span></div>
+    <h3>Holder perks</h3>
+    <div class="cap"><pre>Hold $TSRA. Make more for less.
+
+Planned perks for holders on Tensora:
+→ Lower prices on outputs and GPU time
+→ A free daily allowance in the Playground
+
+Thresholds will be published before perks go live.</pre><button class="copy" data-text="Hold $TSRA. Make more for less.
+
+Planned perks for holders on Tensora:
+→ Lower prices on outputs and GPU time
+→ A free daily allowance in the Playground
+
+Thresholds will be published before perks go live.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">204/280</span><a class="dl" href="../images/out/tsra/06-holder-perks.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t5-perks-pc.mp4" poster="posters/tsra/tensora-t5-perks-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 12</span><span class="badge soon">Rolling out</span></div>
+    <h3>Holder perks · 18 s</h3>
+    <div class="cap"><pre>Perks for $TSRA holders are on the way:
+
+→ Discounts on GPUs and AI outputs
+→ Free daily images and clips in the Playground
+
+Planned. Thresholds and details come before launch.</pre><button class="copy" data-text="Perks for $TSRA holders are on the way:
+
+→ Discounts on GPUs and AI outputs
+→ Free daily images and clips in the Playground
+
+Planned. Thresholds and details come before launch.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">176/280</span><a class="dl" href="../video/social/out/tsra/tensora-t5-perks-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/07-anti-scam.jpg" alt="Fakes will copy the name" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 13</span><span class="badge live">Live</span></div>
+    <h3>Fakes will copy the name</h3>
+    <div class="cap"><pre>Fakes will copy the name.
+
+Anyone can deploy a token called TSRA. Only one is ours:
+0x40B64599c11e749c5Cef575e27267f1570b57Ffd
+
+Official sources: entertensora.com and @entertensora. We never DM first.</pre><button class="copy" data-text="Fakes will copy the name.
+
+Anyone can deploy a token called TSRA. Only one is ours:
+0x40B64599c11e749c5Cef575e27267f1570b57Ffd
+
+Official sources: entertensora.com and @entertensora. We never DM first.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">200/280</span><a class="dl" href="../images/out/tsra/07-anti-scam.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t7-anti-scam-pc.mp4" poster="posters/tsra/tensora-t7-anti-scam-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 14</span><span class="badge live">Live</span></div>
+    <h3>Stay safe · 24 s</h3>
+    <div class="cap"><pre>Stay safe with $TSRA:
+
+→ One official address, on entertensora.com and @entertensora
+→ We never DM you first
+→ We never ask for your seed phrase
+→ Check the address character by character, not just the first and last few</pre><button class="copy" data-text="Stay safe with $TSRA:
+
+→ One official address, on entertensora.com and @entertensora
+→ We never DM you first
+→ We never ask for your seed phrase
+→ Check the address character by character, not just the first and last few">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">220/280</span><a class="dl" href="../video/social/out/tsra/tensora-t7-anti-scam-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/08-where-tsra-fits.jpg" alt="Where $TSRA fits" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 15</span><span class="badge soon">Rolling out</span></div>
+    <h3>Where $TSRA fits</h3>
+    <div class="cap"><pre>One token inside the Tensora stack.
+
+Your wallet signs in, Tensora keeps credits and hourly receipts, and GPUs and models run behind it.
+
+$TSRA plugs in as payment, burn and perks, rolling out step by step.</pre><button class="copy" data-text="One token inside the Tensora stack.
+
+Your wallet signs in, Tensora keeps credits and hourly receipts, and GPUs and models run behind it.
+
+$TSRA plugs in as payment, burn and perks, rolling out step by step.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">206/280</span><a class="dl" href="../images/out/tsra/08-where-tsra-fits.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t8-explainer-pc.mp4" poster="posters/tsra/tensora-t8-explainer-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 16</span><span class="badge soon">Rolling out</span></div>
+    <h3>Explainer · 28 s</h3>
+    <div class="cap"><pre>How $TSRA fits into Tensora, in 28 seconds.
+
+Live today: wallet sign-in, USDC and HYPE top ups, hourly receipts.
+Rolling out: pay with $TSRA, burns, holder perks.
+
+Not financial advice.</pre><button class="copy" data-text="How $TSRA fits into Tensora, in 28 seconds.
+
+Live today: wallet sign-in, USDC and HYPE top ups, hourly receipts.
+Rolling out: pay with $TSRA, burns, holder perks.
+
+Not financial advice.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">185/280</span><a class="dl" href="../video/social/out/tsra/tensora-t8-explainer-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/09-token-roadmap.jpg" alt="Token roadmap" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 17</span><span class="badge live">Live</span></div>
+    <h3>Token roadmap</h3>
+    <div class="cap"><pre>Shipped in order:
+
+Now: $TSRA live, contract published, USDC and HYPE top ups on Tensora
+Next: pay for credits with $TSRA, burns of used $TSRA
+Then: holder discounts and free daily outputs</pre><button class="copy" data-text="Shipped in order:
+
+Now: $TSRA live, contract published, USDC and HYPE top ups on Tensora
+Next: pay for credits with $TSRA, burns of used $TSRA
+Then: holder discounts and free daily outputs">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">188/280</span><a class="dl" href="../images/out/tsra/09-token-roadmap.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t9-roadmap-pc.mp4" poster="posters/tsra/tensora-t9-roadmap-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 18</span><span class="badge soon">Rolling out</span></div>
+    <h3>Roadmap · 32 s</h3>
+    <div class="cap"><pre>The $TSRA roadmap:
+
+Now → token live, contract on entertensora.com
+Next → pay with $TSRA, burns
+Then → holder perks
+
+GPU rental, AI models and agents land on Tensora along the way.</pre><button class="copy" data-text="The $TSRA roadmap:
+
+Now → token live, contract on entertensora.com
+Next → pay with $TSRA, burns
+Then → holder perks
+
+GPU rental, AI models and agents land on Tensora along the way.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">180/280</span><a class="dl" href="../video/social/out/tsra/tensora-t9-roadmap-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+<article class="post" data-kind="image">
+  <div class="media"><img src="../images/out/tsra/10-safety-rules.jpg" alt="Three rules" loading="lazy"><span class="kind">▣ Image</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 19</span><span class="badge live">Live</span></div>
+    <h3>Three rules</h3>
+    <div class="cap"><pre>Keep your $TSRA safe:
+
+01 We never DM first.
+02 Never share your seed phrase. No one from Tensora will ever ask.
+03 One official contract address, on entertensora.com and @entertensora.</pre><button class="copy" data-text="Keep your $TSRA safe:
+
+01 We never DM first.
+02 Never share your seed phrase. No one from Tensora will ever ask.
+03 One official contract address, on entertensora.com and @entertensora.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">185/280</span><a class="dl" href="../images/out/tsra/10-safety-rules.jpg" target="_blank" rel="noopener">Download image</a></div>
+  </div>
+</article>
+<article class="post" data-kind="video">
+  <div class="media"><video src="../video/social/out/tsra/tensora-t10-story-pc.mp4" poster="posters/tsra/tensora-t10-story-pc.jpg" controls preload="none" playsinline></video><span class="kind">▶ Video</span></div>
+  <div class="body">
+    <div class="row"><span class="day">Day 20</span><span class="badge pin">Pin to profile</span></div>
+    <h3>The $TSRA story · 40 s</h3>
+    <div class="cap"><pre>The $TSRA story.
+
+Tensora is the onchain GPU cloud: your wallet is your account, compute is billed by the second, outputs by the use.
+
+$TSRA is its token, live on Elysium, with payments, burns and perks rolling out.
+
+Not financial advice.</pre><button class="copy" data-text="The $TSRA story.
+
+Tensora is the onchain GPU cloud: your wallet is your account, compute is billed by the second, outputs by the use.
+
+$TSRA is its token, live on Elysium, with payments, burns and perks rolling out.
+
+Not financial advice.">Copy caption</button></div>
+    <div class="cap reply"><div class="lbl">Reply with</div><pre>Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora</pre><button class="copy" data-text="Tensora is built in the open. Read the code, the docs and the roadmap:
+
+github.com/tsra-com/Tensora">Copy reply</button></div>
+    <div class="row foot"><span class="len">238/280</span><a class="dl" href="../video/social/out/tsra/tensora-t10-story-pc.mp4" target="_blank" rel="noopener">Download video</a></div>
+  </div>
+</article>
+</div>
+<footer>Not financial advice. $TSRA is a utility token with no promise of value. Music is synthesized for Tensora. Files live in <code>brand/images/out/tsra</code> and <code>brand/video/social/out/tsra</code> of the repository.</footer>
+</div>
+<script>
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  const t = b.dataset.text; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  const was = b.textContent; b.textContent = ok ? "Copied" : "Copy failed"; b.classList.toggle("ok", ok); setTimeout(() => { b.textContent = was; b.classList.remove("ok"); }, 1400);
+});
+document.querySelectorAll(".bar button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".bar button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".post").forEach(p => p.style.display = b.dataset.f === "all" || p.dataset.kind === b.dataset.f ? "" : "none");
+});
+</script></body></html>
