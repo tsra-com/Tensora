@@ -84,9 +84,9 @@ function render(t) {
     $("fill").style.height = Math.max(0, Math.min(1, (t - T[0]) / (T[6] - T[0]))) * 92 + "%";
     for (let i = 0; i < 6; i++) show("v" + i, t, T[i], T[i + 1]);
     $("sig").style.color = t > T[0] + 2.2 ? "#00c99a" : ""; $("sig").textContent = t > T[0] + 2.2 ? "✓ SIGNED IN" : "SIGNING IN · FREE, NO GAS";
-    const h = 10 * eo(seg(t, T[1] + .3, T[1] + 1)); $("hyp").textContent = h.toFixed(1) + " HYPE";
+    const h = 0.077 * eo(seg(t, T[1] + .3, T[1] + 1)); $("hyp").textContent = h.toFixed(3) + " HYPE";
     const cf = Math.min(3, Math.floor(seg(t, T[1] + 1.2, T[1] + 2.8) * 3.99)); $("conf").textContent = cf >= 3 ? "VERIFIED ONCHAIN" : `CONFIRMATIONS ${cf}/3`; $("cbar").style.width = cf / 3 * 100 + "%";
-    $("cred").textContent = t > T[1] + 2.9 ? (14.4 * eio(seg(t, T[1] + 2.9, T[1] + 3.8))).toFixed(4) : "0.0000";
+    $("cred").textContent = t > T[1] + 2.9 ? (7.232 * eio(seg(t, T[1] + 2.9, T[1] + 3.8))).toFixed(4) : "0.0000";
     typeText($("pr"), "a cube of light over a quiet harbor, dawn", t, T[2] + .2, 34);
     gcs.forEach((c, i) => art(c, i, t, eo(seg(t, T[2] + 1.6 + i * .35, T[2] + 2.4 + i * .35))));
     const secs = Math.floor(eio(seg(t, T[3] + .3, T[3] + 3.8)) * 9612); $("el").textContent = [secs / 3600, secs % 3600 / 60, secs % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":"); $("fbar").style.width = seg(t, T[3] + .3, T[3] + 3.8) * 100 + "%";
