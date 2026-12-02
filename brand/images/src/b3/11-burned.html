@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../video/social/kit.css"><link rel="stylesheet" href="../common.css">
+<style>
+.mono{font-family:'Geist Mono',monospace}
+.disc{position:absolute;left:120px;right:120px;bottom:18px;z-index:5;text-align:center;font-size:17px;color:#8fa9a2;letter-spacing:.02em}
+.ex{display:inline-flex;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,207,74,.45);color:#ffcf4a;background:rgba(255,207,74,.08)}
+.cmp,.gl,.mf,.g,.qa,.rd,.ew,.ae{margin-top:auto!important;margin-bottom:auto}
+
+.hero{display:flex;align-items:center;gap:90px;margin-top:auto;margin-bottom:auto}
+.l{flex:1}
+.top{display:flex;align-items:center;gap:18px}
+.fire{display:inline-flex;align-items:center;gap:10px;font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.16em;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,138,92,.55);background:rgba(255,138,92,.1);color:#ff9a6b;text-transform:uppercase}
+.fire i{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 14px currentColor}
+.pct{font-size:300px;font-weight:800;letter-spacing:-.06em;line-height:.9;margin-top:26px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(100deg,#ffd36b 0%,#ff8a5c 38%,#00c99a 78%,#2fd4ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 20px 60px rgba(255,120,80,.25))}
+.lbl{font-size:92px;font-weight:750;letter-spacing:-.035em;line-height:1;margin-top:6px}
+.lbl span{color:#ff9a6b}
+.sub{font-size:28px;color:#a9bfb8;margin-top:26px;line-height:1.45;max-width:780px}
+.r{width:640px;padding:40px 44px}
+.k{font-family:'Geist Mono',monospace;font-size:19px;letter-spacing:.2em;color:#7fa69b}
+.v{font-size:52px;font-weight:700;letter-spacing:-.03em;margin-top:8px;font-variant-numeric:tabular-nums}
+.v small{font-size:24px;color:#93a8a2;font-weight:500}
+.row+.row{margin-top:26px;padding-top:26px;border-top:1px solid rgba(140,255,215,.1)}
+.meter{height:26px;border-radius:14px;background:rgba(255,255,255,.07);margin-top:16px;overflow:hidden;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:14px;background:linear-gradient(90deg,#ffd36b,#ff8a5c);box-shadow:0 0 24px rgba(255,138,92,.7)}
+.addr{font-family:'Geist Mono',monospace;font-size:21px;color:#dfeee9;margin-top:10px;word-break:break-all;line-height:1.4}
+
+</style></head><body>
+<div class="page">
+<div class="hero">
+  <div class="l">
+    <div class="top"><div class="kick">$TSRA · Onchain</div><span class="fire"><i></i>Burned</span></div>
+    <div class="pct">3.24%</div>
+    <div class="lbl">of <span class="grad">$TSRA</span> <span>burned.</span></div>
+    <div class="sub">Sent to the dead address, where no one holds the key. Gone for good, and anyone can check it onchain.</div>
+  </div>
+  <div class="box r">
+    <div class="row"><div class="k">BURNED</div><div class="v">32,443,514 <small>TSRA</small></div>
+      <div class="meter"><i style="width:3.24%"></i></div></div>
+    <div class="row"><div class="k">TOTAL SUPPLY</div><div class="v">1,000,000,000 <small>TSRA</small></div></div>
+    <div class="row"><div class="k">BURN ADDRESS</div><div class="addr">0x000000000000000000000000000000000000dEaD</div>
+      <div class="k" style="margin-top:18px">OFFICIAL CONTRACT · ELYSIUM</div><div class="addr">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div></div>
+    <div class="row"><div class="k">SNAPSHOT · DEC 2, 2026</div></div>
+  </div>
+</div>
+</div>
+<div class="brandbar" style="bottom:58px"><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+<div class="disc">Not financial advice. $TSRA is a utility token; no promise of value.</div>
+<div id="vig"></div><div id="grain"></div>
+<script src="../../../video/social/kit.js"></script>
+<script>setupBg(71); drawBg(3.1,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; window.READY=1;</script>
+</body></html>
