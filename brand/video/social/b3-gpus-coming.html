@@ -38,10 +38,10 @@ function render(t) {
       el.style.transform = `translateY(${vis ? (1 - eo(clamp(k * 3))) * 80 : 0}px)`; });
     $("vram").textContent = G[cur][1];
   }
-  if (env($("s2"), t, 4.5, 8.9)) stagger(document.querySelectorAll(".b3g-f"), t, 5.0, .35, .45, 30);
-  env($("s3"), t, 8.8, 10.7);
-  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 10.65) * 3);
-  endCard(t, 10.6, 13);
+  if (env($("s2"), t, 4.5, 8.4)) stagger(document.querySelectorAll(".b3g-f"), t, 5.0, .35, .45, 30);
+  env($("s3"), t, 8.3, 10.1);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 10.05) * 3);
+  endCard(t, 10.0, 13);
   document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 12.75, 13));
 }
 render(0);
