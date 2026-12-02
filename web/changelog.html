@@ -35,6 +35,7 @@
   .tl-item[hidden],.notes li[hidden]{display:none}
   .aside{position:sticky;top:96px;display:flex;flex-direction:column;gap:10px}
   @media(max-width:900px){.cl{grid-template-columns:1fr}.aside{position:static}}
+.tl-item li,.tl-item p{overflow-wrap:anywhere}
 </style>
 </head>
 <body data-page="changelog">
@@ -78,6 +79,7 @@
   const { $, $$, reveal, CONFIG } = V;
   const T = CONFIG.TICKER;
   const R = [
+    ["0.4.0", "Dec 2, 2026", "$TSRA contract published", [["added", "The official $TSRA contract on Elysium (chain 99901) is 0x40B64599c11e749c5Cef575e27267f1570b57Ffd. It is shown on the landing page, in the docs and in the FAQ."], ["improved", "Token copy across the site now says what is live (the token) and what is rolling out (paying with $TSRA, burns, holder perks)."]]],
     ["0.3.0", "Dec 2, 2026", "HYPE deposits, uploads and Serverless", [["added", "Pay with HYPE on Elysium. The transfer is checked onchain and priced with the Hyperliquid mid price minus a 2% haircut; the price used is saved with the deposit."], ["added", "3D from your own image: upload a PNG, JPEG or WebP (up to 10 MB) instead of pasting a link."], ["added", "Serverless endpoints on Runpod Serverless: deploy a Hugging Face model with the vLLM worker or your own worker image, scale to zero, pay per execution second, with a receipt per job."], ["improved", "Roadmap, changelog, docs and blog now describe only what is running, and mark what needs a provider to be connected."], ["fixed", "Removed claims about features that did not exist yet, such as a coding-agent skill, kHYPE and UBTC payments, and token burns."]]],
     ["0.2.1", "Dec 2, 2026", "Production hardening", [["fixed", "The server no longer crashes when the hosted database closes an idle connection."], ["improved", "The first database connection is retried for about 30 seconds while the private network comes up."], ["improved", "The server refuses to start in production without a persistent database, so balances cannot be lost on restart."], ["added", "One-click deploy settings for Railway, served at entertensora.com."]]],
     ["0.2.0", "Dec 1, 2026", "Live backend", [["added", "Wallet sign-in with Sign-In With Ethereum and httpOnly sessions."], ["added", "Double-entry credits ledger: balances cannot go negative and every charge is idempotent."], ["added", "USDC deposits on Elysium, verified onchain, and refund requests reviewed by the team."], ["added", "Outputs through fal.ai: credits are held first, charged on success and released on failure."], ["added", "GPU rental through Runpod with per-second billing, idle stop, empty-balance stop and no charge if a pod never starts."], ["added", "API keys with daily and total caps and a kill switch, an MCP server, and x402 pay-per-request on HyperEVM."], ["added", "Receipts for every charge, sealed hourly into Merkle roots, and public stats from live data."], ["improved", "Every page now shows live data when the backend is reachable and falls back to a labelled demo otherwise."]]],

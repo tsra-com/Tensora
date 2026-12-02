@@ -15,8 +15,9 @@ const when = iso => iso ? new Date(iso).toLocaleString(undefined, { month: "shor
 const svg = V.svg, api = V.api;
 const T = V.CONFIG.TICKER;
 const ZERO_CA = /^0x0{40}$/i;
-const SOON = `Launching soon — the $${T} contract address is not published yet.`;
-const tokenLaunched = () => V.live ? !!(V.config && V.config.token && V.config.token.launched) : !ZERO_CA.test(V.CONFIG.CONTRACT || "");
+const SOON = `Rolling out — paying with $${T} is not switched on yet.`;
+// The contract is public (V.CONFIG.CONTRACT); the server flag only adds its own copy of the address.
+const tokenLaunched = () => !ZERO_CA.test(V.CONFIG.CONTRACT || "") || !!(V.live && V.config && V.config.token && V.config.token.launched);
 
 /* ---------- token placeholders (both modes) ---------- */
 function tokenNotice() {
@@ -572,7 +573,7 @@ R.analytics = async () => {
       <div class="stat"><div class="k">Outputs made</div><div class="v">${V.fmt(totalOut, 0)}</div><div class="d">Images, video, voice, and 3D</div></div>
       <div class="stat"><div class="k">Wallets</div><div class="v">${V.fmt(s.wallets, 0)}</div><div class="d">Signed in at least once</div></div>
       <div class="stat"><div class="k">Deposits</div><div class="v">${V.fmt(s.deposits.count, 0)}</div><div class="d">${esc(s.deposits.credits)} credits bought</div></div>
-      <div class="stat"><div class="k">$${esc(T)} burned</div><div class="v" style="font-size:18px">${tokenLaunched() ? "Coming later" : "Not launched"}</div><div class="d">${tokenLaunched() ? "Onchain burns ship with the contracts" : esc(SOON)}</div></div>
+      <div class="stat"><div class="k">$${esc(T)} burned</div><div class="v" style="font-size:18px">${tokenLaunched() ? "Rolling out" : "Not launched"}</div><div class="d">${tokenLaunched() ? "Burns start with paying in $" + esc(T) : esc(SOON)}</div></div>
     </div>
     <div class="g2 mt">
       <div class="card rv"><h3>Receipts per hour</h3><div id="l-ch"></div></div>

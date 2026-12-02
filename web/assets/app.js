@@ -9,7 +9,8 @@ const CONFIG = {
   NAME: "Tensora",
   NAME_UP: "TENSORA",
   TICKER: "TSRA",
-  CONTRACT: "0x0000000000000000000000000000000000000000",
+  CONTRACT: "0x40B64599c11e749c5Cef575e27267f1570b57Ffd", // $TSRA on Elysium (chain 99901), verified onchain
+  CONTRACT_EXPLORER: "https://elysium.kinetiq.xyz/explorer/address/0x40B64599c11e749c5Cef575e27267f1570b57Ffd",
   CHAIN: "Hyperliquid",
   BUILT_ON: "Elysium",
   SUPPORT_EMAIL: "support@entertensora.com",
@@ -54,7 +55,7 @@ const NAV = [
   ["GPUs", [["marketplace.html","Marketplace","Every GPU and its hourly rate"],["instances.html","My instances","What is running for you now"],["serverless.html","Serverless","Your own model behind one endpoint"],["ssh-keys.html","SSH keys","Keys for your next instance"]]],
   ["Account", [["overview.html","Overview","Balance and spend at a glance"],["billing.html","Billing","Credits, deposits, and charges"],["api.html","API & x402","Keys, and how agents pay"],["settings.html","Settings","Your wallet and your limits"]]]
 ];
-const NAV_FLAT = [["index.html#agents","Agents"],["index.html#earn","Earn"],["index.html#token","$" + CONFIG.TICKER],["blog.html","Blog"],["docs.html","Docs"],["roadmap.html","Roadmap"],["changelog.html","Changelog"],["analytics.html","Analytics"]];
+const NAV_FLAT = [["index.html#agents","Agents"],["index.html#token","$" + CONFIG.TICKER],["blog.html","Blog"],["docs.html","Docs"],["roadmap.html","Roadmap"],["changelog.html","Changelog"],["analytics.html","Analytics"]];
 const SIDE = [
   ["Account", [["overview.html","Overview","i-grid"],["billing.html","Billing","i-card"],["api.html","API & x402","i-key"],["settings.html","Settings","i-gear"]]],
   ["GPUs", [["marketplace.html","Marketplace","i-gpu"],["instances.html","My instances","i-server"],["serverless.html","Serverless","i-layers"],["ssh-keys.html","SSH keys","i-terminal"]]],
@@ -180,7 +181,7 @@ if (footSlot) {
       <div class="fbrand"><a href="index.html" class="fbrand-mark"><svg><use href="#logo"/></svg><span>${CONFIG.NAME_UP}</span></a><p>The onchain GPU cloud for people and agents.</p></div>
       <div><h5>Models</h5><a href="catalog.html">Catalog</a><a href="playground.html">Playground</a><a href="3d.html">3D</a><a href="outputs.html">Outputs</a></div>
       <div><h5>GPUs</h5><a href="marketplace.html">Marketplace</a><a href="instances.html">My instances</a><a href="serverless.html">Serverless</a><a href="ssh-keys.html">SSH keys</a></div>
-      <div><h5>${CONFIG.NAME}</h5><a href="index.html#agents">Agents</a><a href="index.html#earn">Earn</a><a href="index.html#token">$${CONFIG.TICKER}</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
+      <div><h5>${CONFIG.NAME}</h5><a href="index.html#agents">Agents</a><a href="index.html#token">$${CONFIG.TICKER}</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
       <div><h5>Built on</h5><a href="${CONFIG.links.hyperliquid}" target="_blank" rel="noopener">Hyperliquid</a><a href="${CONFIG.links.elysium}">Elysium</a><a href="${CONFIG.links.x402}" target="_blank" rel="noopener">x402</a><a href="${CONFIG.links.x}" target="_blank" rel="noopener">X / Twitter</a><a href="${CONFIG.links.github}" target="_blank" rel="noopener">GitHub</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
     </div>
     <div class="fbot"><span>© 2026 ${CONFIG.NAME}</span><span>Built on ${CONFIG.BUILT_ON} · Settled on ${CONFIG.CHAIN}</span></div>
@@ -522,7 +523,7 @@ const ANSWERS = [
   [/gpu|rent|instance|ssh|jupyter/i, `Pick a GPU in the <a href="marketplace.html">Marketplace</a>. Every instance has SSH and Jupyter and is billed per second.`],
   [/agent|x402|mcp|api/i, `Agents can pay per request with x402 or connect once over MCP. Keys live in <a href="api.html">API &amp; x402</a>.`],
   [/refund|fail/i, `If a GPU does not start within 10 minutes you are not charged for it. Unused credits can be refunded from Billing.`],
-  [/token|contract|burn|earn/i, `$${CONFIG.TICKER} has not launched and no contract address is published. Burns and Earn are planned for after launch. See <a href="docs.html#token">Docs → $TSRA token</a>.`]
+  [/token|contract|burn|tsra|\bca\b/i, `The official $${CONFIG.TICKER} contract on Elysium is <code style="word-break:break-all">${CONFIG.CONTRACT}</code>. Only trust the address shown on entertensora.com. Paying with $${CONFIG.TICKER}, burns and holder perks are rolling out. See <a href="docs.html#token">Docs → $TSRA token</a>.`]
 ];
 document.addEventListener("click", e => {
   if (e.target.closest("#supportBtn")) $("#chat").classList.toggle("open");

@@ -19,7 +19,7 @@ window.TENSORA_POSTS = [
 <h2>What works today</h2>
 <ul><li>Sign in with your wallet, and top up with USDC or HYPE on Elysium.</li><li>Outputs, GPU rental and Serverless, each turned on as soon as its provider key is connected on the server.</li><li>A receipt for every charge and deposit, sealed every hour into a Merkle root you can verify.</li><li>A REST API, an MCP server and x402 pay-per-request.</li></ul>
 <h2>What is not live yet</h2>
-<ul><li>The $TSRA token has not launched. Paying with it, burns and Earn are planned for after launch.</li><li>kHYPE and UBTC payments, and posting receipt roots onchain, are next on the <a href="roadmap.html">roadmap</a>.</li></ul>
+<ul><li>$TSRA is live on Elysium; paying with it, burns and holder perks are rolling out.</li><li>kHYPE and UBTC payments, and posting receipt roots onchain, are next on the <a href="roadmap.html">roadmap</a>.</li></ul>
 <p>Connect a wallet, top up a few credits, and try it. We would love to hear what you build.</p>`
 },
 {
@@ -68,16 +68,16 @@ window.TENSORA_POSTS = [
 <p>Your balance needs to cover about 10 minutes at the GPU's rate to start an instance. Add your SSH public key first, and keep important data outside the instance: its disk is wiped when the rental ends.</p>`
 },
 {
-  slug: "token-plans", title: "Where $TSRA fits, and what is not live yet",
+  slug: "token-plans", title: "Where $TSRA fits, and what is live",
   tag: "Token", date: "2026-12-02", read: 4, author: "Tensora Team",
-  excerpt: "$TSRA has not launched. Here is what we plan to connect it to, and the rules we will follow before any of it goes live.",
+  excerpt: "$TSRA is live on Elysium. Here is the official address, what we plan to connect it to, and the rules we follow.",
   body: `
-<p>We get asked about $TSRA a lot, so here is a straight answer: <strong>$TSRA has not launched, and no contract address has been published.</strong> Any address you see elsewhere is not ours. When it launches, the address will appear on entertensora.com and in the docs.</p>
+<p>We get asked about $TSRA a lot, so here is a straight answer: <strong>$TSRA is live on Elysium, and the official contract is <code style="word-break:break-all">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</code>.</strong> Any other address is not ours. The address always appears on entertensora.com and in the docs.</p>
 <h2>What works without the token</h2>
 <p>Everything you need to use Tensora works today without $TSRA: top up with USDC or HYPE, make outputs, rent GPUs, run Serverless endpoints, and use the API, MCP and x402.</p>
 <h2>What we plan to connect it to</h2>
-<ul><li><strong>Pay with $TSRA.</strong> Buy credits with the token.</li><li><strong>Burns.</strong> Burn the tokens behind credits that have been used, on a published schedule.</li><li><strong>Earn.</strong> Share HYPE with holders, split by holdings.</li><li><strong>Free daily outputs</strong> for holders in the Playground.</li></ul>
-<p>These are plans, not promises of value. None of them is live, and the server keeps every token feature switched off until the contract address is set.</p>
+<ul><li><strong>Pay with $TSRA.</strong> Buy credits with the token.</li><li><strong>Burns.</strong> Burn the tokens behind credits that have been used, on a published schedule.</li><li><strong>Free daily outputs</strong> for holders in the Playground.</li></ul>
+<p>These are plans, not promises of value. None of them is switched on yet; we will announce each one when it ships.</p>
 <h2>Our rules before anything goes live</h2>
 <ul><li>Exact amounts, schedules and addresses are published in the docs and changelog first.</li><li>Every burn or payout will be listed with its transaction.</li><li>Contracts that hold funds are reviewed before launch.</li></ul>
 <p>Holding a token is risky and $TSRA is not an investment product. Use Tensora for its compute, and judge the token on what is actually shipped.</p>`

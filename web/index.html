@@ -465,7 +465,6 @@ footer{padding:60px 0 30px}
         <a href="settings.html"><b>Settings</b><span>Your wallet and your limits</span></a>
       </div></div>
     <a href="#agents">Agents</a>
-    <a href="#earn">Earn</a>
     <a href="#token"><span>$<span data-cfg="TICKER">TSRA</span></span></a>
     <a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a>
   </div>
@@ -793,15 +792,15 @@ footer{padding:60px 0 30px}
 <section class="sec" style="padding-top:90px">
   <div class="wrap">
     <div class="duo">
-      <div class="wc rv" id="earn">
-        <span class="eyebrow grad">Earn</span>
-        <h2 class="h2">Get paid in <span class="grad">HYPE</span> <span class="badge-s plan" style="vertical-align:middle">Planned</span></h2>
-        <p>After $<span data-cfg="TICKER">TSRA</span> launches, wallets holding it are planned to receive HYPE, split by how much each one holds. Earn is not live yet and nothing is paid today.</p>
+      <div class="wc rv" id="utility">
+        <span class="eyebrow grad">Utility</span>
+        <h2 class="h2">Pay with $<span data-cfg="TICKER">TSRA</span>, <span class="grad">burned when used</span> <span class="badge-s plan" style="vertical-align:middle">Rolling out</span></h2>
+        <p>Buy credits with $<span data-cfg="TICKER">TSRA</span>, and the tokens behind credits that get used are sent to the burn address on a published schedule. Rolling out: not switched on yet.</p>
       </div>
       <div class="wc rv" id="token">
         <span class="eyebrow grad">$<span data-cfg="TICKER">TSRA</span></span>
-        <h2 class="h2">Your $<span data-cfg="TICKER">TSRA</span> <span class="grad">unlocks free outputs</span> <span class="badge-s plan" style="vertical-align:middle">Planned</span></h2>
-        <p>Planned for after launch: holders get free daily outputs in the Playground. The token has not launched and its contract address is not published yet.</p>
+        <h2 class="h2">$<span data-cfg="TICKER">TSRA</span> <span class="grad">is live</span> <span class="badge-s live" style="vertical-align:middle">Live on Elysium</span></h2>
+        <p>The token of Tensora, on Elysium (the Hyperliquid L2). Rolling out next: pay for compute with $<span data-cfg="TICKER">TSRA</span>, burns of the tokens behind used credits, and holder perks such as free daily outputs. This is the only official address: check it character by character before you trade. <a href="https://elysium.kinetiq.xyz/explorer/address/0x40B64599c11e749c5Cef575e27267f1570b57Ffd" target="_blank" rel="noopener" style="color:var(--g1)">View on the Elysium explorer</a>.</p>
         <div style="font-size:13px;font-weight:500;margin-top:22px">Contract address</div>
         <button class="ca" id="copyCa"><span id="caTxt"></span><svg class="ico"><use href="#i-copy"/></svg></button>
       </div>
@@ -828,7 +827,7 @@ footer{padding:60px 0 30px}
       <div class="fbrand"><a href="index.html" class="fbrand-mark"><svg><use href="#logo"/></svg><span data-cfg="NAME_UP">TENSORA</span></a><p>The onchain GPU cloud for people and agents.</p></div>
       <div><h5>Models</h5><a href="catalog.html">Catalog</a><a href="playground.html">Playground</a><a href="3d.html">3D</a><a href="outputs.html">Outputs</a></div>
       <div><h5>GPUs</h5><a href="marketplace.html">Marketplace</a><a href="instances.html">My instances</a><a href="serverless.html">Serverless</a><a href="ssh-keys.html">SSH keys</a></div>
-      <div><h5 data-cfg="NAME">Tensora</h5><a href="#agents">Agents</a><a href="#earn">Earn</a><a href="#token">$<span data-cfg="TICKER">TSRA</span></a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
+      <div><h5 data-cfg="NAME">Tensora</h5><a href="#agents">Agents</a><a href="#token">$<span data-cfg="TICKER">TSRA</span></a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
       <div><h5>Built on</h5><a href="https://hyperliquid.xyz" target="_blank">Hyperliquid</a><a href="https://elysium.kinetiq.xyz" target="_blank" rel="noopener">Elysium</a><a href="https://www.x402.org/" target="_blank">x402</a><a href="https://x.com/entertensora" target="_blank" rel="noopener" data-link="x">X / Twitter</a><a href="https://github.com/tsra-com/Tensora" target="_blank" rel="noopener">GitHub</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
     </div>
     <div class="fbot"><span>© 2026 <span data-cfg="NAME">Tensora</span></span><span>Built on Elysium · Settled on Hyperliquid</span></div>
@@ -851,7 +850,7 @@ const CONFIG = {
   NAME: "Tensora",
   NAME_UP: "TENSORA",
   TICKER: "TSRA",
-  CONTRACT: "0x0000000000000000000000000000000000000000",  // ganti dengan CA asli
+  CONTRACT: "0x40B64599c11e749c5Cef575e27267f1570b57Ffd",  // $TSRA on Elysium (chain 99901)
   links: { x: "https://x.com/entertensora" }
 };
 /* Daftar GPU: [nama, VRAM, harga listing/jam, harga diskon/jam]  — CONTOH */
@@ -873,8 +872,8 @@ const FAQ = [
   ["How do I pay?","Top up {N} credits with USDC or HYPE on Elysium, the Hyperliquid L2. During launch a credit costs 0.70 USDC, so everything is 30% off. Every output and rental takes its price from those credits."],
   ["What is a {N} credit?","One credit covers $1 of outputs and rentals at their listed prices. At launch a credit costs 0.70 USDC, which makes everything 30% off."],
   ["What comes with a rental?","An instance on the GPU you choose, with SSH and Jupyter. Its disk is wiped when the rental ends, so keep your data somewhere else."],
-  ["What is Earn?","Earn is planned for after ${T} launches: holders would receive HYPE, split by how much each wallet holds. It is not live and nothing is paid today."],
-  ["Is ${T} live?","Not yet. The contract address has not been published. Until it is, every token feature (paying with ${T}, burns, Earn) is switched off. Only trust the address shown on this site once it appears."],
+  ["What can I do with ${T}?","${T} is live on Elysium. Rolling out next: paying for credits with ${T}, burning the tokens behind used credits, and holder perks such as free daily outputs. None of these is switched on yet, and ${T} carries no promise of value."],
+  ["Is ${T} live?","Yes. The official ${T} contract on Elysium (chain 99901) is 0x40B64599c11e749c5Cef575e27267f1570b57Ffd. This site and @entertensora on X are the only official sources for the address. We never DM first and never ask for your seed phrase."],
   ["When can I start?","Connect your wallet, top up credits, then make your first output in the Playground or rent a GPU in the Marketplace."]
 ];
 
