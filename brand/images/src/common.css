@@ -1,0 +1,12 @@
+.page{position:absolute;inset:0;z-index:2;padding:96px 120px 120px;display:flex;flex-direction:column}
+.brandbar{position:absolute;left:120px;right:120px;bottom:52px;z-index:3;display:flex;justify-content:space-between;align-items:center}
+.brandbar .lg{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:600;letter-spacing:.14em}
+.brandbar .lg .cube{width:40px;height:40px}
+.brandbar .site{font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.16em;color:#00c99a}
+.kick{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.26em;text-transform:uppercase;color:#7fd9bd}
+.title{font-size:84px;font-weight:700;letter-spacing:-.04em;line-height:1.02;margin-top:18px}
+.lead{font-size:30px;color:#a9bfb8;margin-top:20px;line-height:1.4;max-width:1200px}
+.soon{display:inline-flex;align-items:center;gap:10px;font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.16em;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,207,74,.45);background:rgba(255,207,74,.08);color:#ffcf4a;text-transform:uppercase;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:10px;font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.16em;padding:8px 16px;border-radius:999px;border:1px solid rgba(0,201,154,.5);background:rgba(0,201,154,.1);color:#00c99a;text-transform:uppercase;white-space:nowrap}
+.live i,.soon i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.box{background:rgba(3,20,17,.82);border:1px solid rgba(140,255,215,.16);border-radius:26px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9)}

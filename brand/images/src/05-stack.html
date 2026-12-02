@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../video/social/kit.css"><link rel="stylesheet" href="common.css">
+<style>
+.dg{position:relative;flex:1;margin-top:40px;display:grid;grid-template-columns:400px 1fr 470px;grid-template-rows:1fr 1fr;column-gap:150px;row-gap:34px;align-items:center}
+.n{padding:26px 30px;text-align:left;position:relative;z-index:1}
+.n h4{font-size:32px;font-weight:650;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.n p{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.06em;color:#93a8a2;margin-top:10px;line-height:1.55}
+.n .tg{margin-top:14px}
+.core{grid-column:2;grid-row:1;border-color:rgba(0,201,154,.6);box-shadow:0 0 0 6px rgba(0,201,154,.08),0 40px 120px -40px rgba(0,201,154,.5)}
+.cubeic{width:44px;height:44px}
+svg.w{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
+</style></head><body>
+<div class="page"><div class="kick">Architecture</div><div class="title">How Tensora <span class="grad">fits together.</span></div>
+<div class="dg" id="dg">
+<svg class="w" id="wires"></svg>
+<div class="box n" id="wal" style="grid-column:1;grid-row:1"><h4>Your wallet</h4><p>Sign in · top up<br>MetaMask, Bitget, OKX…</p><div class="tg"><span class="live"><i></i>Live</span></div></div>
+<div class="box n" id="agt" style="grid-column:1;grid-row:2"><h4>Your agents</h4><p>API keys with budgets<br>x402 · MCP</p><div class="tg"><span class="soon"><i></i>Launching soon</span></div></div>
+<div class="box n core" id="core"><h4><span id="cb2"></span>Tensora</h4><p>Credits ledger · budgets<br>kill switch · hourly Merkle receipts</p></div>
+<div class="box n" id="ely" style="grid-column:2;grid-row:2"><h4>Elysium · Hyperliquid L2</h4><p>USDC & HYPE deposits<br>verified onchain</p><div class="tg"><span class="live"><i></i>Live</span></div></div>
+<div class="box n" id="gpu" style="grid-column:3;grid-row:1"><h4>GPUs via Runpod</h4><p>Whole GPU · SSH + Jupyter<br>billed per second</p><div class="tg"><span class="soon"><i></i>Launching soon</span></div></div>
+<div class="box n" id="mod" style="grid-column:3;grid-row:2"><h4>Models via fal.ai</h4><p>Image · video · voice · 3D<br>paid per output</p><div class="tg"><span class="soon"><i></i>Launching soon</span></div></div>
+</div></div>
+<div class="brandbar"><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="../../video/social/kit.js"></script>
+<script>setupBg(21); drawBg(2.6,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; document.getElementById("cb2").outerHTML=CUBE.replace('class="cube"','class="cube cubeic"');
+document.fonts.ready.then(()=>{const dg=document.getElementById("dg"),R=dg.getBoundingClientRect(),g=id=>{const r=document.getElementById(id).getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,cx:(r.left+r.right)/2-R.left,cy:(r.top+r.bottom)/2-R.top}};
+const W=g("wal"),A=g("agt"),C=g("core"),E=g("ely"),G=g("gpu"),M=g("mod");
+const curve=(x1,y1,x2,y2)=>{const m=(x1+x2)/2;return `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2-6} ${y2}`};
+const paths=[curve(W.r,W.cy,C.l,C.cy),curve(A.r,A.cy,C.l,C.cy+40),curve(C.r,C.cy-20,G.l,G.cy),curve(C.r,C.cy+20,M.l,M.cy),`M${C.cx} ${C.b} L${E.cx} ${E.t-6}`];
+document.getElementById("wires").innerHTML='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#00c99a"/></marker></defs>'+paths.map(d=>`<path d="${d}" stroke="#00c99a" stroke-width="2.4" fill="none" stroke-dasharray="8 8" opacity=".8" marker-end="url(#ar)"/>`).join("");
+window.READY=1;});</script>
+</body></html>

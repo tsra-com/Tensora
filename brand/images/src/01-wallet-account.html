@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../video/social/kit.css"><link rel="stylesheet" href="common.css">
+<style>
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:80px;align-items:center;flex:1}
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px;max-width:760px}
+.w{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;border:1px solid rgba(140,255,215,.16);background:rgba(255,255,255,.025);font-size:26px;font-weight:500}
+.w img{width:46px;height:46px;border-radius:12px;background:#fff}
+.acct{padding:44px;text-align:center}
+.ava{width:120px;height:120px;border-radius:50%;margin:0 auto;background:conic-gradient(from 40deg,#00c99a,#2fd4ff,#a6f04a,#ffcf4a,#00c99a);box-shadow:0 0 0 8px rgba(0,201,154,.12),0 30px 70px -20px rgba(0,201,154,.6)}
+.addr{font-family:'Geist Mono',monospace;font-size:34px;margin-top:26px}
+.net{display:inline-flex;align-items:center;gap:10px;font-size:22px;color:#93a8a2;margin-top:10px}
+.net i{width:12px;height:12px;border-radius:50%;background:#00c99a}
+.steps{margin-top:34px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.s{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(140,255,215,.14);font-size:24px}
+.s b{width:30px;height:30px;border-radius:50%;background:#00c99a;color:#00140f;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.s small{margin-left:auto;font-family:'Geist Mono',monospace;font-size:18px;color:#7fd9bd;letter-spacing:.1em}
+</style></head><body>
+<div class="page"><div class="grid"><div>
+<span class="live"><i></i>Live now</span>
+<div class="title" style="margin-top:28px">Your wallet<br>is your <span class="grad">account.</span></div>
+<div class="lead">No email. No password. Sign in with one free signature and top up with USDC or HYPE on Elysium.</div>
+<div class="wl"><div class="w"><img src="../../../web/assets/wallets/metamask.svg">MetaMask</div><div class="w"><img src="../../../web/assets/wallets/bitget.svg">Bitget Wallet</div><div class="w"><img src="../../../web/assets/wallets/okx.svg">OKX Wallet</div><div class="w"><img src="../../../web/assets/wallets/rabby.svg">Rabby</div><div class="w"><img src="../../../web/assets/wallets/trust.svg">Trust Wallet</div><div class="w"><img src="../../../web/assets/wallets/coinbase.svg">Coinbase Wallet</div></div>
+</div>
+<div class="box acct"><div class="ava"></div><div class="addr">0x7a1e…c09b</div><div class="net"><i></i>Elysium · Hyperliquid L2</div>
+<div class="steps"><div class="s"><b>✓</b>Approve the connection</div><div class="s"><b>✓</b>Sign a message<small>FREE · NO GAS</small></div><div class="s"><b>✓</b>Switch to Elysium</div></div></div>
+</div></div>
+<div class="brandbar"><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="../../video/social/kit.js"></script>
+<script>setupBg(3); drawBg(2.6,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; window.READY=1;</script>
+</body></html>
