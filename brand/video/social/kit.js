@@ -1,6 +1,11 @@
 /* Tensora social video kit: deterministic frame rendering (render(t) draws the frame for time t).
    Shared by v1..v5. Size 1080x1080. */
-window.W = 1080; window.H = 1080;
+/* Size: square 1080x1080 by default; landscape with ?w=1920&h=1080 */
+(() => { const q = new URLSearchParams(location.search); if (q.get("w")) { window.VW = +q.get("w"); window.VH = +(q.get("h") || 1080); } })();
+window.W = window.VW || 1080; window.H = window.VH || 1080;
+document.documentElement.style.width = document.body.style.width = W + "px";
+document.documentElement.style.height = document.body.style.height = H + "px";
+if (W > H) document.documentElement.classList.add("wide");
 const clamp = x => Math.max(0, Math.min(1, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const eo = x => 1 - Math.pow(1 - x, 3);
