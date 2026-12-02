@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.panel{width:1180px;padding:40px 48px;text-align:left;margin-top:34px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.gpu{font-size:36px;font-weight:600}
+.state{display:inline-flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.16em;color:#00c99a}
+.state i{width:14px;height:14px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px rgba(0,201,154,.18)}
+.state.idle{color:#ffcf4a}.state.off{color:#ff8f8f}
+.row{display:flex;gap:28px;margin-top:22px}
+.kv{flex:1;padding:18px 22px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(140,255,215,.12)}
+.kv small{font-family:'Geist Mono',monospace;font-size:17px;letter-spacing:.2em;color:#7fa69b}
+.kv b{display:block;font-size:44px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:260px;display:block;margin-top:24px}
+</style></head><body>
+<div class="layer" id="s1"><div class="kicker">Auto-stop</div>
+  <div class="card panel"><div class="top"><span class="gpu">L40S · 48 GB · fine-tune job</span><span class="state" id="st"><i></i><span id="stt">RUNNING</span></span></div>
+  <canvas id="ch" width="1084" height="260"></canvas>
+  <div class="row"><div class="kv"><small>GPU UTILIZATION</small><b id="util">0%</b></div><div class="kv"><small>IDLE FOR</small><b id="idle">0 min</b></div><div class="kv"><small>METER</small><b id="meter">ON</b></div></div></div></div>
+<div class="layer" id="s2"><div class="h1">Idle GPUs<br><span class="grad">stop themselves.</span></div><div class="h3 muted" style="margin-top:28px;font-weight:500">So does your bill.</div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 9;
+setupBg(17);
+document.getElementById("endwrap").outerHTML = endCardHTML("GPUs that stop when idle", "LAUNCHING SOON · ENTERTENSORA.COM");
+const c = $("ch").getContext("2d");
+const utilAt = x => x < .45 ? 78 + 14 * Math.sin(x * 40) * Math.sin(x * 13) : x < .52 ? 78 * (1 - (x - .45) / .07) : 1.5 + Math.sin(x * 60) * 1;
+function chart(p) {
+  const w = 1084, h = 260; c.clearRect(0, 0, w, h);
+  c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = 1; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(0, h * i / 4); c.lineTo(w, h * i / 4); c.stroke(); }
+  const n = Math.floor(p * 200); if (n < 2) return;
+  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#00c99a"); g.addColorStop(.45, "#2fd4ff"); g.addColorStop(.55, "#ffcf4a"); g.addColorStop(1, "#ffcf4a");
+  c.beginPath(); for (let i = 0; i <= n; i++) { const x = i / 200, y = h - utilAt(x) / 100 * h * .92 - 6; i ? c.lineTo(x * w, y) : c.moveTo(0, y); }
+  c.strokeStyle = g; c.lineWidth = 4; c.stroke();
+  c.lineTo(n / 200 * w, h); c.lineTo(0, h); c.closePath(); c.globalAlpha = .12; c.fillStyle = g; c.fill(); c.globalAlpha = 1;
+  if (p > .75) { const x = .75 * w; c.setLineDash([8, 8]); c.strokeStyle = "rgba(255,143,143,.8)"; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "#ff8f8f"; c.font = "600 20px Geist Mono"; c.fillText("AUTO-STOP", x + 12, 30); }
+}
+function render(t) {
+  drawBg(t, { tide: .6, bandPeriod: 6 });
+  if (env($("s1"), t, 0, 5.4, { rise: 24 })) {
+    const p = Math.min(1, seg(t, .4, 4.6)); chart(p);
+    const x = p, u = Math.max(0, utilAt(Math.min(x, .999)));
+    const idleMin = x > .52 ? Math.round((x - .52) / .23 * 30) : 0, off = x >= .75;
+    $("util").textContent = Math.round(u) + "%"; $("idle").textContent = Math.min(idleMin, 30) + " min";
+    $("meter").textContent = off ? "STOPPED" : "ON"; $("meter").style.color = off ? "#ff8f8f" : "";
+    const st = $("st"); st.className = "state" + (off ? " off" : x > .52 ? " idle" : ""); $("stt").textContent = off ? "STOPPED" : x > .52 ? "IDLE" : "RUNNING";
+  }
+  env($("s2"), t, 5.3, 7.1);
+  endCard(t, 7.0, 9);
+  document.body.style.opacity = 1 - seg(t, 8.75, 9);
+}
+render(0);
+</script></body></html>

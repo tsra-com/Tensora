@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.box{width:880px;padding:44px 52px;text-align:left;margin-top:34px}
+.line{display:flex;align-items:center;gap:18px;font-size:32px;font-weight:500;padding:16px 0;border-bottom:1px solid rgba(140,255,215,.1)}
+.line:last-child{border:0}
+.ic{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);flex:none;position:relative}
+.ic.spin{border-top-color:#00c99a;animation:none}
+.ic.ok{background:#00c99a;border-color:#00c99a}
+.ic.bad{background:#ff6b6b;border-color:#ff6b6b}
+.muted2{color:#5d7a72}
+.charge{margin-top:26px;padding:26px 30px;border-radius:20px;background:rgba(0,201,154,.08);border:1px solid rgba(0,201,154,.35);display:flex;justify-content:space-between;align-items:center}
+.charge b{font-size:64px;font-weight:650;color:#00c99a;font-variant-numeric:tabular-nums}
+.charge span{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.2em;color:#7fa69b}
+</style></head><body>
+<div class="layer" id="s1"><div class="kicker">Start guarantee</div>
+  <div class="card box">
+    <div class="line" id="a"><span class="ic" id="ia"></span><span>Booking H100 SXM</span></div>
+    <div class="line" id="b"><span class="ic" id="ib"></span><span id="bt">Starting the instance…</span></div>
+    <div class="line" id="c"><span class="ic" id="ic"></span><span id="ct" class="muted2">Moved to another GPU or credits back</span></div>
+    <div class="charge" id="ch"><span>CHARGED FOR THIS ATTEMPT</span><b id="amt">—</b></div>
+  </div></div>
+<div class="layer" id="s2"><div class="h1">Never started?<br><span class="grad">Never charged.</span></div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 10;
+setupBg(29);
+document.getElementById("endwrap").outerHTML = endCardHTML("Rent GPUs without the risk", "LAUNCHING SOON · ENTERTENSORA.COM");
+function spin(el, t) { el.className = "ic spin"; el.style.transform = `rotate(${t * 540}deg)`; }
+function render(t) {
+  drawBg(t, { tide: .55, bandPeriod: 6.5 });
+  if (env($("s1"), t, 0, 6.1, { rise: 24 })) {
+    const ia = $("ia"), ib = $("ib"), ic = $("ic");
+    if (t < 1.2) spin(ia, t); else { ia.className = "ic ok"; ia.style.transform = ""; }
+    if (t < 1.2) ib.className = "ic"; else if (t < 3.0) spin(ib, t); else { ib.className = "ic bad"; ib.style.transform = ""; }
+    $("bt").textContent = t < 3.0 ? "Starting the instance…" : "The GPU failed to start";
+    $("bt").style.color = t >= 3.0 ? "#ff9a9a" : "";
+    if (t < 3.3) { ic.className = "ic"; $("ct").className = "muted2"; } else { ic.className = "ic ok"; $("ct").className = ""; }
+    $("amt").textContent = t < 3.6 ? "—" : "0.00 credits";
+    $("ch").style.opacity = .4 + .6 * eo(seg(t, 3.6, 4.1));
+  }
+  env($("s2"), t, 6.0, 8.0);
+  endCard(t, 7.9, 10);
+  document.body.style.opacity = 1 - seg(t, 9.75, 10);
+}
+render(0);
+</script></body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cmp{display:grid;grid-template-columns:320px 1fr 1fr;width:1520px;margin-top:44px;border-radius:28px;overflow:hidden;border:1px solid rgba(140,255,215,.16);background:rgba(3,20,17,.82)}
+.cmp>div{padding:26px 30px;font-size:30px;text-align:left;border-bottom:1px solid rgba(140,255,215,.08);display:flex;align-items:center;gap:16px;min-height:96px}
+.hd{font-family:'Geist Mono',monospace;font-size:21px!important;letter-spacing:.2em;color:#7fa69b;min-height:70px!important}
+.hd.t{color:#00c99a}
+.lab{font-family:'Geist Mono',monospace;font-size:20px!important;letter-spacing:.14em;color:#7fa69b;text-transform:uppercase}
+.old{color:#93a8a2}
+.old::before{content:"✕";color:#ff7a7a;font-weight:700;font-size:24px}
+.new{color:#eef8f4;font-weight:600;background:rgba(0,201,154,.05)}
+.new::before{content:"✓";color:#00c99a;font-weight:700;font-size:26px}
+.cell{opacity:0}
+</style></head><body>
+<div class="layer" id="s0"><div class="h1">Renting a GPU<br><span class="grad">shouldn't feel like 2015.</span></div></div>
+<div class="layer" id="s1"><div class="h2">Typical GPU cloud vs <span class="grad">Tensora</span></div>
+  <div class="cmp" id="cmp">
+    <div class="hd"></div><div class="hd">TYPICAL GPU CLOUD</div><div class="hd t">TENSORA</div>
+  </div></div>
+<div class="layer" id="s2"><div class="h1">Same GPUs.<br><span class="grad">Fairer meter.</span></div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 22;
+setupBg(67);
+document.getElementById("endwrap").outerHTML = endCardHTML("The onchain GPU cloud", "LAUNCHING SOON · ENTERTENSORA.COM");
+const ROWS = [
+  ["Account", "Email, password and a card", "Your wallet"],
+  ["Billing", "By the hour, often with minimums", "By the second"],
+  ["Idle GPU", "Keeps billing until you notice", "Stops itself"],
+  ["Failed start", "Support ticket", "Not charged"],
+  ["Proof", "A monthly invoice", "A receipt for every charge"],
+];
+$("cmp").insertAdjacentHTML("beforeend", ROWS.map(([a, b, c], i) => `<div class="lab cell" data-r="${i}">${a}</div><div class="old cell" data-r="${i}">${b}</div><div class="new cell" data-r="${i}">${c}</div>`).join(""));
+function render(t) {
+  drawBg(t, { tide: .55, bandPeriod: 8 });
+  env($("s0"), t, 0, 3.2);
+  if (env($("s1"), t, 3.1, 16.4, { rise: 20 })) {
+    document.querySelectorAll("#cmp .cell").forEach(el => { const r = +el.dataset.r, col = el.classList.contains("new") ? 1 : 0; const a = 4.0 + r * 2.2 + col * .7, k = eo(seg(t, a, a + .5)); el.style.opacity = k; el.style.transform = `translateX(${(1 - k) * (col ? 30 : -20)}px)`; });
+  }
+  env($("s2"), t, 16.3, 19.5);
+  endCard(t, 19.4, 22);
+  document.body.style.opacity = 1 - seg(t, 21.75, 22);
+}
+render(0);
+</script></body></html>

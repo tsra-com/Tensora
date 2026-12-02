@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:70px;padding:0 120px;opacity:0}
+.rc{width:620px;padding:30px 34px;text-align:left;font-family:'Geist Mono',monospace;font-size:22px;line-height:1.75;white-space:pre;color:#cfe6df;min-height:420px}
+.rc .k{color:#7fe6ff}.rc .s{color:#a6f04a}.rc .n{color:#ffcf4a}
+.side{width:780px;text-align:left}
+.side .t{font-size:58px;font-weight:650;letter-spacing:-.03em;line-height:1.08}
+.side .s2{font-size:26px;color:#93a8a2;margin-top:16px;line-height:1.45}
+svg.tree{width:780px;height:420px;margin-top:20px;overflow:visible}
+.badge{display:inline-flex;align-items:center;gap:12px;margin-top:10px;font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.14em;padding:12px 20px;border-radius:999px;background:rgba(0,201,154,.12);border:1px solid rgba(0,201,154,.45);color:#00c99a}
+.next{font-family:'Geist Mono',monospace;font-size:19px;letter-spacing:.16em;color:#ffcf4a;margin-left:16px}
+</style></head><body>
+<div class="layer" id="s0"><div class="h1">Every charge<br>gets a <span class="grad">receipt.</span></div></div>
+<div class="stage" id="stage">
+  <div class="card rc" id="rc"></div>
+  <div class="side"><div class="t" id="tt">Sealed every hour<br>into one <span class="grad">Merkle root.</span></div>
+    <svg class="tree" id="tree" viewBox="0 0 780 420"></svg>
+    <div id="vb"><span class="badge">✓ RECEIPT VERIFIED WITH ITS PROOF</span><span class="next">ONCHAIN ROOTS: NEXT</span></div></div>
+</div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 14;
+setupBg(41);
+document.getElementById("endwrap").outerHTML = endCardHTML("Check every charge yourself", "ENTERTENSORA.COM");
+const RC = `{
+  <span class="k">"id"</span>: <span class="s">"rcpt_8f2c41"</span>,
+  <span class="k">"type"</span>: <span class="s">"deposit"</span>,
+  <span class="k">"asset"</span>: <span class="s">"HYPE"</span>,
+  <span class="k">"credits"</span>: <span class="n">7.2320</span>,
+  <span class="k">"chainId"</span>: <span class="n">99901</span>,
+  <span class="k">"hour"</span>: <span class="s">"2026-12-02T01:00Z"</span>,
+  <span class="k">"leaf"</span>: <span class="s">"0x5e1d…a07c"</span>
+}`;
+// tree: 8 leaves -> 4 -> 2 -> root
+const L = [[8, 40, 360], [4, 90, 250], [2, 190, 140], [1, 390, 40]];
+let svgh = "", nodes = [];
+L.forEach(([n, x0, y], lv) => { const span = 780 - 2 * x0; for (let i = 0; i < n; i++) { const x = n === 1 ? 390 : x0 + span * i / (n - 1); nodes.push({ lv, i, x, y }); } });
+nodes.forEach(nd => { if (nd.lv === 0) return; const kids = nodes.filter(k => k.lv === nd.lv - 1 && Math.floor(k.i / 2) === nd.i); kids.forEach(k => svgh += `<line class="e" data-lv="${nd.lv}" data-path="${(k.lv === 0 && k.i === 5) || (nd.lv >= 1 && [2, 1, 0][nd.lv - 1] === nd.i) ? 1 : 0}" x1="${k.x}" y1="${k.y - 14}" x2="${nd.x}" y2="${nd.y + 14}" stroke="rgba(140,255,215,.35)" stroke-width="2"/>`); });
+nodes.forEach(nd => svgh += `<rect class="n" data-lv="${nd.lv}" data-i="${nd.i}" x="${nd.x - (nd.lv === 3 ? 70 : 34)}" y="${nd.y - 16}" width="${nd.lv === 3 ? 140 : 68}" height="32" rx="9" fill="${nd.lv === 3 ? "url(#rg)" : "rgba(3,20,17,.95)"}" stroke="rgba(140,255,215,.4)"/>` + (nd.lv === 3 ? `<text x="390" y="46" text-anchor="middle" font-family="Geist Mono" font-size="16" fill="#00140f" font-weight="600">ROOT 0x9f2c…</text>` : ""));
+$("tree").innerHTML = `<defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#00c99a"/><stop offset="1" stop-color="#a6f04a"/></linearGradient></defs>` + svgh;
+// proof path: leaf 5 -> parent 2 -> parent 1 -> root
+const onPath = (lv, i) => (lv === 0 && i === 5) || (lv === 1 && i === 2) || (lv === 2 && i === 1) || lv === 3;
+function render(t) {
+  drawBg(t, { tide: .55, bandPeriod: 7 });
+  env($("s0"), t, 0, 2.6);
+  if (env($("stage"), t, 2.5, 11.7, { rise: 26 })) {
+    // typing receipt
+    const full = RC, plain = full.replace(/<[^>]+>/g, ""), n = Math.floor(Math.max(0, t - 2.8) * 90);
+    let out = "", cnt = 0; for (let i = 0; i < full.length && cnt < n; i++) { if (full[i] === "<") { const j = full.indexOf(">", i); out += full.slice(i, j + 1); i = j; continue; } out += full[i]; cnt++; }
+    $("rc").innerHTML = out + (cnt < plain.length ? '<span style="opacity:.8">▍</span>' : "");
+    [...document.querySelectorAll("#tree .n")].forEach(r => { const lv = +r.dataset.lv, i = +r.dataset.i; const k = eo(seg(t, 5.2 + lv * .55, 5.6 + lv * .55)); r.style.opacity = k;
+      const hot = t > 8.4 && onPath(lv, i) && t > 8.4 + lv * .35; r.setAttribute("stroke", hot ? "#00c99a" : "rgba(140,255,215,.4)"); r.setAttribute("stroke-width", hot ? 3 : 1); });
+    [...document.querySelectorAll("#tree .e")].forEach(e => { const lv = +e.dataset.lv; e.style.opacity = eo(seg(t, 5.4 + lv * .55, 5.8 + lv * .55)); });
+    $("tree").querySelector("text").style.opacity = eo(seg(t, 7.0, 7.4));
+    $("vb").style.opacity = eo(seg(t, 9.6, 10.1));
+  }
+  endCard(t, 11.6, 14);
+  document.body.style.opacity = 1 - seg(t, 13.75, 14);
+}
+render(0);
+</script></body></html>

@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.stage{position:absolute;inset:0;display:flex;align-items:center;gap:70px;padding:0 140px;opacity:0}
+.tl{width:620px;position:relative;padding-left:40px;text-align:left}
+.tl::before{content:"";position:absolute;left:11px;top:16px;bottom:16px;width:3px;border-radius:3px;background:rgba(255,255,255,.08)}
+.tl .fill{position:absolute;left:11px;top:16px;width:3px;border-radius:3px;background:linear-gradient(#00c99a,#2fd4ff,#a6f04a,#ffcf4a);height:0}
+.ev{position:relative;padding:12px 0 22px;opacity:.28;transition:none}
+.ev::before{content:"";position:absolute;left:-37px;top:20px;width:17px;height:17px;border-radius:50%;background:#020a09;border:3px solid rgba(140,255,215,.35)}
+.ev.on{opacity:1}.ev.on::before{background:#00c99a;border-color:#00c99a}
+.ev .tm{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.16em;color:#7fa69b}
+.ev .tt{font-size:31px;font-weight:600;margin-top:4px;letter-spacing:-.01em}
+.tag{display:inline-block;margin-left:12px;font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.18em;padding:4px 10px;border-radius:999px;vertical-align:middle}
+.live{background:rgba(0,201,154,.14);color:#00c99a;border:1px solid rgba(0,201,154,.4)}
+.soon{background:rgba(255,207,74,.1);color:#ffcf4a;border:1px solid rgba(255,207,74,.35)}
+.view{position:relative;width:900px;height:640px}
+.pane{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;justify-content:center}
+.pane .card{padding:36px 40px;text-align:left}
+.big{font-size:64px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lbl{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#7fa69b}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.grid4 canvas{width:100%;height:190px;border-radius:16px;display:block}
+.wrow{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid rgba(140,255,215,.15);border-radius:16px;margin-top:12px;font-size:26px;font-weight:500}
+.wrow img{width:46px;height:46px;border-radius:12px;background:#fff}
+.wrow em{margin-left:auto;font-style:normal;font-size:16px;padding:5px 12px;border-radius:999px;background:rgba(0,201,154,.15);color:#00c99a}
+.bar{height:12px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00c99a,#a6f04a,#ffcf4a)}
+.prev{position:absolute;top:22px;right:24px;font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:.18em;color:#ffcf4a;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,207,74,.35);background:rgba(255,207,74,.08)}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">A day on Tensora</div><div class="h1" style="margin-top:22px">One builder.<br><span class="grad">One wallet.</span></div></div>
+<div class="stage" id="stage">
+  <div class="tl"><div class="fill" id="fill"></div>
+    <div class="ev" id="e0"><div class="tm">09:00</div><div class="tt">Connect a wallet <span class="tag live">LIVE</span></div></div>
+    <div class="ev" id="e1"><div class="tm">09:02</div><div class="tt">Top up with HYPE <span class="tag live">LIVE</span></div></div>
+    <div class="ev" id="e2"><div class="tm">09:15</div><div class="tt">Concept images <span class="tag soon">SOON</span></div></div>
+    <div class="ev" id="e3"><div class="tm">10:00</div><div class="tt">H100 for a fine-tune <span class="tag soon">SOON</span></div></div>
+    <div class="ev" id="e4"><div class="tm">12:40</div><div class="tt">Idle, so it stopped <span class="tag soon">SOON</span></div></div>
+    <div class="ev" id="e5"><div class="tm">14:00</div><div class="tt">Agent batch on a budget <span class="tag soon">SOON</span></div></div>
+  </div>
+  <div class="view">
+    <div class="pane" id="v0"><div class="card"><div style="font-size:30px;font-weight:600">Connect wallet</div>
+      <div class="wrow" style="border-color:#00c99a;background:rgba(0,201,154,.08)"><img src="../../../web/assets/wallets/bitget.svg">Bitget Wallet<em>Detected</em></div>
+      <div class="wrow"><img src="../../../web/assets/wallets/metamask.svg">MetaMask</div>
+      <div class="wrow"><img src="../../../web/assets/wallets/okx.svg">OKX Wallet</div>
+      <div class="lbl" style="margin-top:20px" id="sig">SIGNING IN · FREE, NO GAS</div></div></div>
+    <div class="pane" id="v1"><div class="card"><div class="lbl">TOP UP · HYPE ON ELYSIUM</div><div class="big" style="margin-top:10px" id="hyp">0 HYPE</div>
+      <div class="lbl" style="margin-top:22px" id="conf">CONFIRMATIONS 0/3</div><div class="bar"><i id="cbar"></i></div>
+      <div class="lbl" style="margin-top:26px">CREDITS</div><div class="big" id="cred" style="color:#00c99a">0.0000</div></div></div>
+    <div class="pane" id="v2"><div class="card" style="position:relative"><span class="prev">PREVIEW · LAUNCHING SOON</span><div class="lbl">PROMPT</div><div style="font-size:28px;margin-top:8px" id="pr"></div>
+      <div class="grid4"><canvas id="g0" width="420" height="190"></canvas><canvas id="g1" width="420" height="190"></canvas><canvas id="g2" width="420" height="190"></canvas><canvas id="g3" width="420" height="190"></canvas></div></div></div>
+    <div class="pane" id="v3"><div class="card" style="position:relative"><span class="prev">PREVIEW · LAUNCHING SOON</span><div style="font-size:34px;font-weight:600">H100 SXM · 80 GB</div><div class="lbl" style="margin-top:6px">FINE-TUNE · SSH + JUPYTER</div>
+      <div class="lbl" style="margin-top:26px">ELAPSED</div><div class="big" id="el">00:00:00</div><div class="lbl" style="margin-top:14px">BILLED BY THE SECOND</div><div class="bar"><i id="fbar"></i></div></div></div>
+    <div class="pane" id="v4"><div class="card" style="position:relative"><span class="prev">PREVIEW · LAUNCHING SOON</span><div class="lbl">GPU UTILIZATION</div><div class="big" id="ut">0%</div>
+      <div class="lbl" style="margin-top:20px">STATUS</div><div class="big" id="ss" style="font-size:52px">Training done</div><div style="font-size:24px;color:#93a8a2;margin-top:14px">No work for 30 minutes, so the GPU stopped and the meter with it.</div></div></div>
+    <div class="pane" id="v5"><div class="card" style="position:relative"><span class="prev">PREVIEW · LAUNCHING SOON</span><div class="lbl">AGENT KEY · NIGHTLY RENDERS</div>
+      <div style="font-family:'Geist Mono',monospace;font-size:22px;line-height:1.8;margin-top:12px" id="log"></div>
+      <div class="lbl" style="margin-top:16px">DAILY CAP</div><div style="font-size:34px;font-weight:600;margin-top:4px"><span id="sp">0.00</span> <span style="color:#93a8a2;font-size:24px">of 20 credits</span></div><div class="bar"><i id="bb"></i></div></div></div>
+  </div>
+</div>
+<div class="layer" id="s2"><div class="h2">Every charge, <span class="grad">one receipt.</span></div><div class="h3 muted" style="margin-top:24px;font-weight:500">One balance for the whole day.</div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 35;
+setupBg(97);
+document.getElementById("endwrap").outerHTML = endCardHTML("The onchain GPU cloud", "LAUNCHING SOON · ENTERTENSORA.COM");
+const T = [3.2, 7.4, 12.0, 16.6, 21.2, 25.6, 29.6]; // event starts, last = end of timeline
+const show = (id, t, a, b) => { const el = $(id), i = eo(seg(t, a, a + .45)), o = seg(t, b - .35, b); el.style.opacity = Math.min(i, 1 - o); el.style.transform = `translateX(${(1 - i) * 30}px)`; };
+const gcs = [0, 1, 2, 3].map(i => $("g" + i).getContext("2d"));
+function art(c, i, t, k) { // generative concept art tiles
+  const w = 420, h = 190, hue = [165, 190, 85, 45][i];
+  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, `hsl(${hue} 90% 12%)`); g.addColorStop(1, `hsl(${(hue + 40) % 360} 85% 45%)`); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let j = 0; j < 5; j++) { c.beginPath(); c.arc(w * (.2 + .15 * j + .05 * Math.sin(t + i + j)), h * (.5 + .25 * Math.sin(j * 1.7 + i)), 30 + 14 * j, 0, 6.283); c.fillStyle = `rgba(${PAL[(i + j) % 4]},.18)`; c.fill(); }
+  c.fillStyle = `rgba(3,20,17,${1 - k})`; c.fillRect(0, 0, w, h); if (k < 1) { c.fillStyle = "rgba(125,255,214,.8)"; c.fillRect(0, h * k - 2, w, 3); }
+}
+function render(t) {
+  drawBg(t, { tide: .55, bandPeriod: 9 });
+  env($("s0"), t, 0, 3.1);
+  if (env($("stage"), t, 3.0, 30.2, { rise: 20 })) {
+    for (let i = 0; i < 6; i++) $("e" + i).classList.toggle("on", t >= T[i]);
+    const idx = T.findIndex(x => t < x) - 1, cur = idx < 0 ? 5 : Math.max(0, idx);
+    $("fill").style.height = Math.max(0, Math.min(1, (t - T[0]) / (T[6] - T[0]))) * 92 + "%";
+    for (let i = 0; i < 6; i++) show("v" + i, t, T[i], T[i + 1]);
+    $("sig").style.color = t > T[0] + 2.2 ? "#00c99a" : ""; $("sig").textContent = t > T[0] + 2.2 ? "✓ SIGNED IN" : "SIGNING IN · FREE, NO GAS";
+    const h = 10 * eo(seg(t, T[1] + .3, T[1] + 1)); $("hyp").textContent = h.toFixed(1) + " HYPE";
+    const cf = Math.min(3, Math.floor(seg(t, T[1] + 1.2, T[1] + 2.8) * 3.99)); $("conf").textContent = cf >= 3 ? "VERIFIED ONCHAIN" : `CONFIRMATIONS ${cf}/3`; $("cbar").style.width = cf / 3 * 100 + "%";
+    $("cred").textContent = t > T[1] + 2.9 ? (14.4 * eio(seg(t, T[1] + 2.9, T[1] + 3.8))).toFixed(4) : "0.0000";
+    typeText($("pr"), "a cube of light over a quiet harbor, dawn", t, T[2] + .2, 34);
+    gcs.forEach((c, i) => art(c, i, t, eo(seg(t, T[2] + 1.6 + i * .35, T[2] + 2.4 + i * .35))));
+    const secs = Math.floor(eio(seg(t, T[3] + .3, T[3] + 3.8)) * 9612); $("el").textContent = [secs / 3600, secs % 3600 / 60, secs % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":"); $("fbar").style.width = seg(t, T[3] + .3, T[3] + 3.8) * 100 + "%";
+    const u = t < T[4] + 1.2 ? 94 : t < T[4] + 2.2 ? Math.round(94 * (1 - seg(t, T[4] + 1.2, T[4] + 2)) + 1) : 1; $("ut").textContent = u + "%";
+    $("ss").textContent = t < T[4] + 2.6 ? "Training done" : "Auto-stopped"; $("ss").style.color = t >= T[4] + 2.6 ? "#ffcf4a" : "";
+    const LOG = ["→ create_output × 40 renders", "← 402 · signed per request (x402)", "← 200 · 40 outputs ready", "→ stop: daily cap reached"];
+    $("log").innerHTML = LOG.filter((_, i) => t > T[5] + .4 + i * .7).map(l => `<div>${l.replace("→", '<span style="color:#5d7a72">→</span>').replace("←", '<span style="color:#5d7a72">←</span>')}</div>`).join("");
+    const sp = 20 * eio(seg(t, T[5] + .6, T[5] + 3.2)); $("sp").textContent = sp.toFixed(2); $("bb").style.width = sp / 20 * 100 + "%";
+  }
+  env($("s2"), t, 30.1, 32.6);
+  endCard(t, 32.5, 35);
+  document.body.style.opacity = 1 - seg(t, 34.75, 35);
+}
+render(0);
+</script></body></html>

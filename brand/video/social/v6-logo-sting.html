@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>.wide .endcube{width:280px;height:280px}</style></head><body>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 6;
+setupBg(5);
+document.getElementById("endwrap").outerHTML = endCardHTML("The onchain GPU cloud", "ENTERTENSORA.COM");
+function render(t) {
+  drawBg(t, { tide: .3 + .5 * seg(t, 0, 2.5), bandPeriod: 3.2 });
+  $("flash").style.opacity = Math.max(0, .5 - Math.abs(t - 1.55) * 2.6);
+  endCard(t, .25, 6.2);
+  document.body.style.opacity = seg(t, 0, .25) * (1 - seg(t, 5.7, 6));
+}
+render(0);
+</script></body></html>
