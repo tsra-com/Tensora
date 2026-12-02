@@ -17,7 +17,7 @@ const schema = z.object({
   NODE_ENV: str("development"),
   PORT: num(8787),
   PUBLIC_URL: str("http://localhost:8787"), // where this server is reachable (used for webhooks, SIWE domain)
-  STATIC_DIR: str(""), // defaults to the parent folder (the website)
+  STATIC_DIR: str(""), // defaults to ../web (the website next to server/)
   CORS_ORIGINS: str(""), // comma separated; empty = same-origin only
 
   BRAND_NAME: str("Tensora"),

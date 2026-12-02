@@ -431,7 +431,7 @@ export function createApp(ctx) {
   });
 
   // ---------- static website ----------
-  const root = cfg.STATIC_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const root = cfg.STATIC_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "web");
   app.use("/server/*", (c) => c.notFound());
   app.use("*", async (c, next) => {
     if (/(^|\/)\./.test(c.req.path)) return c.notFound(); // no dotfiles

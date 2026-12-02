@@ -107,17 +107,21 @@ burns, Earn) is switched off and clearly labelled "launching soon".
 
 ```
 .
-├── index.html              Landing page
-├── *.html                  22 other pages (catalog, marketplace, docs, overview, billing, …)
-├── assets/
-│   ├── base.css            Theme, layout, landing-page styles (colours live in :root)
-│   ├── pages.css           Shared components for all inner pages
-│   ├── app.js              Nav, footer, wallet modal, chat, charts, API client, demo data, CONFIG
-│   ├── live.js             Live views that replace demo data when the backend is reachable
-│   ├── blog-data.js        Blog articles
-│   └── favicon.svg
-├── brand/                  Logo (SVG/PNG), avatar, X header
-├── docs/                   README images
+├── web/                    The website (23 pages), served by the backend
+│   ├── index.html          Landing page
+│   ├── *.html              22 other pages (catalog, marketplace, docs, overview, billing, …)
+│   ├── assets/
+│   │   ├── base.css        Theme, layout, landing-page styles (colours live in :root)
+│   │   ├── pages.css       Shared components for all inner pages
+│   │   ├── app.js          Nav, footer, wallet modal, chat, charts, API client, demo data, CONFIG
+│   │   ├── live.js         Live views that replace demo data when the backend is reachable
+│   │   ├── lattice.js      Animated tensor-lattice background
+│   │   ├── blog-data.js    Blog articles
+│   │   ├── og.jpg          Link preview image
+│   │   └── favicon.svg
+│   ├── sitemap.xml · robots.txt · changelog.xml
+├── brand/                  Logo (SVG/PNG), avatar, X header, promo video
+├── docs/                   Images used in this README
 └── server/                 Backend (Node.js 20, Hono, PostgreSQL)
     ├── src/
     │   ├── app.js          HTTP app, routes, static site
@@ -143,7 +147,7 @@ burns, Earn) is switched off and clearly labelled "launching soon".
 
 ### 1. Just look at the website (no install)
 
-Open `index.html` in a browser. The site runs in **demo mode**: everything works with simulated data stored in your browser.
+Open `web/index.html` in a browser. The site runs in **demo mode**: everything works with simulated data stored in your browser.
 
 ### 2. Run the full site with the real backend
 
@@ -209,8 +213,8 @@ All settings are environment variables. The full, commented list is in [`server/
 | `TOKEN_ADDRESS` | later | Set when $TSRA launches; empty keeps token features off |
 
 **Frontend settings** (name, ticker, social links, demo data) are in the `CONFIG` object at the top of
-[`assets/app.js`](assets/app.js). The landing page has its own `CONFIG` near the bottom of [`index.html`](index.html) — keep both in sync.
-Colours are CSS variables in `:root` of [`assets/base.css`](assets/base.css).
+[`web/assets/app.js`](web/assets/app.js). The landing page has its own `CONFIG` near the bottom of [`web/index.html`](web/index.html) — keep both in sync.
+Colours are CSS variables in `:root` of [`web/assets/base.css`](web/assets/base.css).
 
 ### Getting provider keys
 
@@ -373,7 +377,7 @@ Fonts: [Geist and Geist Mono](https://vercel.com/font).
 **Tensora** adalah cloud GPU onchain: sewa GPU per detik dan buat gambar/video/suara/3D per output, dibayar dengan
 credits yang dibeli memakai USDC di jaringan Elysium (Hyperliquid). Agent AI bisa membayar lewat API key, MCP, atau x402.
 
-**Melihat website saja:** buka `index.html` di browser (mode demo, data simulasi).
+**Melihat website saja:** buka `web/index.html` di browser (mode demo, data simulasi).
 
 **Menjalankan website + backend asli:**
 
@@ -393,8 +397,8 @@ npm run dev             # buka http://localhost:8787
 5. Terms & Privacy dicek pengacara; audit keamanan sebelum dana besar masuk.
 6. Setelah token $TSRA rilis: isi `TOKEN_ADDRESS` dan contract address di `CONFIG`.
 
-**Tempat mengedit:** nama/ticker/link di `assets/app.js` (`CONFIG`) dan `index.html`; warna di `assets/base.css`;
-artikel blog di `assets/blog-data.js`; harga dan pengaturan server di `server/.env`.
+**Tempat mengedit:** nama/ticker/link di `web/assets/app.js` (`CONFIG`) dan `web/index.html`; warna di `web/assets/base.css`;
+artikel blog di `web/assets/blog-data.js`; harga dan pengaturan server di `server/.env`.
 
 ---
 

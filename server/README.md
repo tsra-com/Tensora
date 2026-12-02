@@ -9,7 +9,7 @@ Endpoint reference for the frontend: [API.md](./API.md).
 ## Architecture
 
 ```
-website (../*.html)  ──fetch /v1──►  Hono app (src/app.js)
+website (../web/*.html) ──fetch /v1──►  Hono app (src/app.js)
                                         │
           ┌──────────── services ───────┼───────────────────────────────────┐
           │ auth (SIWE, JWT cookie, API keys)   ledger (double-entry credits) │
@@ -46,13 +46,13 @@ With Docker: `docker compose up --build` (app + Postgres 16).
 
 ## Run the full site locally
 
-The server serves the website from the folder above `server/`, so one process gives you the site and the API on the same origin.
+The server serves the website from `../web/`, so one process gives you the site and the API on the same origin.
 
 1. `cd server && npm install && cp .env.example .env` (leave `DATABASE_URL` empty for in-memory PGlite).
 2. `npm run dev`, then open **http://localhost:8787** (not the HTML file directly).
 3. Pages detect the backend through `/healthz` and switch to **live mode**: Connect wallet signs in with SIWE
    (`/v1/auth/nonce?address=` returns a ready-to-sign message), balances, API keys, SSH keys, settings, outputs,
-   instances, deposits, refunds, stats, and receipts all come from the API. `assets/live.js` holds the live views.
+   instances, deposits, refunds, stats, and receipts all come from the API. `web/assets/live.js` holds the live views.
 4. Without provider keys the pages say so: the catalog still lists models with live prices, the playground refuses
    with "provider not connected" (nothing is charged), and the marketplace shows "GPU rental is launching soon".
 5. Opened as a file or on a static host with no backend, the site stays in **demo mode** with simulated data.
@@ -96,12 +96,12 @@ Missing provider keys never fake success: the matching endpoints return `503 pro
 Any Node host + managed Postgres works. Always set `NODE_ENV=production`, `SESSION_SECRET`, `PUBLIC_URL` (https) and `DATABASE_URL`.
 
 - **Railway:** new project → add PostgreSQL → deploy this repo with root `server/` (start `npm start`) or the Dockerfile
-  (`docker build -f server/Dockerfile .` from the website root). Set variables; `DATABASE_URL` comes from the Postgres plugin.
+  (`docker build -f server/Dockerfile .` from the repository root). Set variables; `DATABASE_URL` comes from the Postgres plugin.
 - **Render:** Web Service (Node, root `server`, build `npm ci`, start `npm start`) + Render PostgreSQL; add env vars.
 - **Fly.io:** `fly launch` with the Dockerfile, `fly postgres create` + `fly postgres attach`, `fly secrets set ...`.
 
 Migrations run automatically on start (`npm run migrate` to run them alone). Health check: `GET /healthz`.
-When building the Docker image from the website root, add a `.dockerignore` there with `server/node_modules` and `server/.env`.
+When building the Docker image from the repository root, keep the `.dockerignore` there with `server/node_modules` and `server/.env`.
 
 ## Security notes (read before going live)
 
@@ -121,7 +121,7 @@ fal.ai outputs (reserve/settle/refund), image uploads to fal storage, Runpod pod
 empty-balance/budget/idle stop, start timeout, queued-pod cancel), Runpod Serverless endpoints (create/delete, run/runsync,
 status polling, per-job billing with receipts, budgets), x402 v2 (402 shape, verify/settle, replay protection), receipts
 with Merkle proofs, MCP over HTTP and stdio, `/v1/config`.
-The website pages are wired to this API (`assets/live.js`) and fall back to demo mode when the API is unreachable.
+The website pages are wired to this API (`web/assets/live.js`) and fall back to demo mode when the API is unreachable.
 
 Not done yet: token contract features (pay with $TSRA, burns, Earn), posting receipt roots onchain (`RECEIPTS_CONTRACT`),
 kHYPE/UBTC payments, automatic GPU routing, image-to-video from uploads.
