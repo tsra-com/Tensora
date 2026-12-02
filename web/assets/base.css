@@ -325,7 +325,16 @@ footer{padding:60px 0 30px}
 .fcols a{display:block;font-size:14px;margin-bottom:14px}
 .fcols a:hover{text-decoration:underline}
 .fbot{display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:40px;padding-top:24px;font-size:14px;color:var(--ink-2);flex-wrap:wrap;gap:10px}
-@media(max-width:800px){.fcols{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){
+  .fcols{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .fcols>.logo{grid-column:1/-1;padding:0}
+  .fcols>div:nth-child(4),.fcols>div:nth-child(5){grid-column:1/-1;columns:2;column-gap:20px}
+  .fcols>div:nth-child(4) h5,.fcols>div:nth-child(5) h5{column-span:all}
+  .fcols h5{margin-bottom:12px;font-size:12px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .fcols a{font-size:14.5px;margin-bottom:11px;break-inside:avoid}
+  .fcols>div{padding-top:20px;border-top:1px solid var(--border)}
+  footer{padding-top:40px}
+}
 
 /* support */
 .support{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--g1);color:#00140f;font-weight:500;font-size:14px;box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
