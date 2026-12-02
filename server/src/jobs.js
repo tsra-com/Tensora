@@ -28,6 +28,10 @@ export function startJobs(ctx) {
   if (ctx.runpod.configured) every(10_000, "serverless", () => ctx.serverless.pollOpen());
   if (ctx.cfg.tsraPriceConfigured && ctx.chainClient) every(60_000, "tsraPrice", () => ctx.tsra.sample());
   if (ctx.cfg.tokenLaunched) every(60 * 60_000, "tsraBurns", () => ctx.tsra.attribute());
-  every(5 * 60_000, "receipts", () => sealHours(db, { log }));
+  every(5 * 60_000, "receipts", async () => {
+    await sealHours(db, { log });
+    // Post sealed roots onchain. A failure (RPC down, no gas) is logged and retried on the next run.
+    if (ctx.anchor) await ctx.anchor.postPending();
+  });
   return () => timers.forEach(clearInterval);
 }

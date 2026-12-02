@@ -119,7 +119,10 @@ const schema = z.object({
   PERK_MAX_DISCOUNT_PCT: num(25),
   PERK_BALANCE_CACHE_SEC: num(600),
 
-  RECEIPTS_CONTRACT: addr, // phase 2: onchain registry for hourly roots
+  RECEIPTS_CONTRACT: addr, // ReceiptRoots on CHAIN_ID: hourly roots are posted here
+  // Private key of a DEDICATED poster wallet (small HYPE balance for gas only). Never the treasury or an admin wallet.
+  // It can only post receipt roots; it holds no user funds. Set it in the host's secret variables, never in git.
+  RECEIPTS_POSTER_KEY: str(""),
   RATE_LIMIT_PER_MIN: num(120),
   JOBS_ENABLED: bool.default(true),
   LOG_LEVEL: str("info"),
@@ -151,6 +154,9 @@ export function loadConfig(env = process.env) {
   c.hypeDepositsEnabled = Boolean(c.HYPE_DEPOSITS_ENABLED && c.CHAIN_RPC_URL && c.TREASURY_ADDRESS);
   c.tsraPriceConfigured = Boolean(c.tokenLaunched && c.TSRA_PRICE_POOL);
   c.tsraDepositsEnabled = Boolean(c.tsraPriceConfigured && c.CHAIN_RPC_URL && c.TREASURY_ADDRESS);
+  if (c.RECEIPTS_POSTER_KEY && !/^0x[0-9a-fA-F]{64}$/.test(c.RECEIPTS_POSTER_KEY))
+    throw new Error("RECEIPTS_POSTER_KEY must be a 0x-prefixed 32-byte hex private key");
+  c.anchorEnabled = Boolean(c.RECEIPTS_CONTRACT && c.RECEIPTS_POSTER_KEY && c.CHAIN_RPC_URL);
   c.perkTiers = parsePerkTiers(c.PERK_TIERS, c.PERK_MAX_DISCOUNT_PCT);
   return c;
 }

@@ -107,6 +107,7 @@ export function createApp(ctx) {
       depositAssets: { usdc: cfg.depositsEnabled, hype: cfg.hypeDepositsEnabled, tsra: cfg.tsraDepositsEnabled, khype: false, ubtc: false },
       tokenPayments: !cfg.tokenLaunched ? "token_not_launched" : cfg.tsraDepositsEnabled ? "live" : "price_source_not_configured",
       perks: cfg.perkTiers.length ? { tiers: cfg.perkTiers, maxDiscountPct: cfg.PERK_MAX_DISCOUNT_PCT } : false,
+      receipts: { contract: cfg.RECEIPTS_CONTRACT || null, onchain: Boolean(ctx.anchor) },
       x402: cfg.x402Enabled ? { network: cfg.X402_NETWORK, asset: cfg.X402_ASSET } : false,
     }),
   );

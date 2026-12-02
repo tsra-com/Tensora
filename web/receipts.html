@@ -62,14 +62,14 @@
     <div class="page-head rv">
       <span class="eyebrow grad">Receipts</span>
       <h1>A receipt for every GPU second</h1>
-      <p class="lead">Each charge and deposit gets a receipt. Every hour, the receipts of that hour are sealed into one Merkle root, so anyone can check that a receipt was included and never changed. Posting the roots onchain is coming next.</p>
+      <p class="lead">Each charge and deposit gets a receipt. Every hour, the receipts of that hour are sealed into one Merkle root, so anyone can check that a receipt was included and never changed. Each root is then posted to the ReceiptRoots contract on Elysium.</p>
     </div>
 
     <!-- explainer -->
     <div class="g4 rv">
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-receipt"/></svg></div><h3>What it records</h3><p>The wallet, the GPU or model, the seconds or units used, the rate, and the credits charged.</p></div>
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-key"/></svg></div><h3>Signed</h3><p>The metering service signs each receipt, so its fields cannot be edited after the fact.</p></div>
-      <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Sealed hourly</h3><p>At the end of each UTC hour, all receipts become leaves of one Merkle tree. The root is published by the API; posting it onchain is coming next.</p></div>
+      <div class="card"><div class="ic"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Sealed hourly</h3><p>At the end of each UTC hour, all receipts become leaves of one Merkle tree. The root is published by the API and posted to the ReceiptRoots contract on Elysium.</p></div>
       <div class="card"><div class="ic"><svg class="ico"><use href="#i-shield"/></svg></div><h3>Verifiable by anyone</h3><p>A short proof links any receipt to its hourly root. No account and no trust in <span data-cfg="NAME">Tensora</span> needed.</p></div>
     </div>
 

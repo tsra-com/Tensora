@@ -10,7 +10,7 @@ receipt's canonical JSON) and posts the root to this contract.
 | Single-file source | `flat/ReceiptRoots.flat.sol` (for Remix and explorer verification) |
 | ABI / bytecode | `out/ReceiptRoots.abi.json`, `out/ReceiptRoots.json` |
 | Compiler | solc **0.8.24**, optimizer **on, 200 runs**, EVM version **cancun** |
-| Server integration | `integration/anchor.js` (not wired into the server yet) |
+| Server integration | `integration/anchor.js`, wired into the server as `server/src/services/anchor.js` (receipts job) |
 
 ## Contract
 
@@ -74,7 +74,7 @@ forge create contracts/flat/ReceiptRoots.flat.sol:ReceiptRoots \
 
 ## Turn it on in the server
 
-Once deployed, set on the server (Railway → Variables), then wire `integration/anchor.js` into the sealing job:
+Once deployed, set on the server (Railway → Variables). The receipts job then posts every sealed hour:
 
 ```
 RECEIPTS_CONTRACT=<deployed address>

@@ -349,7 +349,7 @@ Migrations run automatically on start. Health check: `GET /healthz`.
 ## Security
 
 - Secrets live only in environment variables. `.env` is git-ignored — never commit it.
-- The server never holds private keys. Deposits go to your treasury; refunds are paid manually by an admin.
+- The server never holds a key that can move funds. Deposits go to your treasury; refunds and burns are sent by an admin from their own wallet. The only key it may hold is the optional receipt-root poster (`RECEIPTS_POSTER_KEY`), a dedicated wallet with a little HYPE for gas that can only post roots.
 - Rate limiting is in-process; add edge limits (e.g. Cloudflare) when running several instances.
 - Get an independent audit before handling significant funds, and before deploying any smart contract.
 - Selling compute for crypto and launching a token have legal and tax obligations in most countries — get advice.

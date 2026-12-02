@@ -14,6 +14,7 @@ import { x402Service } from "./services/x402.js";
 import { serverlessService } from "./services/serverless.js";
 import { uploadsService } from "./services/uploads.js";
 import { tsraService } from "./services/tsra.js";
+import { createAnchor } from "./services/anchor.js";
 
 export async function createContext(overrides = {}) {
   const cfg = overrides.cfg || loadConfig(overrides.env);
@@ -43,5 +44,9 @@ export async function createContext(overrides = {}) {
   ctx.x402 = x402Service({ db, cfg, fetchImpl });
   ctx.serverless = serverlessService(ctx);
   ctx.uploads = uploadsService(ctx);
+  ctx.anchor = overrides.anchor !== undefined ? overrides.anchor : cfg.anchorEnabled
+    ? createAnchor({ db, log, env: { RECEIPTS_CONTRACT: cfg.RECEIPTS_CONTRACT, RECEIPTS_POSTER_KEY: cfg.RECEIPTS_POSTER_KEY, CHAIN_ID: cfg.CHAIN_ID, CHAIN_NAME: cfg.CHAIN_NAME, CHAIN_RPC_URL: cfg.CHAIN_RPC_URL, TREASURY_ADDRESS: cfg.TREASURY_ADDRESS } })
+    : null;
+  if (ctx.anchor) log(`receipt roots: posting to ${ctx.anchor.address} from poster ${ctx.anchor.poster}`);
   return ctx;
 }

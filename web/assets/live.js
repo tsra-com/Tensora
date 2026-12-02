@@ -11,6 +11,15 @@ const page = document.body.dataset.page || "";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Onchain column for a sealed root: explorer link once posted, otherwise whether posting is switched on.
+const rootTx = tx => {
+  if (tx && /^0x[0-9a-fA-F]{64}$/.test(tx)) {
+    const ex = V.config && V.config.chain && V.config.chain.explorer ? V.config.chain.explorer.replace(/\/$/, "") + "/tx/" + tx : null;
+    return ex ? `<a href="${esc(ex)}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(tx))}</a>` : esc(V.short(tx));
+  }
+  if (tx) return "onchain";
+  return V.config && V.config.receipts && V.config.receipts.onchain ? "posting…" : "not yet (coming next)";
+};
 const when = iso => iso ? new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 const svg = V.svg, api = V.api;
 const T = V.CONFIG.TICKER;
@@ -687,7 +696,7 @@ R.analytics = async () => {
     </div>
     <div class="section-t"><b>Latest sealed receipt roots</b><a href="receipts.html" style="color:var(--g1)">Verify a receipt</a></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Hour</th><th class="num">Receipts</th><th>Merkle root</th><th>Onchain</th></tr></thead><tbody>
-      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(V.short(r.root))}</td><td class="mono small">${r.tx ? esc(V.short(r.tx)) : "not yet (coming next)"}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots are sealed every hour once there are receipts.")}</td></tr>`}
+      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(V.short(r.root))}</td><td class="mono small">${rootTx(r.tx)}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots are sealed every hour once there are receipts.")}</td></tr>`}
     </tbody></table></div>
     <p class="small muted mt">Updated ${when(s.generatedAt)}.</p>`);
   const ch = $("#l-ch", m);
@@ -704,7 +713,7 @@ R.receipts = async () => {
     <div class="card rv"><h3>Look up a receipt</h3><div class="row mt"><input class="inp mono" id="l-rid" placeholder="Receipt ID" style="flex:1"><button class="btn btn-dark" id="l-look">${svg("i-search")}Look up</button></div><div id="l-res" class="mt"></div></div>
     <div class="section-t"><b>Latest sealed roots</b></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>Hour</th><th class="num">Receipts</th><th>Merkle root</th><th>Onchain</th></tr></thead><tbody>
-      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(r.root)}</td><td class="mono small">${r.tx ? esc(V.short(r.tx)) : "not yet (coming next)"}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots appear every hour once there are receipts.")}</td></tr>`}
+      ${s.latestRoots.length ? s.latestRoots.map(r => `<tr><td>${when(r.hour)}</td><td class="num">${esc(r.receipts)}</td><td class="mono small">${esc(r.root)}</td><td class="mono small">${rootTx(r.tx)}</td></tr>`).join("") : `<tr><td colspan="4">${empty("i-receipt", "No roots sealed yet", "Roots appear every hour once there are receipts.")}</td></tr>`}
     </tbody></table></div>`);
   const res = $("#l-res", m), rid = $("#l-rid", m);
   const look = async () => {

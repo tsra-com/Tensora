@@ -88,7 +88,7 @@ Fact: you can top up with USDC or HYPE too.
 $TSRA is an option with perks and burns, not a gate."""),
  (12, "video", V.format("security"), "Built safe · 23 s", "live", """How Tensora keeps your funds safe:
 
-→ The server holds no private keys
+→ No key on the server can move user funds
 → Every deposit is verified onchain before credits land
 → Sign-in is a signature, never a transaction
 → We never DM first, never ask for a seed phrase"""),
@@ -96,7 +96,7 @@ $TSRA is an option with perks and burns, not a gate."""),
 
 The site, the server (Node.js, Hono, PostgreSQL), the ReceiptRoots contract and every brand file are public on GitHub, with tests passing.
 
-0 private keys on the server."""),
+0 server keys that can move user funds."""),
  (14, "video", V.format("behind-build"), "Behind the build · 17 s", "live", """Behind the build.
 
 23 pages, a real backend, a double-entry credit ledger, onchain deposit checks, hourly Merkle receipts and a Solidity contract.

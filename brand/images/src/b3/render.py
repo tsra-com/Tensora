@@ -140,10 +140,10 @@ page("05-built-in-open", """
     <div><span class="d">brand/</span> <span class="c">· logo, images, videos</span></div>
     <div>README.md</div></div>
   <div><div class="st">
-    <div class="box s"><b class="grad">81</b><span>server tests passing</span></div>
+    <div class="box s"><b class="grad">85</b><span>server tests passing</span></div>
     <div class="box s"><b class="grad">5</b><span>contract tests passing</span></div>
     <div class="box s"><b class="grad">23</b><span>pages in web/</span></div>
-    <div class="box s"><b class="grad">0</b><span>private keys on the server</span></div></div>
+    <div class="box s"><b class="grad">0</b><span>server keys that can move funds</span></div></div>
     <div class="repo">github.com/tsra-com/Tensora</div></div>
 </div>""", seed=63)
 
