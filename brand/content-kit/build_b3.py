@@ -60,7 +60,7 @@ Read straight from your wallet balance. No staking, no lockup.
 Sign in to Tensora with one signature (Sign-In with Ethereum). Your wallet is your account, your credits and your receipts.
 
 Live today on entertensora.com"""),
- (8, "video", V.format("first-60"), "Your first 60 seconds · 19 s", "live", """Your first 60 seconds on Tensora:
+ (8, "video", V.format("first-60"), "Your first 60 seconds · 21 s", "live", """Your first 60 seconds on Tensora:
 
 1. Connect a wallet
 2. Sign in with one signature
@@ -76,7 +76,7 @@ Receipt: a signed record of every charge
 Per-second: how GPU time is billed
 x402: one signature, one paid request
 Burn: used $TSRA to 0x…dEaD"""),
- (10, "video", V.format("myth-fact"), "Myth vs fact · 21 s", "live", """Four myths about Tensora, busted:
+ (10, "video", V.format("myth-fact"), "Myth vs fact · 19 s", "live", """Four myths about Tensora, busted:
 
 ✗ You need an account → a wallet is enough
 ✗ You must hold $TSRA → USDC and HYPE work too
