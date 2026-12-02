@@ -356,3 +356,12 @@ footer{padding:60px 0 30px}
 .nav-social a{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--ink-2);transition:color .2s,background .2s}
 .nav-social a:hover{color:var(--ink);background:rgba(127,127,127,.14)}
 @media(max-width:980px){.nav-social{margin-left:auto;margin-right:0}.nav .burger{margin-left:0}}
+
+/* footer brand block */
+.fbrand{display:flex;flex-direction:column;gap:12px}
+.fcols .fbrand-mark{margin:0;font-size:18px}
+.fcols .fbrand-mark:hover{text-decoration:none}
+.fbrand-mark{display:inline-flex!important;align-items:center;gap:12px;font-family:var(--mono);font-weight:500;font-size:18px;letter-spacing:.12em;line-height:1}
+.fbrand-mark svg{width:32px;height:32px;flex:none;display:block}
+.fbrand p{font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:220px}
+@media(max-width:800px){.fcols>.fbrand{grid-column:1/-1;border:0;padding-top:0}.fbrand p{max-width:none}}

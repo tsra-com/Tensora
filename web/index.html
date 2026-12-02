@@ -387,6 +387,15 @@ footer{padding:60px 0 30px}
 .nav-social a{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--ink-2);transition:color .2s,background .2s}
 .nav-social a:hover{color:var(--ink);background:rgba(127,127,127,.14)}
 @media(max-width:980px){.nav-social{margin-left:auto;margin-right:0}.nav .burger{margin-left:0}}
+
+/* footer brand block */
+.fbrand{display:flex;flex-direction:column;gap:12px}
+.fcols .fbrand-mark{margin:0;font-size:18px}
+.fcols .fbrand-mark:hover{text-decoration:none}
+.fbrand-mark{display:inline-flex!important;align-items:center;gap:12px;font-family:var(--mono);font-weight:500;font-size:18px;letter-spacing:.12em;line-height:1}
+.fbrand-mark svg{width:32px;height:32px;flex:none;display:block}
+.fbrand p{font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:220px}
+@media(max-width:800px){.fcols>.fbrand{grid-column:1/-1;border:0;padding-top:0}.fbrand p{max-width:none}}
 </style>
 <link rel="stylesheet" href="assets/pages.css">
 </head>
@@ -816,7 +825,7 @@ footer{padding:60px 0 30px}
 <footer>
   <div class="wrap">
     <div class="fcols">
-      <a href="index.html" class="logo" style="border:0;font-size:18px"><svg style="width:30px;height:30px"><use href="#logo"/></svg><span data-cfg="NAME_UP">TENSORA</span></a>
+      <div class="fbrand"><a href="index.html" class="fbrand-mark"><svg><use href="#logo"/></svg><span data-cfg="NAME_UP">TENSORA</span></a><p>The onchain GPU cloud for people and agents.</p></div>
       <div><h5>Models</h5><a href="catalog.html">Catalog</a><a href="playground.html">Playground</a><a href="3d.html">3D</a><a href="outputs.html">Outputs</a></div>
       <div><h5>GPUs</h5><a href="marketplace.html">Marketplace</a><a href="instances.html">My instances</a><a href="serverless.html">Serverless</a><a href="ssh-keys.html">SSH keys</a></div>
       <div><h5 data-cfg="NAME">Tensora</h5><a href="#agents">Agents</a><a href="#earn">Earn</a><a href="#token">$<span data-cfg="TICKER">TSRA</span></a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>

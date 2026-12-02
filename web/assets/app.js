@@ -175,7 +175,7 @@ const footSlot = $("#footer-slot");
 if (footSlot) {
   footSlot.outerHTML = `<footer><div class="wrap">
     <div class="fcols">
-      <a href="index.html" class="logo" style="border:0;font-size:18px"><svg style="width:30px;height:30px"><use href="#logo"/></svg><span>${CONFIG.NAME_UP}</span></a>
+      <div class="fbrand"><a href="index.html" class="fbrand-mark"><svg><use href="#logo"/></svg><span>${CONFIG.NAME_UP}</span></a><p>The onchain GPU cloud for people and agents.</p></div>
       <div><h5>Models</h5><a href="catalog.html">Catalog</a><a href="playground.html">Playground</a><a href="3d.html">3D</a><a href="outputs.html">Outputs</a></div>
       <div><h5>GPUs</h5><a href="marketplace.html">Marketplace</a><a href="instances.html">My instances</a><a href="serverless.html">Serverless</a><a href="ssh-keys.html">SSH keys</a></div>
       <div><h5>${CONFIG.NAME}</h5><a href="index.html#agents">Agents</a><a href="index.html#earn">Earn</a><a href="index.html#token">$${CONFIG.TICKER}</a><a href="blog.html">Blog</a><a href="docs.html">Docs</a><a href="roadmap.html">Roadmap</a><a href="changelog.html">Changelog</a><a href="analytics.html">Analytics</a><a href="receipts.html">Receipts</a></div>
