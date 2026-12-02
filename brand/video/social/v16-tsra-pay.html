@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.p16-kick{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.24em;color:#00c99a}
+.p16-big{font-size:140px;font-weight:750;letter-spacing:-.05em;line-height:1.02;margin-top:26px}
+.p16-sub{font-size:32px;color:#93a8a2;margin-top:26px}
+.p16-row{display:flex;align-items:center;gap:70px}
+.p16-cap{width:540px;text-align:left}
+.p16-cap .n{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.2em;color:#00c99a}
+.p16-cap .t{font-size:68px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:16px}
+.p16-cap .s{font-size:28px;color:#93a8a2;margin-top:20px;line-height:1.45}
+.p16-panel{width:720px;padding:40px 44px;text-align:left;position:relative}
+.p16-ex{position:absolute;top:18px;right:22px;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#ffcf4a;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,207,74,.4)}
+.p16-seg{display:flex;padding:6px;border-radius:16px;background:rgba(0,0,0,.4);border:1px solid rgba(140,255,215,.15);margin-top:24px}
+.p16-seg span{flex:1;text-align:center;padding:16px;border-radius:12px;font-size:26px;font-weight:600;color:#7fa69b}
+.p16-seg span.on{background:#00c99a;color:#00140f}
+.p16-k{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.18em;color:#7fa69b;margin-top:30px}
+.p16-amt{font-size:84px;font-weight:650;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.p16-amt small{font-size:36px;color:#93a8a2;font-weight:500}
+.p16-btn{margin-top:26px;height:76px;border-radius:16px;background:#00c99a;color:#00140f;font-size:30px;font-weight:650;display:flex;align-items:center;justify-content:center}
+.p16-flow{display:flex;align-items:center;gap:22px;margin-top:50px}
+.p16-node{width:270px;padding:30px 20px;text-align:center}
+.p16-node b{display:block;font-size:32px;font-weight:650;margin-top:16px}
+.p16-node span{display:block;font-size:21px;color:#93a8a2;margin-top:8px;font-family:'Geist Mono',monospace}
+.p16-ico{width:74px;height:74px;border-radius:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;font-family:'Geist Mono',monospace;background:rgba(0,201,154,.14);color:#00c99a}
+.p16-arrow{width:60px;height:3px;background:linear-gradient(90deg,rgba(0,201,154,.2),#00c99a);position:relative;overflow:hidden}
+.p16-arrow i{position:absolute;top:-4px;width:22px;height:11px;border-radius:6px;background:#7dffd6;left:var(--x,0)}
+.p16-node.ok{border-color:rgba(0,201,154,.6);box-shadow:0 0 0 4px rgba(0,201,154,.12)}
+.p16-price{display:flex;gap:28px;margin-top:46px}
+.p16-pc{width:440px;padding:36px 40px;text-align:left}
+.p16-pc .lb{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.18em;color:#7fa69b}
+.p16-pc .v{font-size:46px;font-weight:650;margin-top:12px}
+.p16-pc .d{font-size:22px;color:#93a8a2;margin-top:8px}
+.p16-bar{height:16px;border-radius:10px;background:rgba(255,255,255,.07);margin-top:18px;overflow:hidden}
+.p16-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#00c99a,#2fd4ff);width:var(--w,0)}
+.p16-pc.pick{border-color:rgba(0,201,154,.6)}
+.p16-guard{margin-top:34px;font-size:28px;display:inline-flex;gap:14px;align-items:center;padding:16px 26px;border-radius:14px;border:1px solid rgba(255,207,74,.4);background:rgba(255,207,74,.08);color:#ffe19a}
+.p16-ca{font-family:'Geist Mono',monospace;font-size:30px;color:#eef8f4;margin-top:22px;padding:14px 24px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(140,255,215,.2);opacity:0}
+.p16-nfa{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#5d7a72;margin-top:18px;opacity:0;text-transform:uppercase}
+</style></head><body>
+<div class="layer" id="s1"><div class="p16-kick">01 · PAY WITH $TSRA</div><div class="p16-big">Top up with<br><span class="grad">$TSRA.</span></div><div class="p16-sub">Live now on Tensora, next to USDC and HYPE.</div></div>
+
+<div class="layer" id="s2"><div class="p16-row">
+  <div class="p16-cap"><div class="n">BILLING</div><div class="t">Pick TSRA.<br><span class="grad">Send. Done.</span></div><div class="s">1 credit pays for $1 of listed prices. Credits cover GPUs, AI models and agents.</div></div>
+  <div class="card p16-panel"><span class="p16-ex">EXAMPLE</span><div style="font-size:30px;font-weight:600">Buy credits</div>
+    <div class="p16-seg"><span>USDC</span><span>HYPE</span><span id="tsel">TSRA</span></div>
+    <div class="p16-k">AMOUNT</div><div class="p16-amt"><span id="amt">0</span> <small>TSRA</small></div>
+    <div class="p16-btn" id="buy">Buy credits</div></div>
+</div></div>
+
+<div class="layer" id="s3"><div class="p16-cap" style="width:auto;text-align:center"><div class="n">VERIFIED ONCHAIN</div><div class="t">Checked before<br><span class="grad">credits land.</span></div></div>
+  <div class="p16-flow">
+    <div class="card p16-node" id="n0"><div class="p16-ico">W</div><b>Your wallet</b><span>signed in</span></div>
+    <div class="p16-arrow"><i id="a0"></i></div>
+    <div class="card p16-node" id="n1"><div class="p16-ico">→</div><b>Transfer</b><span>ERC-20 · TSRA</span></div>
+    <div class="p16-arrow"><i id="a1"></i></div>
+    <div class="card p16-node" id="n2"><div class="p16-ico" id="conf">0/3</div><b>Confirmations</b><span>on Elysium</span></div>
+    <div class="p16-arrow"><i id="a2"></i></div>
+    <div class="card p16-node" id="n3"><div class="p16-ico">✓</div><b>Credits</b><span>added to balance</span></div>
+  </div>
+</div>
+
+<div class="layer" id="s4"><div class="p16-cap" style="width:auto;text-align:center"><div class="n">FAIR PRICING</div><div class="t">The lower price wins.<br><span class="grad">Then minus 5%.</span></div></div>
+  <div class="p16-price">
+    <div class="card p16-pc" id="pc0"><div class="lb">SPOT PRICE</div><div class="v">Pool, right now</div><div class="d">Uniswap v4 · HYPE/TSRA · Elysium</div><div class="p16-bar"><i id="b0"></i></div></div>
+    <div class="card p16-pc" id="pc1"><div class="lb">30-MIN AVERAGE</div><div class="v">Smoothed price</div><div class="d">Resists short spikes</div><div class="p16-bar"><i id="b1"></i></div></div>
+  </div>
+  <div class="p16-guard" id="guard"><b style="font-family:Geist Mono,monospace;letter-spacing:.14em;color:#ffcf4a">PAUSE</b> Pool liquidity under $5,000? Top ups pause. No guessed prices.</div>
+</div>
+
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 22;
+setupBg(131);
+document.getElementById("endwrap").outerHTML = endCardHTML("Pay with $TSRA · live", "$TSRA · ENTERTENSORA.COM");
+$("end").insertAdjacentHTML("beforeend", '<div class="p16-ca" id="ca">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="p16-nfa" id="nfa">Not financial advice</div>');
+const nodes = ["n0", "n1", "n2", "n3"];
+function render(t) {
+  drawBg(t, { tide: .5 + .4 * seg(t, 0, 3), bandPeriod: 6.5 });
+  env($("s1"), t, .15, 3.6);
+  if (env($("s2"), t, 3.5, 9.1, { rise: 30 })) {
+    $("tsel").classList.toggle("on", t > 4.3);
+    $("amt").textContent = Math.round(650000 * eo(seg(t, 4.9, 6.2))).toLocaleString("en-US");
+    $("buy").style.transform = `scale(${t > 7.3 && t < 7.55 ? .96 : 1})`;
+  }
+  if (env($("s3"), t, 9.0, 14.4)) {
+    stagger(nodes.map(n => $(n)), t, 9.3, .3, .45, 24);
+    ["a0", "a1", "a2"].forEach((a, i) => $(a).style.setProperty("--x", (((t + i * .4) * 1.5) % 1.4 - .4) * 100 + "%"));
+    const c = Math.min(3, Math.max(0, Math.floor((t - 10.6) / .6) + 1)); $("conf").textContent = (t < 10.6 ? 0 : c) + "/3";
+    $("n2").classList.toggle("ok", t > 12.2); $("n3").classList.toggle("ok", t > 12.6);
+  }
+  if (env($("s4"), t, 14.3, 19.2)) {
+    $("b0").style.setProperty("--w", 86 * eo(seg(t, 14.9, 15.7)) + "%");
+    $("b1").style.setProperty("--w", 72 * eo(seg(t, 15.2, 16.0)) + "%");
+    $("pc1").classList.toggle("pick", t > 16.3);
+    const k = eo(seg(t, 17.0, 17.5)); $("guard").style.opacity = k; $("guard").style.transform = `translateY(${(1 - k) * 16}px)`;
+  }
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 19.15) * 3);
+  endCard(t, 19.1, 22);
+  $("ca").style.opacity = eo(seg(t, 20.1, 20.6)); $("nfa").style.opacity = eo(seg(t, 20.4, 20.9));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 21.75, 22));
+}
+render(0);
+</script></body></html>

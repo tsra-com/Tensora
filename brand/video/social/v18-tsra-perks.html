@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.p18-kick{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.24em;color:#00c99a}
+.p18-big{font-size:140px;font-weight:750;letter-spacing:-.05em;line-height:1.02;margin-top:26px}
+.p18-sub{font-size:32px;color:#93a8a2;margin-top:26px}
+.p18-cap{text-align:center}
+.p18-cap .n{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.2em;color:#00c99a}
+.p18-cap .t{font-size:68px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:16px}
+.p18-flow{display:flex;align-items:center;gap:26px;margin-top:50px}
+.p18-node{width:320px;padding:30px 22px;text-align:center}
+.p18-node b{display:block;font-size:32px;font-weight:650;margin-top:16px}
+.p18-node span{display:block;font-size:21px;color:#93a8a2;margin-top:8px;font-family:'Geist Mono',monospace}
+.p18-ico{width:74px;height:74px;border-radius:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'Geist Mono',monospace;background:rgba(0,201,154,.14);color:#00c99a}
+.p18-arrow{width:90px;height:3px;background:linear-gradient(90deg,rgba(0,201,154,.2),#00c99a);position:relative;overflow:hidden}
+.p18-arrow i{position:absolute;top:-4px;width:24px;height:11px;border-radius:6px;background:#7dffd6;left:var(--x,0)}
+.p18-tiers{display:flex;gap:28px;margin-top:46px}
+.p18-tier{width:560px;padding:40px 44px;text-align:left}
+.p18-tier .nm{font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.2em;color:#7fa69b}
+.p18-tier .min{font-size:62px;font-weight:700;letter-spacing:-.03em;margin-top:12px}
+.p18-tier .min small{font-size:28px;color:#93a8a2;font-weight:500}
+.p18-tier ul{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:14px}
+.p18-tier li{font-size:30px;display:flex;align-items:center;gap:14px}
+.p18-tier li::before{content:"";width:12px;height:12px;border-radius:50%;background:#00c99a;flex:none}
+.p18-pct{font-size:110px;font-weight:750;letter-spacing:-.04em;line-height:1;margin-top:20px}
+.p18-rules{display:flex;gap:22px;margin-top:46px}
+.p18-rule{padding:28px 36px;font-size:34px;font-weight:600;display:flex;align-items:center;gap:16px}
+.p18-rule i{width:16px;height:16px;border-radius:50%;background:#00c99a}
+.p18-ca{font-family:'Geist Mono',monospace;font-size:30px;color:#eef8f4;margin-top:22px;padding:14px 24px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(140,255,215,.2);opacity:0}
+.p18-nfa{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#5d7a72;margin-top:18px;opacity:0;text-transform:uppercase}
+</style></head><body>
+<div class="layer" id="s1"><div class="p18-kick">03 · HOLDER PERKS</div><div class="p18-big">Hold <span class="grad">$TSRA.</span><br>Pay less.</div><div class="p18-sub">Live now for every wallet that signs in.</div></div>
+
+<div class="layer" id="s2"><div class="p18-cap"><div class="n">READ ONCHAIN</div><div class="t">Your balance sets your tier.</div></div>
+  <div class="p18-flow">
+    <div class="card p18-node"><div class="p18-ico">W</div><b>Sign in</b><span>with your wallet</span></div>
+    <div class="p18-arrow"><i id="a0"></i></div>
+    <div class="card p18-node"><div class="p18-ico">bal</div><b>Balance</b><span>read on Elysium</span></div>
+    <div class="p18-arrow"><i id="a1"></i></div>
+    <div class="card p18-node"><div class="p18-ico">%</div><b>Your tier</b><span>applied to every charge</span></div>
+  </div>
+</div>
+
+<div class="layer" id="s3"><div class="p18-tiers">
+  <div class="card p18-tier" id="t1"><div class="nm">TIER 1</div><div class="min">1,000,000+ <small>TSRA</small></div><div class="p18-pct grad">5% off</div><ul><li>Outputs and GPU time</li></ul></div>
+  <div class="card p18-tier" id="t2" style="border-color:rgba(0,201,154,.45)"><div class="nm">TIER 2</div><div class="min">10,000,000+ <small>TSRA</small></div><div class="p18-pct grad">10% off</div><ul><li>Outputs and GPU time</li><li>20 free images every day</li></ul></div>
+</div></div>
+
+<div class="layer" id="s4"><div class="p18-cap"><div class="t">Simple by design.</div></div>
+  <div class="p18-rules"><div class="card p18-rule"><i></i>No staking</div><div class="card p18-rule"><i></i>No lockups</div><div class="card p18-rule"><i></i>Just hold it</div></div>
+</div>
+
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 20;
+setupBg(167);
+document.getElementById("endwrap").outerHTML = endCardHTML("Holder perks · live", "$TSRA · ENTERTENSORA.COM");
+$("end").insertAdjacentHTML("beforeend", '<div class="p18-ca" id="ca">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="p18-nfa" id="nfa">Not financial advice</div>');
+function render(t) {
+  drawBg(t, { tide: .5 + .4 * seg(t, 0, 3), bandPeriod: 6 });
+  env($("s1"), t, .15, 3.4);
+  if (env($("s2"), t, 3.3, 8.2)) ["a0", "a1"].forEach((a, i) => $(a).style.setProperty("--x", (((t + i * .5) * 1.5) % 1.4 - .4) * 100 + "%"));
+  if (env($("s3"), t, 8.1, 13.8)) stagger([$("t1"), $("t2")], t, 8.4, .5, .55, 30);
+  if (env($("s4"), t, 13.7, 17.2)) stagger($("s4").querySelectorAll(".p18-rule"), t, 14.1, .3, .45, 20);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 17.15) * 3);
+  endCard(t, 17.1, 20);
+  $("ca").style.opacity = eo(seg(t, 18.1, 18.6)); $("nfa").style.opacity = eo(seg(t, 18.4, 18.9));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 19.75, 20));
+}
+render(0);
+</script></body></html>

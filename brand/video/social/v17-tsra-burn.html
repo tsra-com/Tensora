@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.p17-kick{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.24em;color:#00c99a}
+.p17-big{font-size:140px;font-weight:750;letter-spacing:-.05em;line-height:1.02;margin-top:26px}
+.p17-sub{font-size:32px;color:#93a8a2;margin-top:26px}
+.p17-cap{text-align:center}
+.p17-cap .n{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.2em;color:#00c99a}
+.p17-cap .t{font-size:68px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:16px}
+.p17-cap .s{font-size:28px;color:#93a8a2;margin-top:18px}
+.p17-lots{display:flex;gap:28px;margin-top:46px;align-items:flex-end}
+.p17-lot{width:500px;padding:32px 36px;text-align:left;position:relative}
+.p17-lot .lb{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.18em;color:#7fa69b}
+.p17-lot .v{font-size:40px;font-weight:650;margin-top:10px}
+.p17-meter{height:22px;border-radius:12px;background:rgba(255,255,255,.07);margin-top:20px;overflow:hidden}
+.p17-meter i{display:block;height:100%;border-radius:12px;width:var(--w,100%)}
+.p17-first{position:absolute;top:-18px;right:26px;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.16em;padding:6px 12px;border-radius:999px;background:#00c99a;color:#00140f}
+.p17-clock{width:240px;height:240px;border-radius:50%;border:3px solid rgba(140,255,215,.25);position:relative;margin:40px auto 0}
+.p17-clock i{position:absolute;left:50%;top:50%;width:4px;height:80px;margin-left:-2px;background:#00c99a;transform-origin:50% 0;transform:rotate(var(--r,180deg));border-radius:3px}
+.p17-clock b{position:absolute;inset:0;display:flex;align-items:flex-end;padding-bottom:30px;justify-content:center;font-family:'Geist Mono',monospace;font-size:44px;color:#eef8f4}
+.p17-batch{margin:36px auto 0;width:900px;padding:30px 38px;text-align:left;display:flex;align-items:center;gap:26px;position:relative}
+.p17-batch .lb{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.18em;color:#7fa69b}
+.p17-batch .v{font-size:44px;font-weight:650;margin-top:6px}
+.p17-ex{position:absolute;top:16px;right:20px;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#ffcf4a;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,207,74,.4)}
+.p17-st{margin-left:auto;font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.14em;padding:10px 16px;border-radius:999px}
+.p17-flow{display:flex;align-items:center;gap:26px;margin-top:50px}
+.p17-node{width:320px;padding:30px 22px;text-align:center}
+.p17-node b{display:block;font-size:32px;font-weight:650;margin-top:16px}
+.p17-node span{display:block;font-size:21px;color:#93a8a2;margin-top:8px;font-family:'Geist Mono',monospace}
+.p17-ico{width:74px;height:74px;border-radius:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;font-family:'Geist Mono',monospace}
+.p17-arrow{width:110px;height:3px;background:linear-gradient(90deg,rgba(255,138,138,.2),#ff8a8a);position:relative;overflow:hidden}
+.p17-arrow i{position:absolute;top:-4px;width:26px;height:11px;border-radius:6px;background:#ffb3b3;left:var(--x,0)}
+.p17-dead{font-family:'Geist Mono',monospace;font-size:24px;color:#ffb3b3;margin-top:36px;padding:14px 22px;border-radius:12px;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.3)}
+.p17-ca{font-family:'Geist Mono',monospace;font-size:30px;color:#eef8f4;margin-top:22px;padding:14px 24px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(140,255,215,.2);opacity:0}
+.p17-nfa{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#5d7a72;margin-top:18px;opacity:0;text-transform:uppercase}
+</style></head><body>
+<div class="layer" id="s1"><div class="p17-kick">02 · BURN ON USE</div><div class="p17-big">Used credits,<br><span class="grad">burned $TSRA.</span></div><div class="p17-sub">Burns follow real usage on Tensora.</div></div>
+
+<div class="layer" id="s2"><div class="p17-cap"><div class="n">STEP 1 · SPENT FIRST</div><div class="t">$TSRA credits go first.</div><div class="s">When you use compute, credits bought with $TSRA are spent before the rest.</div></div>
+  <div class="p17-lots">
+    <div class="card p17-lot" id="lot0"><span class="p17-first">SPENT FIRST</span><div class="lb">CREDITS FROM $TSRA</div><div class="v">TSRA lot</div><div class="p17-meter"><i id="m0" style="background:linear-gradient(90deg,#00c99a,#a6f04a)"></i></div></div>
+    <div class="card p17-lot" id="lot1"><div class="lb">CREDITS FROM USDC / HYPE</div><div class="v">Other credits</div><div class="p17-meter"><i id="m1" style="background:linear-gradient(90deg,#2fd4ff,#7fe6ff)"></i></div></div>
+  </div>
+</div>
+
+<div class="layer" id="s3"><div class="p17-cap"><div class="n">STEP 2 · EVERY HOUR</div><div class="t">The used $TSRA is queued.</div></div>
+  <div class="p17-clock"><i id="hand"></i><b id="clk">1h</b></div>
+  <div class="card p17-batch"><span class="p17-ex">EXAMPLE</span><div><div class="lb">BURN BATCH</div><div class="v">TSRA behind used credits</div></div><span class="p17-st" id="bst">COUNTING</span></div>
+</div>
+
+<div class="layer" id="s4"><div class="p17-cap"><div class="n">STEP 3 · ONCHAIN</div><div class="t">Sent to the dead address.<br><span class="grad">Verified. Public.</span></div></div>
+  <div class="p17-flow">
+    <div class="card p17-node"><div class="p17-ico" style="background:rgba(0,201,154,.14);color:#00c99a">T</div><b>Treasury</b><span>admin sends the batch</span></div>
+    <div class="p17-arrow"><i id="a0"></i></div>
+    <div class="card p17-node"><div class="p17-ico" style="background:rgba(255,107,107,.14);color:#ff8a8a">0x</div><b>0x…dEaD</b><span>no one can spend it</span></div>
+    <div class="p17-arrow"><i id="a1"></i></div>
+    <div class="card p17-node"><div class="p17-ico" style="background:rgba(47,212,255,.14);color:#2fd4ff">✓</div><b>Analytics</b><span>with explorer links</span></div>
+  </div>
+  <div class="p17-dead" id="dead">0x000000000000000000000000000000000000dEaD</div>
+</div>
+
+<div class="layer" id="s5"><div class="p17-big" style="font-size:96px">First burns start<br>as <span class="grad">credits get used.</span></div><div class="p17-sub">Track every one at entertensora.com/analytics</div></div>
+
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 26;
+setupBg(149);
+document.getElementById("endwrap").outerHTML = endCardHTML("Burn on use · live", "$TSRA · ENTERTENSORA.COM");
+$("end").insertAdjacentHTML("beforeend", '<div class="p17-ca" id="ca">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="p17-nfa" id="nfa">Not financial advice</div>');
+function render(t) {
+  drawBg(t, { tide: .5 + .4 * seg(t, 0, 3), bandPeriod: 7 });
+  env($("s1"), t, .15, 3.6);
+  if (env($("s2"), t, 3.5, 9.2)) {
+    stagger([$("lot0"), $("lot1")], t, 3.9, .3, .5, 26);
+    const u = eio(seg(t, 5.4, 8.2));
+    $("m0").style.setProperty("--w", (100 - Math.min(1, u * 1.25) * 100) + "%");
+    $("m1").style.setProperty("--w", (100 - Math.max(0, u * 1.25 - 1) * 400) + "%");
+  }
+  if (env($("s3"), t, 9.1, 14.9)) {
+    $("hand").style.setProperty("--r", (180 + eio(seg(t, 9.6, 12.4)) * 360) + "deg");
+    const done = t > 12.6; $("bst").textContent = done ? "QUEUED" : "COUNTING";
+    $("bst").style.cssText = done ? "background:rgba(0,201,154,.15);color:#00c99a" : "background:rgba(255,255,255,.06);color:#93a8a2";
+  }
+  if (env($("s4"), t, 14.8, 20.6)) {
+    ["a0", "a1"].forEach((a, i) => $(a).style.setProperty("--x", (((t + i * .5) * 1.3) % 1.4 - .4) * 100 + "%"));
+    const k = eo(seg(t, 16.6, 17.2)); $("dead").style.opacity = k;
+  }
+  env($("s5"), t, 20.5, 23.2);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 23.15) * 3);
+  endCard(t, 23.1, 26);
+  $("ca").style.opacity = eo(seg(t, 24.1, 24.6)); $("nfa").style.opacity = eo(seg(t, 24.4, 24.9));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 25.75, 26));
+}
+render(0);
+</script></body></html>
