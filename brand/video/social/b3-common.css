@@ -1,0 +1,7 @@
+/* shared styles for batch-3 videos; every class is prefixed b3x- */
+.b3x-ca{font-family:'Geist Mono',monospace;font-size:30px;letter-spacing:.02em;color:#eef8f4;margin-top:22px;padding:14px 24px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(140,255,215,.2);opacity:0}
+.b3x-nfa{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#5d7a72;margin-top:18px;opacity:0;text-transform:uppercase}
+.b3x-soon{display:inline-flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.22em;color:#ffcf4a;padding:12px 24px;border-radius:999px;border:1px solid rgba(255,207,74,.45);background:rgba(255,207,74,.08)}
+.b3x-soon i{width:12px;height:12px;border-radius:50%;background:#ffcf4a}
+.b3x-live{display:inline-flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.22em;color:#00c99a;padding:12px 24px;border-radius:999px;border:1px solid rgba(0,201,154,.45);background:rgba(0,201,154,.08)}
+.b3x-live i{width:12px;height:12px;border-radius:50%;background:#00c99a}
