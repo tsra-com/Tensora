@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3b-row{display:flex;gap:40px;align-items:stretch}
+.b3b-term{width:1020px;padding:0;overflow:hidden;text-align:left}
+.b3b-bar{display:flex;gap:10px;padding:18px 22px;border-bottom:1px solid rgba(140,255,215,.12);align-items:center}
+.b3b-bar i{width:14px;height:14px;border-radius:50%;background:#1d3a34}
+.b3b-bar span{margin-left:auto;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.16em;color:#5d7a72}
+.b3b-body{padding:26px 30px;font-family:'Geist Mono',monospace;font-size:26px;line-height:1.75;min-height:560px;white-space:pre;color:#cfe6df}
+.b3b-g{color:#00c99a}.b3b-d{color:#5d7a72}.b3b-y{color:#ffcf4a}.b3b-c{color:#7fe6ff}
+.b3b-tree{width:520px;padding:30px 34px;text-align:left;font-family:'Geist Mono',monospace;font-size:27px;line-height:1.9}
+.b3b-tree .h{font-size:18px;letter-spacing:.2em;color:#5d7a72;margin-bottom:10px}
+.b3b-tree div{opacity:0}
+.b3b-tree b{color:#eef8f4;font-weight:500}
+.b3b-tree span{color:#5d7a72}
+.b3b-caret{display:inline-block;width:14px;height:30px;background:#00c99a;vertical-align:middle}
+</style></head><body>
+<div class="layer" id="s1"><div class="kicker">Behind the build</div><div class="h1" style="margin-top:20px">Built in <span class="grad">the open.</span></div></div>
+<div class="layer" id="s2"><div class="b3b-row">
+  <div class="card b3b-term"><div class="b3b-bar"><i></i><i></i><i></i><span>tensora · zsh</span></div><div class="b3b-body" id="term"></div></div>
+  <div class="card b3b-tree" id="tree"><div class="h">GITHUB · TSRA-COM/TENSORA</div>
+    <div><b>web/</b> <span>23 pages</span></div><div><b>server/</b> <span>API · ledger · jobs</span></div><div><b>contracts/</b> <span>ReceiptRoots.sol</span></div><div><b>brand/</b> <span>logo · videos</span></div><div><b>README.md</b></div></div>
+</div></div>
+<div class="layer" id="s3"><div class="h2">Every line, <span class="grad">public.</span></div><div class="url" style="margin-top:34px">GITHUB.COM/TSRA-COM/TENSORA</div></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 17;
+setupBg(139);
+document.getElementById("endwrap").outerHTML = endCardHTML("Built in the open", "ENTERTENSORA.COM");
+const L = [
+  [2.9, '<span class="b3b-d">~/tensora/server</span> <span class="b3b-c">$</span> npm test'],
+  [3.7, '<span class="b3b-g"> ✓</span> test/auth.test.js <span class="b3b-d">(7)</span>'],
+  [4.0, '<span class="b3b-g"> ✓</span> test/ledger.test.js <span class="b3b-d">(7)</span>'],
+  [4.3, '<span class="b3b-g"> ✓</span> test/deposits.test.js <span class="b3b-d">(8)</span>'],
+  [4.6, '<span class="b3b-g"> ✓</span> test/tsra.test.js <span class="b3b-d">(15)</span>'],
+  [4.9, '<span class="b3b-g"> ✓</span> test/phase3.test.js <span class="b3b-d">(20)</span>'],
+  [5.4, ' <b>Test Files</b>  <span class="b3b-g">9 passed</span> (9)'],
+  [5.6, '      <b>Tests</b>  <span class="b3b-g">81 passed</span> (81)'],
+  [6.4, '<span class="b3b-d">~/tensora/contracts</span> <span class="b3b-c">$</span> npm test'],
+  [7.2, '<span class="b3b-y"># pass 5</span>   <span class="b3b-d"># fail 0</span>'],
+];
+function render(t) {
+  drawBg(t, { tide: .5, bandPeriod: 6 });
+  env($("s1"), t, .15, 2.6);
+  if (env($("s2"), t, 2.5, 12.0, { rise: 24 })) {
+    let html = L.filter(l => t >= l[0]).map(l => l[1]).join("\n");
+    const blink = Math.floor(t * 2.4) % 2 === 0;
+    $("term").innerHTML = html + (blink ? '\n<span class="b3b-caret"></span>' : "\n ");
+    stagger($("tree").querySelectorAll(":scope > div:not(.h)"), t, 8.0, .35, .4, 16);
+  }
+  env($("s3"), t, 11.9, 14.4);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 14.35) * 3);
+  endCard(t, 14.3, 17);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 16.75, 17));
+}
+render(0);
+</script></body></html>
