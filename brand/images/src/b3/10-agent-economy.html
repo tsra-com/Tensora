@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../video/social/kit.css"><link rel="stylesheet" href="../common.css">
+<style>
+.mono{font-family:'Geist Mono',monospace}
+.disc{position:absolute;left:120px;right:120px;bottom:18px;z-index:5;text-align:center;font-size:17px;color:#8fa9a2;letter-spacing:.02em}
+.ex{display:inline-flex;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,207,74,.45);color:#ffcf4a;background:rgba(255,207,74,.08)}
+.cmp,.gl,.mf,.g,.qa,.rd,.ew,.ae{margin-top:auto!important;margin-bottom:auto}
+
+.ae{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;margin-top:44px}
+.col{padding:30px 34px}
+.col .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.col .hd span.k{font-family:'Geist Mono',monospace;font-size:19px;letter-spacing:.2em;color:#7fa69b}
+.col ul{list-style:none;display:flex;flex-direction:column;gap:18px}
+.col li{font-size:27px;line-height:1.35;display:flex;gap:14px}
+.col li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:13px;flex:none;background:var(--c)}
+.col li small{display:block;font-size:21px;color:#93a8a2;margin-top:4px}
+
+</style></head><body>
+<div class="page">
+<div class="kick">Agents on Tensora</div>
+<div class="title">Agents that pay <span class="grad">their own way.</span></div>
+<div class="ae">
+  <div class="box col" style="--c:#00c99a;border-color:rgba(0,201,154,.4)"><div class="hd"><span class="k">TODAY</span><span class="live"><i></i>Live</span></div>
+    <ul><li><div>Its own API key<small>One key per agent, revoke any time</small></div></li>
+    <li><div>A daily spend cap<small>Plus a total cap, set by you</small></div></li>
+    <li><div>A kill switch<small>Only the owner can flip it</small></div></li></ul></div>
+  <div class="box col" style="--c:#ffcf4a"><div class="hd"><span class="k">NEXT</span><span class="soon"><i></i>Launching soon</span></div>
+    <ul><li><div>Pay per request with x402<small>One signature, no account</small></div></li>
+    <li><div>Connect over MCP<small>Tensora as tools inside your agent</small></div></li>
+    <li><div>Rent GPUs and make outputs on its own<small>Within the budget you set</small></div></li></ul></div>
+</div></div>
+<div class="brandbar" style=""><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+
+<div id="vig"></div><div id="grain"></div>
+<script src="../../../video/social/kit.js"></script>
+<script>setupBg(123); drawBg(2.6,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; window.READY=1;</script>
+</body></html>

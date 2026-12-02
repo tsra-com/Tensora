@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../video/social/kit.css"><link rel="stylesheet" href="../common.css">
+<style>
+.mono{font-family:'Geist Mono',monospace}
+.disc{position:absolute;left:120px;right:120px;bottom:18px;z-index:5;text-align:center;font-size:17px;color:#8fa9a2;letter-spacing:.02em}
+.ex{display:inline-flex;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,207,74,.45);color:#ffcf4a;background:rgba(255,207,74,.08)}
+.cmp,.gl,.mf,.g,.qa,.rd,.ew,.ae{margin-top:auto!important;margin-bottom:auto}
+
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:54px}
+.c{padding:36px 40px}
+.c .k{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.2em;color:#7fa69b}
+.c .big{font-size:96px;font-weight:700;letter-spacing:-.04em;margin-top:14px;font-variant-numeric:tabular-nums}
+.c .big small{font-size:36px;color:#93a8a2;font-weight:500}
+.bar{height:22px;border-radius:12px;background:rgba(255,255,255,.07);margin-top:26px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.used{background:linear-gradient(90deg,#00c99a,#2fd4ff)}
+.idle{background:repeating-linear-gradient(135deg,rgba(255,122,107,.55) 0 10px,rgba(255,122,107,.25) 10px 20px)}
+.c p{font-size:26px;color:#a9bfb8;margin-top:20px;line-height:1.4}
+.c.t{border-color:rgba(0,201,154,.45)}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+</style></head><body>
+<div class="page">
+<div class="top"><div class="kick">GPU rental</div><span class="soon"><i></i>Launching soon</span><span class="ex">EXAMPLE</span></div>
+<div class="title">A 7-minute job should cost <span class="grad">7 minutes.</span></div>
+<div class="cmp">
+  <div class="box c"><div class="k">BILLED BY THE HOUR</div><div class="big">60 <small>min billed</small></div>
+    <div class="bar"><i class="used" style="width:11.7%"></i><i class="idle" style="width:88.3%"></i></div>
+    <p>7 minutes of work, 53 minutes of paid waiting.</p></div>
+  <div class="box c t"><div class="k">TENSORA · BY THE SECOND</div><div class="big grad">7 <small>min billed</small></div>
+    <div class="bar"><i class="used" style="width:11.7%"></i></div>
+    <p>The meter counts seconds. Stop the GPU and the bill stops too.</p></div>
+</div></div>
+<div class="brandbar" style=""><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+
+<div id="vig"></div><div id="grain"></div>
+<script src="../../../video/social/kit.js"></script>
+<script>setupBg(21); drawBg(2.6,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; window.READY=1;</script>
+</body></html>

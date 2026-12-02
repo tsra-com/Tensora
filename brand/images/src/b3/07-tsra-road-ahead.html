@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../video/social/kit.css"><link rel="stylesheet" href="../common.css">
+<style>
+.mono{font-family:'Geist Mono',monospace}
+.disc{position:absolute;left:120px;right:120px;bottom:18px;z-index:5;text-align:center;font-size:17px;color:#8fa9a2;letter-spacing:.02em}
+.ex{display:inline-flex;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,207,74,.45);color:#ffcf4a;background:rgba(255,207,74,.08)}
+.cmp,.gl,.mf,.g,.qa,.rd,.ew,.ae{margin-top:auto!important;margin-bottom:auto}
+
+.rd{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:64px}
+.rd .line{position:absolute;left:40px;right:40px;top:23px;height:3px;background:linear-gradient(90deg,#00c99a,#2fd4ff 50%,rgba(255,207,74,.6));z-index:0}
+.st7{position:relative;z-index:1}
+.dot{width:48px;height:48px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;background:#03140f}
+.dot i{width:16px;height:16px;border-radius:50%}
+.ph{display:flex;align-items:center;gap:16px;margin:24px 0 16px}
+.ph b{font-size:46px;font-weight:700;letter-spacing:-.03em}
+.ph .live,.ph .soon{font-size:15px;padding:5px 11px}
+.st7 .box{padding:26px 30px}
+.st7 ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.st7 li{font-size:24px;line-height:1.38;color:#cfe6df;display:flex;gap:12px}
+.st7 li::before{content:"";width:9px;height:9px;border-radius:50%;margin-top:12px;flex:none;background:var(--c)}
+.pl{position:absolute;right:120px;top:110px;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.16em;color:#ffcf4a;padding:8px 14px;border:1px dashed rgba(255,207,74,.5);border-radius:10px}
+
+</style></head><body>
+<div class="page">
+<div class="kick">$TSRA · Roadmap</div>
+<div class="title">The road ahead <span class="grad">for $TSRA.</span></div>
+<div class="pl">PLANS, NOT PROMISES · NO DATES UNTIL THEY SHIP</div>
+<div class="rd"><div class="line"></div>
+  <div class="st7" style="--c:#00c99a"><div class="dot" style="border-color:#00c99a"><i style="background:#00c99a"></i></div>
+    <div class="ph"><b>Now</b><span class="live"><i></i>Live</span></div>
+    <div class="box"><ul><li>Pay for credits with $TSRA</li><li>Hourly burns of $TSRA behind used credits</li><li>Holder perks: 5% and 10% off, free daily images</li></ul></div></div>
+  <div class="st7" style="--c:#2fd4ff"><div class="dot" style="border-color:#2fd4ff"><i style="background:#2fd4ff"></i></div>
+    <div class="ph"><b>Next</b><span class="live" style="color:#2fd4ff;border-color:rgba(47,212,255,.45);background:rgba(47,212,255,.1)"><i style="background:#2fd4ff"></i>Building</span></div>
+    <div class="box"><ul><li>GPU rental, AI models and serverless go live</li><li>Every second or output bought with $TSRA feeds the burn</li><li>Agents pay with credits via x402 and MCP</li></ul></div></div>
+  <div class="st7" style="--c:#ffcf4a"><div class="dot" style="border-color:#ffcf4a"><i style="background:#ffcf4a"></i></div>
+    <div class="ph"><b>Later</b><span class="soon"><i></i>Planned</span></div>
+    <div class="box"><ul><li>Receipt roots posted onchain on Elysium</li><li>More holder perks, published before launch</li></ul></div></div>
+</div></div>
+<div class="brandbar" style="bottom:58px"><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+<div class="disc">Not financial advice. $TSRA is a utility token; no promise of value.</div>
+<div id="vig"></div><div id="grain"></div>
+<script src="../../../video/social/kit.js"></script>
+<script>setupBg(88); drawBg(2.6,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; window.READY=1;</script>
+</body></html>

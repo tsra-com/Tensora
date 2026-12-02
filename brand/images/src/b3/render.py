@@ -18,6 +18,7 @@ HEAD = '''<!doctype html><html><head><meta charset="utf-8">
 .mono{font-family:'Geist Mono',monospace}
 .disc{position:absolute;left:120px;right:120px;bottom:18px;z-index:5;text-align:center;font-size:17px;color:#8fa9a2;letter-spacing:.02em}
 .ex{display:inline-flex;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,207,74,.45);color:#ffcf4a;background:rgba(255,207,74,.08)}
+.cmp,.gl,.mf,.g,.qa,.rd,.ew,.ae{margin-top:auto!important;margin-bottom:auto}
 @@CSS@@
 </style></head><body>
 <div class="page">@@BODY@@</div>
@@ -102,7 +103,7 @@ page("04-myth-fact", """
 .r>div{padding:24px 30px;display:flex;align-items:center;gap:18px;font-size:28px}
 .my{color:#a9bfb8;border-right:1px solid rgba(140,255,215,.12)}
 .my s{text-decoration-color:#ff7a6b;text-decoration-thickness:3px}
-.tag{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.2em;padding:5px 10px;border-radius:8px;flex:none}
+.b3t{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.2em;padding:5px 10px;border-radius:8px;flex:none}
 .tm{color:#ff9a8d;background:rgba(255,122,107,.12)}
 .tf{color:#00c99a;background:rgba(0,201,154,.12)}
 .fa{color:#eef8f4;font-weight:500}
@@ -111,11 +112,11 @@ page("04-myth-fact", """
 <div class="kick">Myth vs fact</div>
 <div class="title">Four things people <span class="grad">assume.</span></div>
 <div class="mf">
-  <div class="box r"><div class="my"><span class="tag tm">MYTH</span><s>You need an account</s></div><div class="fa"><span class="tag tf">FACT</span>Your wallet is your account{LIVE % 'Live'}</div></div>
-  <div class="box r"><div class="my"><span class="tag tm">MYTH</span><s>You must hold $TSRA</s></div><div class="fa"><span class="tag tf">FACT</span>USDC and HYPE work too{LIVE % 'Live'}</div></div>
-  <div class="box r"><div class="my"><span class="tag tm">MYTH</span><s>Idle GPUs keep billing</s></div><div class="fa"><span class="tag tf">FACT</span>Idle GPUs stop on their own{SOON % 'Soon'}</div></div>
-  <div class="box r"><div class="my"><span class="tag tm">MYTH</span><s>You have to trust the bill</s></div><div class="fa"><span class="tag tf">FACT</span>Every charge has a verifiable receipt{LIVE % 'Live'}</div></div>
-</div>""", seed=55)
+  <div class="box r"><div class="my"><span class="b3t tm">MYTH</span><s>You need an account</s></div><div class="fa"><span class="b3t tf">FACT</span>Your wallet is your account{LIVE % 'Live'}</div></div>
+  <div class="box r"><div class="my"><span class="b3t tm">MYTH</span><s>You must hold $TSRA</s></div><div class="fa"><span class="b3t tf">FACT</span>USDC and HYPE work too{LIVE % 'Live'}</div></div>
+  <div class="box r"><div class="my"><span class="b3t tm">MYTH</span><s>Idle GPUs keep billing</s></div><div class="fa"><span class="b3t tf">FACT</span>Idle GPUs stop on their own{SOON % 'Soon'}</div></div>
+  <div class="box r"><div class="my"><span class="b3t tm">MYTH</span><s>You have to trust the bill</s></div><div class="fa"><span class="b3t tf">FACT</span>Every charge has a verifiable receipt{LIVE % 'Live'}</div></div>
+</div>""", seed=55, disclaimer=True)
 
 # 05 built in the open
 page("05-built-in-open", """
@@ -164,6 +165,113 @@ page("06-ama", """
   <div class="box it"><div class="q"><span>Q</span>When do GPUs and AI models open?</div><div class="a">They are built and launching soon, once the providers are connected.</div></div>
   <div class="box it"><div class="q"><span>Q</span>Will you DM me?</div><div class="a">Never. We never ask for your seed phrase either.</div></div>
 </div>""", seed=77, disclaimer=True)
+
+# 07 road ahead
+page("07-tsra-road-ahead", """
+.rd{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:64px}
+.rd .line{position:absolute;left:40px;right:40px;top:23px;height:3px;background:linear-gradient(90deg,#00c99a,#2fd4ff 50%,rgba(255,207,74,.6));z-index:0}
+.st7{position:relative;z-index:1}
+.dot{width:48px;height:48px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;background:#03140f}
+.dot i{width:16px;height:16px;border-radius:50%}
+.ph{display:flex;align-items:center;gap:16px;margin:24px 0 16px}
+.ph b{font-size:46px;font-weight:700;letter-spacing:-.03em}
+.ph .live,.ph .soon{font-size:15px;padding:5px 11px}
+.st7 .box{padding:26px 30px}
+.st7 ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+.st7 li{font-size:24px;line-height:1.38;color:#cfe6df;display:flex;gap:12px}
+.st7 li::before{content:"";width:9px;height:9px;border-radius:50%;margin-top:12px;flex:none;background:var(--c)}
+.pl{position:absolute;right:120px;top:110px;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.16em;color:#ffcf4a;padding:8px 14px;border:1px dashed rgba(255,207,74,.5);border-radius:10px}
+""", f"""
+<div class="kick">$TSRA · Roadmap</div>
+<div class="title">The road ahead <span class="grad">for $TSRA.</span></div>
+<div class="pl">PLANS, NOT PROMISES · NO DATES UNTIL THEY SHIP</div>
+<div class="rd"><div class="line"></div>
+  <div class="st7" style="--c:#00c99a"><div class="dot" style="border-color:#00c99a"><i style="background:#00c99a"></i></div>
+    <div class="ph"><b>Now</b>{LIVE % 'Live'}</div>
+    <div class="box"><ul><li>Pay for credits with $TSRA</li><li>Hourly burns of $TSRA behind used credits</li><li>Holder perks: 5% and 10% off, free daily images</li></ul></div></div>
+  <div class="st7" style="--c:#2fd4ff"><div class="dot" style="border-color:#2fd4ff"><i style="background:#2fd4ff"></i></div>
+    <div class="ph"><b>Next</b><span class="live" style="color:#2fd4ff;border-color:rgba(47,212,255,.45);background:rgba(47,212,255,.1)"><i style="background:#2fd4ff"></i>Building</span></div>
+    <div class="box"><ul><li>GPU rental, AI models and serverless go live</li><li>Every second or output bought with $TSRA feeds the burn</li><li>Agents pay with credits via x402 and MCP</li></ul></div></div>
+  <div class="st7" style="--c:#ffcf4a"><div class="dot" style="border-color:#ffcf4a"><i style="background:#ffcf4a"></i></div>
+    <div class="ph"><b>Later</b>{SOON % 'Planned'}</div>
+    <div class="box"><ul><li>Receipt roots posted onchain on Elysium</li><li>More holder perks, published before launch</li></ul></div></div>
+</div>""", seed=88, disclaimer=True)
+
+# 08 flywheel
+page("08-tsra-flywheel", """
+.fw{flex:1;display:flex;align-items:center;gap:70px;margin-top:10px}
+.fw .txt{width:560px;flex:none}
+.fw .txt p{font-size:27px;color:#a9bfb8;line-height:1.45;margin-top:22px}
+.ring{position:relative;width:820px;height:680px;flex:none}
+.ring svg{position:absolute;inset:0}
+.nd{position:absolute;width:270px;transform:translate(-50%,-50%);padding:18px 20px;text-align:center}
+.nd .n{font-family:'Geist Mono',monospace;font-size:16px;letter-spacing:.2em;color:#7fd9bd}
+.nd b{display:block;font-size:26px;font-weight:600;margin-top:6px;line-height:1.2}
+.ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.2em;color:#7fa69b;line-height:1.6}
+""", """
+<div class="kick">$TSRA · Usage loop</div>
+<div class="title">How $TSRA connects <span class="grad">to real usage.</span></div>
+<div class="fw">
+  <div class="txt"><p>The loop runs on compute people and agents actually use. More use means more credits spent, which means more $TSRA burned, every hour, onchain.</p>
+  <p style="font-size:22px;color:#7fa69b">No supply targets. No price claims. Just usage you can verify.</p></div>
+  <div class="ring">
+    <svg viewBox="0 0 820 680"><defs><linearGradient id="gq" x1="0" x2="1"><stop offset="0" stop-color="#00c99a"/><stop offset="1" stop-color="#2fd4ff"/></linearGradient>
+    <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2fd4ff"/></marker></defs>
+    <ellipse cx="410" cy="340" rx="300" ry="255" fill="none" stroke="url(#gq)" stroke-width="3" stroke-dasharray="10 10" opacity=".7"/>
+    <path d="M-10 -7L12 0L-10 7L-5 0z" fill="#2fd4ff" transform="translate(560 119) rotate(26)"/><path d="M-10 -7L12 0L-10 7L-5 0z" fill="#2fd4ff" transform="translate(710 340) rotate(90)"/><path d="M-10 -7L12 0L-10 7L-5 0z" fill="#2fd4ff" transform="translate(560 561) rotate(154)"/><path d="M-10 -7L12 0L-10 7L-5 0z" fill="#2fd4ff" transform="translate(260 561) rotate(-154)"/><path d="M-10 -7L12 0L-10 7L-5 0z" fill="#2fd4ff" transform="translate(110 340) rotate(-90)"/><path d="M-10 -7L12 0L-10 7L-5 0z" fill="#2fd4ff" transform="translate(260 119) rotate(-26)"/>
+    </svg>
+    <div class="ctr"><span style="font-size:44px;color:#2fd4ff">↻</span><br>THE LOOP</div>
+    <div class="box nd" style="left:410px;top:85px"><div class="n">01</div><b>People &amp; agents use compute</b></div>
+    <div class="box nd" style="left:690px;top:215px"><div class="n">02</div><b>Pay with $TSRA</b></div>
+    <div class="box nd" style="left:690px;top:465px"><div class="n">03</div><b>Credits get used</b></div>
+    <div class="box nd" style="left:410px;top:595px"><div class="n">04</div><b>$TSRA burned hourly</b></div>
+    <div class="box nd" style="left:130px;top:465px"><div class="n">05</div><b>Holders get perks</b></div>
+    <div class="box nd" style="left:130px;top:215px"><div class="n">06</div><b>More people &amp; agents use it</b></div>
+  </div>
+</div>""", seed=99, disclaimer=True)
+
+# 09 why Elysium (facts from elysium.kinetiq.xyz/docs, as cited in server/src/config.js)
+page("09-why-elysium", """
+.ew{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:48px}
+.f9{padding:28px 32px;display:flex;gap:24px;align-items:flex-start}
+.f9 .ic{width:68px;height:68px;border-radius:18px;flex:none;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:24px;font-weight:600;background:rgba(0,201,154,.12);color:#00c99a}
+.f9 b{display:block;font-size:32px;font-weight:650;letter-spacing:-.02em}
+.f9 p{font-size:23px;color:#a9bfb8;margin-top:8px;line-height:1.4}
+.ew{margin-bottom:0!important}.src{margin-bottom:auto;margin-top:26px;font-family:'Geist Mono',monospace;font-size:19px;color:#7fa69b;letter-spacing:.06em}
+""", """
+<div class="kick">Why Elysium</div>
+<div class="title">Why Tensora builds <span class="grad">on Elysium.</span></div>
+<div class="ew">
+  <div class="box f9"><div class="ic">L2</div><div><b>An L2 for Hyperliquid</b><p>Elysium is Kinetiq's Layer 2 in the Hyperliquid ecosystem.</p></div></div>
+  <div class="box f9"><div class="ic">⇣</div><div><b>Settles to HyperEVM</b><p>Activity on Elysium settles back to HyperEVM.</p></div></div>
+  <div class="box f9"><div class="ic">gas</div><div><b>HYPE pays for gas</b><p>No new gas token to buy. HYPE top ups on Tensora use it too.</p></div></div>
+  <div class="box f9"><div class="ic">$</div><div><b>USDC onchain</b><p>USDC lives on Elysium, so deposits settle in dollars.</p></div></div>
+</div>
+<div class="src">CHAIN ID 99901 · SOURCE: ELYSIUM.KINETIQ.XYZ/DOCS</div>""", seed=111)
+
+# 10 agent economy
+page("10-agent-economy", """
+.ae{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;margin-top:44px}
+.col{padding:30px 34px}
+.col .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.col .hd span.k{font-family:'Geist Mono',monospace;font-size:19px;letter-spacing:.2em;color:#7fa69b}
+.col ul{list-style:none;display:flex;flex-direction:column;gap:18px}
+.col li{font-size:27px;line-height:1.35;display:flex;gap:14px}
+.col li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:13px;flex:none;background:var(--c)}
+.col li small{display:block;font-size:21px;color:#93a8a2;margin-top:4px}
+""", f"""
+<div class="kick">Agents on Tensora</div>
+<div class="title">Agents that pay <span class="grad">their own way.</span></div>
+<div class="ae">
+  <div class="box col" style="--c:#00c99a;border-color:rgba(0,201,154,.4)"><div class="hd"><span class="k">TODAY</span>{LIVE % 'Live'}</div>
+    <ul><li><div>Its own API key<small>One key per agent, revoke any time</small></div></li>
+    <li><div>A daily spend cap<small>Plus a total cap, set by you</small></div></li>
+    <li><div>A kill switch<small>Only the owner can flip it</small></div></li></ul></div>
+  <div class="box col" style="--c:#ffcf4a"><div class="hd"><span class="k">NEXT</span>{SOON % 'Launching soon'}</div>
+    <ul><li><div>Pay per request with x402<small>One signature, no account</small></div></li>
+    <li><div>Connect over MCP<small>Tensora as tools inside your agent</small></div></li>
+    <li><div>Rent GPUs and make outputs on its own<small>Within the budget you set</small></div></li></ul></div>
+</div>""", seed=123)
 
 names = []
 for name, css, body, seed, t, disc in PAGES:
