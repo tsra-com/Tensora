@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3a-ph{display:flex;align-items:center;gap:24px;margin-bottom:40px}
+.b3a-ph .h2{margin:0}
+.b3a-key{width:1300px;padding:0;text-align:left;overflow:hidden}
+.b3a-top{display:flex;justify-content:space-between;align-items:center;padding:26px 40px;border-bottom:1px solid rgba(140,255,215,.12)}
+.b3a-top b{font-size:32px;font-weight:650}
+.b3a-top span{font-family:'Geist Mono',monospace;font-size:22px;color:#93a8a2}
+.b3a-rows{padding:14px 40px 30px}
+.b3a-r{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid rgba(140,255,215,.08);font-size:32px;opacity:0}
+.b3a-r:last-child{border:0}
+.b3a-r span{color:#93a8a2}
+.b3a-r b{font-family:'Geist Mono',monospace;font-weight:500;font-size:28px}
+.b3a-cap{width:360px;height:14px;border-radius:7px;background:rgba(140,255,215,.1);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:18px}
+.b3a-cap i{display:block;height:100%;background:#00c99a;width:var(--w,0%)}
+.b3a-sw{width:96px;height:52px;border-radius:26px;background:rgba(140,255,215,.15);position:relative;display:inline-block;vertical-align:middle}
+.b3a-sw i{position:absolute;top:6px;left:var(--x,6px);width:40px;height:40px;border-radius:50%;background:#eef8f4}
+.b3a-sw.on{background:#ff6b6b}
+.b3a-flow{display:flex;align-items:center;gap:20px}
+.b3a-n{width:310px;padding:34px 26px;text-align:center;opacity:0}
+.b3a-n .ic{width:76px;height:76px;border-radius:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:28px;background:rgba(0,201,154,.12);color:#00c99a;border:1px solid rgba(0,201,154,.35)}
+.b3a-n b{display:block;font-size:36px;font-weight:650;margin-top:18px}
+.b3a-n span{display:block;font-size:22px;color:#93a8a2;margin-top:8px;font-family:'Geist Mono',monospace}
+.b3a-ar{width:60px;height:3px;background:linear-gradient(90deg,rgba(0,201,154,.2),#00c99a);position:relative;overflow:hidden}
+.b3a-ar i{position:absolute;top:-4px;width:22px;height:11px;border-radius:6px;background:#7dffd6;left:var(--x,0)}
+.b3a-log{margin-top:40px;width:1400px;font-family:'Geist Mono',monospace;font-size:24px;line-height:1.8;text-align:left;padding:24px 32px;white-space:pre;color:#cfe6df}
+.b3a-sum{display:flex;gap:28px}
+.b3a-s{width:640px;padding:44px 48px;text-align:left}
+.b3a-s ul{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:16px}
+.b3a-s li{font-size:34px;display:flex;align-items:center;gap:16px}
+.b3a-s li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c,#00c99a);flex:none}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">The agent economy</div><div class="h1" style="margin-top:20px">Give your agent<br><span class="grad">a budget, not your wallet.</span></div></div>
+<div class="layer" id="s1"><div class="b3a-ph"><span class="b3x-live"><i></i>LIVE TODAY</span><div class="h2">Keys and budgets</div></div>
+  <div class="card b3a-key"><div class="b3a-top"><b>research-agent</b><span>API key · tsk_live_••••9f2a</span></div><div class="b3a-rows">
+    <div class="b3a-r" id="r0"><span>Own API key</span><b>one per agent</b></div>
+    <div class="b3a-r" id="r1"><span>Daily cap</span><b><span class="b3a-cap"><i id="cap"></i></span><span id="capv">$0.00</span> / $25.00</b></div>
+    <div class="b3a-r" id="r2"><span>Kill switch</span><b><span class="b3a-sw" id="sw"><i></i></span> <span id="swl" style="margin-left:14px">running</span></b></div>
+  </div></div></div>
+<div class="layer" id="s2"><div class="b3a-ph"><span class="b3x-soon"><i></i>LAUNCHING SOON</span><div class="h2">Agents that pay per request</div></div>
+  <div class="b3a-flow">
+    <div class="card b3a-n" id="n0"><div class="ic">AI</div><b>Your agent</b><span>key + daily cap</span></div><div class="b3a-ar"><i id="a0"></i></div>
+    <div class="card b3a-n" id="n1"><div class="ic">402</div><b>x402 or MCP</b><span>pay per request</span></div><div class="b3a-ar"><i id="a1"></i></div>
+    <div class="card b3a-n" id="n2"><div class="ic">GPU</div><b>Rents a GPU</b><span>billed per second</span></div><div class="b3a-ar"><i id="a2"></i></div>
+    <div class="card b3a-n" id="n3"><div class="ic">✦</div><b>Makes outputs</b><span>priced per output</span></div>
+  </div>
+  <div class="card b3a-log" id="log"></div></div>
+<div class="layer" id="s3"><div class="b3a-sum">
+  <div class="card b3a-s"><span class="b3x-live"><i></i>LIVE TODAY</span><ul><li>API key per agent</li><li>Daily spend cap</li><li>Kill switch</li></ul></div>
+  <div class="card b3a-s" style="--c:#ffcf4a"><span class="b3x-soon"><i></i>LAUNCHING SOON</span><ul><li>Pay per request with x402</li><li>Tools over MCP</li><li>GPUs and models for agents</li></ul></div>
+</div></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 29;
+setupBg(173);
+document.getElementById("endwrap").outerHTML = endCardHTML("Compute your agents can pay for", "ENTERTENSORA.COM");
+const LOG = [
+  [15.6, '<span style="color:#5d7a72">→</span> POST /v1/gpu/rent   <span style="color:#ffcf4a">402 Payment Required</span>'],
+  [16.4, '<span style="color:#5d7a72">→</span> pay with credits    <span style="color:#00c99a">✓ paid · within daily cap</span>'],
+  [17.2, '<span style="color:#5d7a72">→</span> GPU running         <span style="color:#00c99a">billed per second</span>'],
+  [18.0, '<span style="color:#5d7a72">→</span> 12 images created   <span style="color:#00c99a">receipt sealed this hour</span>'],
+];
+function render(t) {
+  drawBg(t, { tide: .5, bandPeriod: 6 });
+  env($("s0"), t, .15, 3.0);
+  if (env($("s1"), t, 2.9, 10.3, { rise: 20 })) {
+    stagger(document.querySelectorAll(".b3a-r"), t, 3.5, .5, .4, 20);
+    const c = 25 * .62 * eio(seg(t, 5.0, 7.2)); $("cap").style.setProperty("--w", c / 25 * 100 + "%"); $("capv").textContent = "$" + c.toFixed(2);
+    const off = t > 8.4; $("sw").classList.toggle("on", off); $("sw").style.setProperty("--x", (6 + 44 * eio(seg(t, 8.2, 8.5))) + "px"); $("swl").textContent = off ? "stopped" : "running";
+    $("swl").style.color = off ? "#ff8a8a" : "#00c99a";
+  }
+  if (env($("s2"), t, 10.2, 21.4, { rise: 20 })) {
+    for (let i = 0; i < 4; i++) { const k = eo(seg(t, 10.9 + i * .6, 11.4 + i * .6)); $("n" + i).style.opacity = k; $("n" + i).style.transform = `translateY(${(1 - k) * 24}px)`; }
+    for (let i = 0; i < 3; i++) $("a" + i).style.setProperty("--x", (((t + i * .4) * 1.5) % 1.3 - .3) * 100 + "%");
+    $("log").innerHTML = LOG.filter(l => t >= l[0]).map(l => l[1]).join("\n") || " ";
+    $("log").style.opacity = eo(seg(t, 15.0, 15.4));
+  }
+  if (env($("s3"), t, 21.3, 25.6)) stagger($("s3").querySelectorAll(".b3a-s"), t, 21.7, .4, .5, 30);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 25.55) * 3);
+  endCard(t, 25.5, 29);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 28.75, 29));
+}
+render(0);
+</script></body></html>

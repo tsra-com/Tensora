@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3v-wrap{display:flex;gap:56px;align-items:center}
+.b3v-cap{width:470px;text-align:left}
+.b3v-cap .n{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.2em;color:#00c99a}
+.b3v-cap .t{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1.06;margin-top:16px}
+.b3v-cap .s{font-size:27px;color:#93a8a2;margin-top:20px;line-height:1.45}
+.b3v-win{width:1060px;padding:0;text-align:left;overflow:hidden;position:relative}
+.b3v-bar{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid rgba(140,255,215,.12)}
+.b3v-bar i{width:13px;height:13px;border-radius:50%;background:#1d3a34}
+.b3v-url{margin-left:18px;flex:1;font-family:'Geist Mono',monospace;font-size:21px;color:#cfe6df;padding:8px 16px;border-radius:9px;background:rgba(0,0,0,.35)}
+.b3v-body{padding:32px 36px;min-height:520px}
+.b3v-k{font-family:'Geist Mono',monospace;font-size:19px;letter-spacing:.2em;color:#5d7a72}
+.b3v-in{display:flex;gap:14px;margin-top:12px}
+.b3v-inp{flex:1;font-family:'Geist Mono',monospace;font-size:26px;padding:20px 22px;border-radius:12px;border:1px solid rgba(140,255,215,.25);background:rgba(0,0,0,.35);color:#eef8f4;white-space:nowrap;overflow:hidden}
+.b3v-go{padding:0 32px;border-radius:12px;background:#00c99a;color:#00140f;font-size:26px;font-weight:650;display:flex;align-items:center}
+.b3v-ex{margin-left:14px;font-family:'Geist Mono',monospace;font-size:17px;letter-spacing:.2em;color:#ffcf4a;padding:5px 11px;border:1px solid rgba(255,207,74,.45);border-radius:8px}
+.b3v-hash{margin-top:30px;font-family:'Geist Mono',monospace;font-size:24px;line-height:1.6;color:#cfe6df;opacity:0;word-break:break-all}
+.b3v-hash em{font-style:normal;color:#00c99a}
+.b3v-tree{display:flex;flex-direction:column;align-items:center;gap:22px;margin-top:30px;opacity:0}
+.b3v-lv{display:flex;gap:14px;justify-content:center}
+.b3v-nd{font-family:'Geist Mono',monospace;font-size:20px;padding:10px 14px;border-radius:9px;border:1px solid rgba(140,255,215,.18);background:rgba(0,0,0,.3);color:#7fa69b}
+.b3v-nd.hl{border-color:rgba(0,201,154,.7);color:#00c99a;box-shadow:0 0 0 4px rgba(0,201,154,.12)}
+.b3v-nd.pf{border-color:rgba(47,212,255,.6);color:#2fd4ff}
+.b3v-nd.rt{font-size:22px;padding:12px 20px}
+.b3v-ok{margin-top:26px;display:flex;align-items:center;gap:18px;padding:20px 26px;border-radius:14px;border:1px solid rgba(0,201,154,.45);background:rgba(0,201,154,.1);font-size:30px;font-weight:650;color:#00c99a;opacity:0}
+.b3v-ok span{font-family:'Geist Mono',monospace;font-size:20px;font-weight:400;color:#93a8a2;margin-left:auto}
+.b3v-next{font-size:80px;font-weight:750;letter-spacing:-.04em;line-height:1.08;margin-top:34px}
+.b3v-ns{font-size:32px;color:#93a8a2;margin-top:26px;line-height:1.45}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">Tutorial · 30 seconds</div><div class="h1" style="margin-top:20px">Verify any receipt<br><span class="grad">yourself.</span></div></div>
+<div class="layer" id="s1"><div class="b3v-wrap">
+  <div class="b3v-cap"><div class="n" id="cn">STEP 1 / 4</div><div class="t" id="ct"></div><div class="s" id="cs"></div></div>
+  <div class="card b3v-win"><div class="b3v-bar"><i></i><i></i><i></i><div class="b3v-url">entertensora.com/receipts</div><span class="b3v-ex">EXAMPLE</span></div>
+    <div class="b3v-body"><div class="b3v-k">RECEIPT ID</div><div class="b3v-in"><div class="b3v-inp" id="inp"></div><div class="b3v-go" id="go">Verify</div></div>
+      <div class="b3v-hash" id="hash">leaf = sha256(receipt)<br><em>0x9c4e1a…77b0d2f3</em></div>
+      <div class="b3v-tree" id="tree">
+        <div class="b3v-lv"><span class="b3v-nd rt" id="root">root 0x3fa8…e21c</span></div>
+        <div class="b3v-lv"><span class="b3v-nd" id="h01">0x51c…</span><span class="b3v-nd pf" id="p1">0xd07…</span></div>
+        <div class="b3v-lv"><span class="b3v-nd" id="h0">0x9c4…</span><span class="b3v-nd pf" id="p0">0x2b8…</span><span class="b3v-nd">0x6e1…</span><span class="b3v-nd">0xa40…</span></div>
+      </div>
+      <div class="b3v-ok" id="ok">✓ Verified<span>matches sealed root · 14:00 UTC</span></div>
+    </div></div></div></div>
+<div class="layer" id="s2"><span class="b3x-soon"><i></i>NEXT</span><div class="b3v-next">Roots posted onchain<br><span class="grad">on Elysium.</span></div><div class="b3v-ns">Today each hour's root is sealed and published on entertensora.com.<br>Posting it onchain comes next.</div></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 31;
+setupBg(179);
+document.getElementById("endwrap").outerHTML = endCardHTML("Don't trust the bill. Verify it.", "ENTERTENSORA.COM/RECEIPTS");
+const ID = "rcpt_01JF8K2Q7M4XR9T3";
+const STEPS = [
+  [3.0, "Paste a receipt ID.", "Open entertensora.com/receipts and paste the ID from your billing page."],
+  [9.0, "Hash the receipt.", "Its fields are hashed into a leaf. Change one character and the hash changes."],
+  [14.5, "Walk the proof.", "The proof hashes the leaf with its siblings, level by level, up to a root."],
+  [20.0, "Match the root.", "If it equals the hour's sealed root, the charge is exactly what was recorded."],
+];
+function render(t) {
+  drawBg(t, { tide: .5, bandPeriod: 7 });
+  env($("s0"), t, .15, 3.0);
+  if (env($("s1"), t, 2.9, 24.9, { rise: 20 })) {
+    let si = 0; STEPS.forEach((s, i) => { if (t >= s[0]) si = i; });
+    const k = eo(seg(t, STEPS[si][0], STEPS[si][0] + .4));
+    $("cn").textContent = `STEP ${si + 1} / 4`; $("ct").textContent = STEPS[si][1]; $("cs").textContent = STEPS[si][2];
+    $("ct").style.opacity = $("cs").style.opacity = k;
+    if (t < 4.4) $("inp").textContent = "Paste receipt ID"; else typeText($("inp"), ID, t, 4.4, 16);
+    $("inp").style.color = t < 4.4 ? "#5d7a72" : "#eef8f4";
+    $("go").style.transform = `scale(${t > 7.6 && t < 7.85 ? .94 : 1})`;
+    const h = eo(seg(t, 9.6, 10.2)); $("hash").style.opacity = h;
+    const tr = eo(seg(t, 14.6, 15.1)); $("tree").style.opacity = tr; $("hash").style.display = t > 14.4 ? "none" : "block";
+    $("h0").classList.toggle("hl", t > 15.6); $("h01").classList.toggle("hl", t > 16.8); $("root").classList.toggle("hl", t > 18.0);
+    $("p0").style.opacity = t > 15.3 ? 1 : .3; $("p1").style.opacity = t > 16.5 ? 1 : .3;
+    const o = eo(seg(t, 20.8, 21.3)); $("ok").style.opacity = o; $("ok").style.transform = `translateY(${(1 - o) * 14}px)`;
+  }
+  env($("s2"), t, 24.8, 28.0);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 27.95) * 3);
+  endCard(t, 27.9, 31);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 30.75, 31));
+}
+render(0);
+</script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3f-wrap{display:flex;gap:80px;align-items:center}
+.b3f-left{width:560px;text-align:left}
+.b3f-timer{font-family:'Geist Mono',monospace;font-size:190px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.b3f-lbl{font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.24em;color:#5d7a72;margin-top:10px}
+.b3f-bar{height:10px;border-radius:5px;background:rgba(140,255,215,.1);margin-top:34px;overflow:hidden}
+.b3f-bar i{display:block;height:100%;background:linear-gradient(90deg,#00c99a,#2fd4ff);width:var(--w,0%)}
+.b3f-steps{width:820px;display:flex;flex-direction:column;gap:18px}
+.b3f-s{display:flex;align-items:center;gap:26px;padding:24px 30px;text-align:left;opacity:.28}
+.b3f-ic{width:54px;height:54px;border-radius:50%;flex:none;border:2px solid rgba(140,255,215,.25);display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:24px;color:#5d7a72}
+.b3f-s.on .b3f-ic{border-color:#00c99a;color:#00c99a}
+.b3f-s.ok .b3f-ic{background:#00c99a;border-color:#00c99a;color:#00140f}
+.b3f-s b{font-size:36px;font-weight:650;display:block}
+.b3f-s span{font-size:23px;color:#93a8a2;font-family:'Geist Mono',monospace}
+.b3f-t{margin-left:auto;font-family:'Geist Mono',monospace;font-size:24px;color:#5d7a72}
+.b3f-next{display:flex;gap:18px;margin-top:6px}
+.b3f-n{flex:1;padding:22px 28px;text-align:left;display:flex;align-items:center;justify-content:space-between;opacity:0}
+.b3f-n b{font-size:30px;font-weight:650;white-space:nowrap}
+.b3f-n .b3x-soon,.b3f-n .b3x-live{font-size:18px;padding:8px 16px}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">Your first 60 seconds</div><div class="h1" style="margin-top:20px">From wallet<br><span class="grad">to credits.</span></div></div>
+<div class="layer" id="s1"><div class="b3f-wrap">
+  <div class="b3f-left"><div class="b3f-timer" id="tm">0:00</div><div class="b3f-lbl">ELAPSED</div><div class="b3f-bar"><i id="bar"></i></div></div>
+  <div class="b3f-steps">
+    <div class="card b3f-s" id="st0"><div class="b3f-ic">1</div><div><b>Connect wallet</b><span>free signature · no gas</span></div><div class="b3f-t" id="tt0"></div></div>
+    <div class="card b3f-s" id="st1"><div class="b3f-ic">2</div><div><b>Switch to Elysium</b><span>one click in your wallet</span></div><div class="b3f-t" id="tt1"></div></div>
+    <div class="card b3f-s" id="st2"><div class="b3f-ic">3</div><div><b>Top up</b><span>USDC · HYPE · $TSRA</span></div><div class="b3f-t" id="tt2"></div></div>
+    <div class="card b3f-s" id="st3"><div class="b3f-ic">4</div><div><b>Credits land</b><span>after 3 onchain confirmations</span></div><div class="b3f-t" id="tt3"></div></div>
+    <div class="b3f-next"><div class="card b3f-n" id="nx0"><b>Make an image</b><span class="b3x-soon"><i></i>SOON</span></div><div class="card b3f-n" id="nx1"><b>Rent a GPU</b><span class="b3x-soon"><i></i>SOON</span></div></div>
+  </div></div></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 21;
+setupBg(151);
+document.getElementById("endwrap").outerHTML = endCardHTML("Wallet in, credits in a minute", "ENTERTENSORA.COM");
+$("end").insertAdjacentHTML("beforeend", '<div class="b3x-ca" id="ca">$TSRA CA · 0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="b3x-nfa" id="nfa">Not financial advice</div>');
+const T0 = 3.0, T1 = 15.0;           // video time over which the clock runs 0 → 60
+const STEP = [[0, 8], [8, 18], [18, 42], [42, 60]]; // clock seconds when each step starts / ends
+const vt = s => T0 + (T1 - T0) * s / 60;
+function render(t) {
+  drawBg(t, { tide: .5, bandPeriod: 5 });
+  env($("s0"), t, .15, 2.6);
+  if (env($("s1"), t, 2.5, 17.9, { rise: 20 })) {
+    const sec = Math.round(60 * seg(t, T0, T1));
+    $("tm").textContent = "0:" + String(sec).padStart(2, "0");
+    $("bar").style.setProperty("--w", sec / 60 * 100 + "%");
+    STEP.forEach((s, i) => { const el = $("st" + i), a = vt(s[0]), b = vt(s[1]);
+      el.classList.toggle("on", t >= a && t < b); el.classList.toggle("ok", t >= b);
+      el.style.opacity = t < a ? .28 : 1; el.querySelector(".b3f-ic").textContent = t >= b ? "✓" : i + 1;
+      $("tt" + i).textContent = t >= b ? "0:" + String(s[1]).padStart(2, "0") : ""; });
+    for (let i = 0; i < 2; i++) { const k = eo(seg(t, 15.4 + i * .35, 15.9 + i * .35)); $("nx" + i).style.opacity = k; $("nx" + i).style.transform = `translateY(${(1 - k) * 20}px)`; }
+  }
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 17.85) * 3);
+  endCard(t, 17.8, 21);
+  $("ca").style.opacity = eo(seg(t, 18.8, 19.3)); $("nfa").style.opacity = eo(seg(t, 19.1, 19.6));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 20.75, 21));
+}
+render(0);
+</script></body></html>

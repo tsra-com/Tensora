@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3s-grid{display:grid;grid-template-columns:repeat(3,520px);gap:28px}
+.b3s-c{padding:40px 40px 44px;text-align:left;opacity:.22;transition:none;min-height:300px}
+.b3s-c.on{border-color:rgba(0,201,154,.6)!important;box-shadow:0 0 0 4px rgba(0,201,154,.12),0 30px 80px rgba(0,0,0,.4)}
+.b3s-ic{width:68px;height:68px;border-radius:18px;background:rgba(0,201,154,.12);border:1px solid rgba(0,201,154,.4);display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:26px;color:#00c99a}
+.b3s-c b{display:block;font-size:40px;font-weight:700;letter-spacing:-.02em;margin-top:26px;line-height:1.1}
+.b3s-c span{display:block;font-size:24px;color:#93a8a2;margin-top:14px;line-height:1.4}
+.b3s-head{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.24em;color:#5d7a72;margin-bottom:40px}
+.b3s-dm{font-size:150px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.b3s-dms{font-size:34px;color:#93a8a2;margin-top:30px;line-height:1.45}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">Security</div><div class="h1" style="margin-top:20px">Six rules we<br><span class="grad">never break.</span></div></div>
+<div class="layer" id="s1"><div class="b3s-head" id="hd">SIX RULES</div><div class="b3s-grid">
+  <div class="card b3s-c" id="c0"><div class="b3s-ic">0 key</div><b>No keys on the server</b><span>The server holds no private keys. Ever.</span></div>
+  <div class="card b3s-c" id="c1"><div class="b3s-ic">⛓</div><b>Verified onchain</b><span>Deposits count after 3 confirmations on Elysium.</span></div>
+  <div class="card b3s-c" id="c2"><div class="b3s-ic">1×</div><b>Single-use tx hashes</b><span>A transaction can be credited once. Never twice.</span></div>
+  <div class="card b3s-c" id="c3"><div class="b3s-ic">⇄</div><b>Separate treasury</b><span>The treasury is its own wallet. It sends the burns.</span></div>
+  <div class="card b3s-c" id="c4"><div class="b3s-ic">CA</div><b>One place for the CA</b><span>Only on entertensora.com and @entertensora.</span></div>
+  <div class="card b3s-c" id="c5"><div class="b3s-ic">✕</div><b>We never DM</b><span>No support DMs. No "airdrop" links.</span></div>
+</div></div>
+<div class="layer" id="s2"><div class="b3s-dm">We will <span class="grad">never DM you.</span></div><div class="b3s-dms">Anyone who does is not us.<br>Check the CA on entertensora.com before you buy or send.</div></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 23;
+setupBg(157);
+document.getElementById("endwrap").outerHTML = endCardHTML("The only official CA", "ENTERTENSORA.COM · @ENTERTENSORA");
+$("end").insertAdjacentHTML("beforeend", '<div class="b3x-ca" id="ca">$TSRA CA · 0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="b3x-nfa" id="nfa">Not financial advice</div>');
+function render(t) {
+  drawBg(t, { tide: .45, bandPeriod: 7 });
+  env($("s0"), t, .15, 2.6);
+  if (env($("s1"), t, 2.5, 16.3, { rise: 20 })) {
+    for (let i = 0; i < 6; i++) { const a = 3.0 + i * 2.1, el = $("c" + i);
+      const k = eo(seg(t, a, a + .4)); el.style.opacity = .22 + .78 * k; el.style.transform = `translateY(${(1 - k) * 16}px)`;
+      el.classList.toggle("on", t >= a && t < a + 2.1); }
+    $("hd").textContent = "RULE " + Math.min(6, Math.max(1, Math.floor((t - 3.0) / 2.1) + 1)) + " / 6";
+  }
+  env($("s2"), t, 16.2, 19.3);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 19.25) * 3);
+  endCard(t, 19.2, 23);
+  $("ca").style.opacity = eo(seg(t, 20.2, 20.7)); $("nfa").style.opacity = eo(seg(t, 20.5, 21.0));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 22.75, 23));
+}
+render(0);
+</script></body></html>

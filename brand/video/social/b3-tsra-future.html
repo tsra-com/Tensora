@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3t-ph{display:flex;align-items:center;gap:24px;margin-bottom:44px}
+.b3t-ph .h2{margin:0}
+.b3t-row{display:flex;gap:28px}
+.b3t-c{width:500px;padding:40px 42px;text-align:left;opacity:0}
+.b3t-c b{display:block;font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.b3t-c span{display:block;font-size:24px;color:#93a8a2;margin-top:14px;line-height:1.4}
+.b3t-pay{display:inline-block;margin-top:22px;font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.12em;color:#00c99a;padding:8px 14px;border-radius:8px;background:rgba(0,201,154,.1);border:1px solid rgba(0,201,154,.35)}
+.b3t-flow{margin-top:44px;display:flex;align-items:center;gap:22px;font-family:'Geist Mono',monospace;font-size:28px;color:#cfe6df;opacity:0}
+.b3t-flow i{width:70px;height:3px;background:linear-gradient(90deg,rgba(0,201,154,.2),#00c99a)}
+.b3t-flow em{font-style:normal;padding:12px 20px;border-radius:12px;border:1px solid rgba(140,255,215,.2);background:rgba(0,0,0,.35)}
+.b3t-build{display:inline-flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.22em;color:#2fd4ff;padding:12px 24px;border-radius:999px;border:1px solid rgba(47,212,255,.45);background:rgba(47,212,255,.08)}
+.b3t-build i{width:12px;height:12px;border-radius:50%;background:#2fd4ff}
+.b3t-big{font-size:120px;font-weight:800;letter-spacing:-.05em;line-height:1.04}
+.b3t-sub{font-size:36px;color:#93a8a2;margin-top:30px}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">The road ahead</div><div class="b3t-big" style="margin-top:22px">Where <span class="grad">$TSRA</span><br>is going.</div></div>
+<div class="layer" id="s1"><div class="b3t-ph"><span class="b3x-live"><i></i>NOW · LIVE</span><div class="h2">Already working today</div></div>
+  <div class="b3t-row">
+    <div class="card b3t-c"><b>Pay with $TSRA</b><span>Top up credits next to USDC and HYPE.</span></div>
+    <div class="card b3t-c"><b>Hourly burns</b><span>Credits used from $TSRA are burned each hour, onchain.</span></div>
+    <div class="card b3t-c"><b>Holder perks</b><span>Tier 1: 5% off. Tier 2: 10% off + 20 free images a day.</span></div>
+  </div></div>
+<div class="layer" id="s2"><div class="b3t-ph"><span class="b3t-build"><i></i>NEXT · BUILDING</span><div class="h2">More to spend credits on</div></div>
+  <div class="b3t-row">
+    <div class="card b3t-c"><b>GPU rental</b><span>RTX 4090 to B300, billed by the second.</span><div class="b3t-pay">PAYABLE WITH $TSRA</div></div>
+    <div class="card b3t-c"><b>AI models</b><span>Images, video, audio and text, priced per output.</span><div class="b3t-pay">PAYABLE WITH $TSRA</div></div>
+    <div class="card b3t-c"><b>Serverless</b><span>Your model behind an endpoint. Pay per request.</span><div class="b3t-pay">PAYABLE WITH $TSRA</div></div>
+  </div>
+  <div class="b3t-flow" id="flow"><em>More products</em><i></i><em>More credits used</em><i></i><em>Credits from $TSRA feed the hourly burn</em></div></div>
+<div class="layer" id="s3"><div class="b3t-ph"><span class="b3x-soon"><i></i>THEN</span><div class="h2">Open to agents, sealed onchain</div></div>
+  <div class="b3t-row">
+    <div class="card b3t-c" style="width:760px"><b>Agents that pay their own way</b><span>Agents rent GPUs and pay per request with x402 or through MCP, using credits.</span></div>
+    <div class="card b3t-c" style="width:760px"><b>Receipt roots on Elysium</b><span>Each hour's Merkle root posted onchain, so anyone can check it.</span></div>
+  </div></div>
+<div class="layer" id="s4"><div class="b3t-big">Plans, not promises.<br><span class="grad">We ship in public.</span></div><div class="b3t-sub">No dates until it's live. Watch the changelog.</div></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 27;
+setupBg(163);
+document.getElementById("endwrap").outerHTML = endCardHTML("Where $TSRA is going", "ENTERTENSORA.COM");
+$("end").insertAdjacentHTML("beforeend", '<div class="b3x-ca" id="ca">$TSRA CA · 0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="b3x-nfa" id="nfa">Not financial advice</div>');
+function cards(id, t, a) { stagger($(id).querySelectorAll(".b3t-c"), t, a, .3, .45, 30); }
+function render(t) {
+  drawBg(t, { tide: .4 + .5 * seg(t, 0, 20), bandPeriod: 6 });
+  env($("s0"), t, .15, 3.0);
+  if (env($("s1"), t, 2.9, 8.8, { rise: 20 })) cards("s1", t, 3.4);
+  if (env($("s2"), t, 8.7, 16.4, { rise: 20 })) { cards("s2", t, 9.2); const k = eo(seg(t, 12.2, 12.8)); $("flow").style.opacity = k; $("flow").style.transform = `translateY(${(1 - k) * 18}px)`; }
+  if (env($("s3"), t, 16.3, 21.4, { rise: 20 })) cards("s3", t, 16.8);
+  env($("s4"), t, 21.3, 24.2);
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 24.15) * 3);
+  endCard(t, 24.1, 27);
+  $("ca").style.opacity = eo(seg(t, 24.9, 25.4)); $("nfa").style.opacity = eo(seg(t, 25.2, 25.7));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 26.75, 27));
+}
+render(0);
+</script></body></html>

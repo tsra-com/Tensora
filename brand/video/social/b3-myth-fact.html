@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="b3-common.css">
+<style>
+.b3m-n{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.22em;color:#5d7a72;margin-bottom:36px}
+.b3m-row{display:flex;gap:40px;align-items:stretch}
+.b3m-c{width:720px;padding:44px 50px;text-align:left;position:relative}
+.b3m-tag{font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.24em}
+.b3m-myth .b3m-tag{color:#ff8a8a}.b3m-fact .b3m-tag{color:#00c99a}
+.b3m-t{font-size:56px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:18px}
+.b3m-s{font-size:26px;color:#93a8a2;margin-top:18px;line-height:1.4}
+.b3m-myth .b3m-t{color:#b9c9c4;position:relative;display:inline-block}
+.b3m-strike{position:absolute;left:-6px;top:52%;height:6px;border-radius:3px;background:#ff6b6b;width:var(--w,0%)}
+.b3m-fact{border-color:rgba(0,201,154,.45)!important}
+</style></head><body>
+<div class="layer" id="s0"><div class="kicker">Myth vs fact</div><div class="h1" style="margin-top:20px">Four things people<br><span class="grad">get wrong.</span></div></div>
+<div id="pairs"></div>
+<div id="endwrap"></div><div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script><script>
+window.DUR = 19;
+setupBg(149);
+document.getElementById("endwrap").outerHTML = endCardHTML("Wallet in · verify everything", "ENTERTENSORA.COM");
+$("end").insertAdjacentHTML("beforeend", '<div class="b3x-ca" id="ca">$TSRA CA · 0x40B64599c11e749c5Cef575e27267f1570b57Ffd</div><div class="b3x-nfa" id="nfa">Not financial advice</div>');
+const P = [
+  ["You need an account.", "Your wallet is the account.", "Sign in with a free signature. No email, no password."],
+  ["You must hold $TSRA.", "USDC and HYPE work too.", "Top up with USDC, HYPE or $TSRA on Elysium."],
+  ["Idle GPUs keep billing.", "Auto-stop when idle.", "Launching soon with GPU rental, billed per second."],
+  ["Just trust the bill.", "Verify the receipts.", "Every hour's receipts are sealed into a Merkle root anyone can check."],
+];
+$("pairs").outerHTML = P.map((p, i) => `<div class="layer" id="p${i}"><div class="b3m-n">MYTH ${i + 1} / 4</div><div class="b3m-row">
+ <div class="card b3m-c b3m-myth" id="m${i}"><div class="b3m-tag">✕ MYTH</div><div class="b3m-t">${p[0]}<span class="b3m-strike" id="k${i}"></span></div></div>
+ <div class="card b3m-c b3m-fact" id="f${i}"><div class="b3m-tag">✓ FACT${i === 2 ? ' · <span style="color:#ffcf4a">SOON</span>' : ''}</div><div class="b3m-t">${p[1]}</div><div class="b3m-s">${p[2]}</div></div></div></div>`).join("");
+function render(t) {
+  drawBg(t, { tide: .5, bandPeriod: 6 });
+  env($("s0"), t, .15, 2.3);
+  for (let i = 0; i < 4; i++) {
+    const a = 2.2 + i * 3.25, b = a + 3.3;
+    if (env($("p" + i), t, a, b, { rise: 20 })) {
+      $("k" + i).style.setProperty("--w", eio(seg(t, a + .7, a + 1.1)) * 104 + "%");
+      $("m" + i).style.opacity = 1 - .45 * seg(t, a + 1.1, a + 1.4);
+      const k = eo(seg(t, a + 1.2, a + 1.6)); $("f" + i).style.opacity = k; $("f" + i).style.transform = `translateX(${(1 - k) * 40}px)`;
+    }
+  }
+  $("flash").style.opacity = Math.max(0, .45 - Math.abs(t - 15.5) * 3);
+  endCard(t, 15.4, 19);
+  $("ca").style.opacity = eo(seg(t, 16.4, 16.9)); $("nfa").style.opacity = eo(seg(t, 16.7, 17.2));
+  document.body.style.opacity = Math.min(1, seg(t, 0, .2) + .0001) * (1 - seg(t, 18.75, 19));
+}
+render(0);
+</script></body></html>
