@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="tsra.css"><style>
+.t-perks{display:flex;gap:26px;margin-top:46px}
+.t-perk{width:470px;padding:40px 40px 44px}
+.t-perk b{display:block;font-size:40px;font-weight:650;margin-top:24px;letter-spacing:-.02em}
+.t-perk span{font-size:24px;color:#93a8a2;line-height:1.45;display:block;margin-top:10px}
+.t-wal{width:760px;padding:34px 40px;display:flex;align-items:center;gap:26px;margin-top:40px}
+.t-unl{margin-left:auto;font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.16em;color:#00c99a}
+</style></head><body>
+
+<div class="layer" id="s1"><span class="t-badge t-plan"><i></i>Planned</span><div class="t-h" style="margin-top:28px">Hold <span class="grad">$TSRA.</span><br>Unlock perks.</div></div>
+<div class="layer" id="s2"><div class="t-h2">Holder perks on Tensora</div><div class="t-perks">
+  <div class="t-panel t-perk"><div class="t-ic" id="i0"></div><b>Discounts</b><span>Lower prices on outputs and GPU time.</span></div>
+  <div class="t-panel t-perk"><div class="t-ic" id="i1"></div><b>Free daily outputs</b><span>A daily allowance of images and clips in the Playground.</span></div>
+</div><div class="t-panel t-wal"><div class="t-ic" id="i2"></div><div><div class="t-lbl">Your wallet</div><div style="font-size:32px;font-weight:600;margin-top:6px">Holds $TSRA</div></div><span class="t-unl" id="unl">CHECKING…</span></div></div>
+<div class="layer" id="s3"><div class="t-h2">Rolling out with GPU rental<br>and AI models.</div><div class="t-p">Details are announced on entertensora.com.</div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="../kit.js"></script><script src="tsra.js"></script>
+<script>
+window.DUR = 18;
+setupBg(105);
+document.getElementById("endwrap").outerHTML = endCardHTML("Perks for $TSRA holders", END_SUB);
+$("i0").innerHTML = ICON.perk; $("i1").innerHTML = ICON.pay; $("i2").innerHTML = ICON.wallet;
+function render(t) {
+  drawBg(t, { tide: .6, bandPeriod: 8 });
+
+  env($("s1"), t, .1, 3.6);
+  if (env($("s2"), t, 3.5, 11.6, { rise: 30 })) { stagger($("s2").querySelectorAll(".t-perk,.t-wal"), t, 3.8, .6, .55, 34); $("unl").textContent = t > 7.6 ? "PERKS UNLOCKED ✓" : "CHECKING…"; }
+  env($("s3"), t, 11.5, 15.5);
+  $("flash").style.opacity = Math.max(0, .4 - Math.abs(t - 15.4) * 3);
+  endCard(t, 15.4, 18);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 18 - .25, 18));
+}
+render(0);
+</script></body></html>

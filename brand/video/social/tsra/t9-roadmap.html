@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="tsra.css"><style>
+.t-tl{position:relative;width:1560px;margin-top:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.t-rail{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:4px;background:rgba(140,255,215,.12)}
+.t-rail i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#00c99a,#2fd4ff,#a6f04a)}
+.t-st{position:relative;padding-top:56px}
+.t-st::before{content:"";position:absolute;top:4px;left:0;width:26px;height:26px;border-radius:50%;background:#020b09;border:4px solid rgba(140,255,215,.3)}
+.t-st.on::before{border-color:#00c99a;background:#00c99a}
+.t-stc{padding:30px 32px;min-height:330px}
+.t-stc b{display:block;font-size:36px;font-weight:650;margin:18px 0 14px}
+.t-stc div{font-size:23px;color:#a9c2bb;line-height:1.6}
+.t-capanel{width:1320px;padding:40px 48px;margin-top:36px}
+</style></head><body>
+
+<div class="layer" id="s1"><div class="t-lbl">Roadmap</div><div class="t-h" style="margin-top:24px">Where <span class="grad">$TSRA</span> is going.</div></div>
+<div class="layer" id="s2"><div class="t-tl"><div class="t-rail"><i id="rail"></i></div>
+  <div class="t-st" id="q0"><div class="t-panel t-stc"><span class="t-badge t-live"><i></i>Live</span><b>Tensora</b><div>Wallet sign-in<br>USDC & HYPE top up<br>Hourly receipts</div></div></div>
+  <div class="t-st" id="q1"><div class="t-panel t-stc"><span class="t-badge t-live"><i></i>Live</span><b>$TSRA</b><div>Contract published<br>on Elysium</div></div></div>
+  <div class="t-st" id="q2"><div class="t-panel t-stc"><span class="t-badge t-plan"><i></i>Rolling out</span><b>Utility</b><div>Pay with $TSRA<br>Hourly burn<br>Holder perks</div></div></div>
+  <div class="t-st" id="q3"><div class="t-panel t-stc"><span class="t-badge t-plan"><i></i>Next</span><b>Compute</b><div>GPU rental<br>AI models<br>Agents with x402</div></div></div>
+</div></div>
+<div class="layer" id="s3"><div class="t-h2">The official $TSRA contract</div><div class="t-panel t-capanel" id="capanel"></div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="../kit.js"></script><script src="tsra.js"></script>
+<script>
+window.DUR = 32;
+setupBg(109);
+document.getElementById("endwrap").outerHTML = endCardHTML("Where $TSRA is going", END_SUB);
+$("capanel").innerHTML = caHTML();
+function render(t) {
+  drawBg(t, { tide: .6, bandPeriod: 10 });
+
+  env($("s1"), t, .1, 3.6);
+  if (env($("s2"), t, 3.5, 21.0, { rise: 24 })) {
+    const steps = [4.2, 7.8, 11.4, 15.0];
+    steps.forEach((a, i) => { const el = $("q" + i), k = eo(seg(t, a, a + .6)); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 30}px)`; el.classList.toggle("on", t > a + .4 && i < 2); });
+    $("rail").style.width = (eio(seg(t, 4.2, 15.6)) * 100) + "%";
+  }
+  env($("s3"), t, 20.9, 29.3, { rise: 20 });
+  $("flash").style.opacity = Math.max(0, .4 - Math.abs(t - 29.2) * 3);
+  endCard(t, 29.2, 32);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 32 - .25, 32));
+}
+render(0);
+</script></body></html>

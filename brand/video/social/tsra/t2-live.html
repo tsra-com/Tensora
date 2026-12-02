@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="tsra.css"><style>.t-capanel{width:1320px;padding:40px 48px;margin-top:44px}</style></head><body>
+
+<div class="layer" id="s1"><span class="t-badge t-live" id="lv"><i></i>Live</span><div class="t-h" style="margin-top:30px"><span class="grad">$TSRA</span> is live.</div><div class="t-p">The token of Tensora, the onchain GPU cloud.</div></div>
+<div class="layer" id="s2"><div class="t-h2">Use the official address only.</div><div class="t-panel t-capanel" id="capanel"></div><div class="t-p" style="font-size:26px">Verify it on entertensora.com and @entertensora before you trade.</div></div>
+<div id="endwrap"></div><div class="t-nfa" id="nfa">Not financial advice · Crypto is risky</div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="../kit.js"></script><script src="tsra.js"></script>
+<script>
+window.DUR = 10;
+setupBg(102);
+document.getElementById("endwrap").outerHTML = endCardHTML("$TSRA is live", END_SUB);
+$("capanel").innerHTML = caHTML();
+function render(t) {
+  drawBg(t, { tide: .6, bandPeriod: 6 });
+
+  if (env($("s1"), t, .1, 3.3)) { $("lv").style.opacity = .55 + .45 * Math.abs(Math.sin(t * 3)); }
+  env($("s2"), t, 3.2, 7.5, { rise: 24 });
+  $("flash").style.opacity = Math.max(0, .4 - Math.abs(t - 7.4) * 3);
+  endCard(t, 7.4, 10);
+  nfa(t, 7.4, 10);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 10 - .25, 10));
+}
+render(0);
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="tsra.css"><style>
+.t-uses{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;width:1560px;margin-top:50px}
+.t-use{padding:44px 40px 48px;min-height:430px}
+.t-use b{display:block;font-size:46px;font-weight:650;margin-top:26px;letter-spacing:-.02em}
+.t-use span{font-size:25px;color:#93a8a2;line-height:1.45;display:block;margin-top:12px}
+.t-use .t-badge{margin-top:26px;font-size:18px}
+</style></head><body>
+
+<div class="layer" id="s1"><div class="t-h">Three uses.<br><span class="grad">One token.</span></div></div>
+<div class="layer" id="s2"><div class="t-uses">
+  <div class="t-panel t-use"><div class="t-num">01</div><b>Pay</b><span>Top up credits with $TSRA, next to USDC and HYPE.</span><span class="t-badge t-plan"><i></i>Rolling out</span></div>
+  <div class="t-panel t-use"><div class="t-num">02</div><b>Burn</b><span>$TSRA spent on compute is burned every hour.</span><span class="t-badge t-plan"><i></i>Planned</span></div>
+  <div class="t-panel t-use"><div class="t-num">03</div><b>Perks</b><span>Holders get discounts and free daily outputs.</span><span class="t-badge t-plan"><i></i>Planned</span></div>
+</div></div>
+<div class="layer" id="s3"><div class="t-h2">Built into the product,<br>not bolted on.</div><div class="t-p">Each use ships with the Tensora feature it powers.</div></div>
+<div id="endwrap"></div><div class="t-nfa" id="nfa">Not financial advice · Crypto is risky</div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="../kit.js"></script><script src="tsra.js"></script>
+<script>
+window.DUR = 20;
+setupBg(106);
+document.getElementById("endwrap").outerHTML = endCardHTML("Three uses. One token.", END_SUB);
+
+function render(t) {
+  drawBg(t, { tide: .6, bandPeriod: 8 });
+
+  env($("s1"), t, .1, 3.4);
+  if (env($("s2"), t, 3.3, 13.4, { rise: 24 })) stagger($("s2").querySelectorAll(".t-use"), t, 3.6, 1.6, .6, 40);
+  env($("s3"), t, 13.3, 17.3);
+  $("flash").style.opacity = Math.max(0, .4 - Math.abs(t - 17.2) * 3);
+  endCard(t, 17.2, 20);
+  nfa(t, 17.2, 20);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 20 - .25, 20));
+}
+render(0);
+</script></body></html>

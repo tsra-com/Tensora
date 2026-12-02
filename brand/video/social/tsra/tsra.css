@@ -1,0 +1,26 @@
+/* $TSRA videos: shared styles, all classes prefixed t- to avoid clashing with kit.css */
+.t-coin{position:relative;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#123a33 0%,#04130f 65%);
+  box-shadow:0 0 0 6px rgba(0,201,154,.18),0 0 0 14px rgba(0,201,154,.06),0 50px 140px -30px rgba(0,201,154,.6),inset 0 0 0 3px rgba(125,255,214,.35);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.t-coin::before{content:"";position:absolute;inset:16px;border-radius:50%;border:2px dashed rgba(125,255,214,.25)}
+.t-coin .t-cube{width:150px;height:150px}
+.t-coin .t-sym{position:absolute;bottom:52px;font-family:'Geist Mono',monospace;font-size:26px;font-weight:600;letter-spacing:.18em;color:#7dffd6}
+.t-ticker{font-size:190px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.t-sub{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.26em;color:#93a8a2;text-transform:uppercase;margin-top:22px}
+.t-h{font-size:92px;font-weight:700;letter-spacing:-.04em;line-height:1.04}
+.t-h2{font-size:64px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.t-p{font-size:30px;color:#a9c2bb;line-height:1.45;margin-top:22px}
+.t-panel{background:rgba(3,20,17,.84);border:1px solid rgba(140,255,215,.18);border-radius:28px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9);text-align:left}
+.t-badge{display:inline-flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:22px;font-weight:600;letter-spacing:.2em;padding:10px 20px;border-radius:999px;text-transform:uppercase}
+.t-badge i{width:12px;height:12px;border-radius:50%;background:currentColor}
+.t-live{color:#00c99a;background:rgba(0,201,154,.12);border:1px solid rgba(0,201,154,.45)}
+.t-plan{color:#ffcf4a;background:rgba(255,207,74,.1);border:1px solid rgba(255,207,74,.4)}
+.t-warn{color:#ff8a7a;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.45)}
+.t-ca{font-family:'Geist Mono',monospace;font-size:44px;letter-spacing:.02em;color:#eef8f4;word-break:break-all}
+.t-lbl{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.22em;color:#7fa69b;text-transform:uppercase}
+.t-row{display:flex;align-items:center;gap:26px}
+.t-num{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.2em;color:#00c99a}
+.t-ic{width:84px;height:84px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(0,201,154,.1);border:1px solid rgba(0,201,154,.35);flex:none}
+.t-ic svg{width:44px;height:44px;stroke:#00c99a;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t-nfa{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#6f8a83;opacity:0;text-transform:uppercase}

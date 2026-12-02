@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../video/social/kit.css"><link rel="stylesheet" href="../common.css">
+<style>
+.mono{font-family:'Geist Mono',monospace}
+.disc{position:absolute;left:120px;right:120px;bottom:18px;z-index:5;text-align:center;font-size:17px;color:#8fa9a2;letter-spacing:.02em}
+.brandbar{bottom:58px}
+.ca{font-size:30px;letter-spacing:.02em;color:#eef8f4;word-break:break-all}
+.pending{color:#ffcf4a!important;letter-spacing:.2em!important}
+.tk{font-size:220px;font-weight:800;letter-spacing:-.06em;line-height:.9}
+.red{color:#ff7a6b}
+.pill2{display:inline-flex;align-items:center;gap:10px;font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.16em;padding:8px 16px;border-radius:999px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(255,122,107,.5);background:rgba(255,122,107,.1);color:#ff9a8d}
+.pill2 i{width:10px;height:10px;border-radius:50%;background:currentColor}
+
+.g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;flex:1}
+.pipe{display:flex;flex-direction:column;gap:16px}
+.p{display:flex;align-items:center;gap:22px;padding:26px 30px}
+.p .t{font-family:'Geist Mono',monospace;font-size:20px;letter-spacing:.14em;color:#7fd9bd;width:110px;flex:none}
+.p b{font-size:30px;font-weight:600}
+.p span{display:block;font-size:20px;color:#93a8a2;margin-top:4px}
+.dead{font-family:'Geist Mono',monospace;font-size:22px;color:#ff9a8d}
+.flame{width:120px;height:120px;border-radius:50%;margin:0 auto 26px;background:radial-gradient(circle at 50% 60%,rgba(255,207,74,.95),rgba(255,122,107,.6) 45%,rgba(255,122,107,0) 70%);filter:blur(1px)}
+
+</style></head><body>
+<div class="page"><div class="g"><div>
+<div style="display:flex;gap:14px;align-items:center"><div class="kick">Burn</div><span class="soon"><i></i>Planned</span></div>
+<div class="title">Used credits,<br><span class="grad">burned $TSRA.</span></div>
+<div class="lead">When credits bought with $TSRA are used, the $TSRA behind them is sent to the dead address. Once an hour, in public, with a transaction anyone can check.</div>
+</div>
+<div class="pipe">
+<div class="box p"><span class="t">01</span><div><b>Top up with $TSRA</b><span>Credits land in your balance</span></div></div>
+<div class="box p"><span class="t">02</span><div><b>Use the credits</b><span>GPUs and models</span></div></div>
+<div class="box p"><span class="t">03</span><div><b>Hourly burn</b><span class="dead">→ 0x000…dEaD</span></div></div>
+</div></div></div>
+<div class="brandbar"><div class="lg"><span id="cb"></span>TENSORA</div><div class="site">ENTERTENSORA.COM</div></div>
+<div class="disc">Not financial advice. $TSRA is a utility token; no promise of value.</div>
+<div id="vig"></div><div id="grain"></div>
+<script src="../../../video/social/kit.js"></script>
+<script>setupBg(105); drawBg(2.6,{tide:.72}); document.getElementById("cb").outerHTML=CUBE; document.querySelectorAll(".bigcube").forEach(e=>e.innerHTML=CUBE.replace(/id="ts/g,'id="b_ts').replace(/url\(#ts/g,"url(#b_ts"));window.READY=1;</script>
+</body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="tsra.css"><style>
+.t-capanel{width:1320px;padding:40px 48px;margin-top:36px}
+.t-three{display:flex;gap:22px;margin-top:44px}
+.t-three div{font-size:44px;font-weight:650;padding:26px 40px}
+</style></head><body>
+
+<div class="layer" id="s1"><div class="t-h">Compute should work<br>like a <span class="grad">wallet.</span></div></div>
+<div class="layer" id="s2"><div class="t-h2">So we built Tensora.</div><div class="t-p">The onchain GPU cloud. Sign in with a wallet, top up with USDC or HYPE,<br>and every deposit is verified onchain.</div></div>
+<div class="layer" id="s3"><div class="t-h2">Every network needs a token<br>that <span class="grad">does real work.</span></div></div>
+<div class="layer" id="s4"><div id="c1slot"></div><div class="t-ticker grad" style="margin-top:34px;font-size:150px">$TSRA</div></div>
+<div class="layer" id="s5"><div class="t-three"><div class="t-panel">Pay</div><div class="t-panel">Burn</div><div class="t-panel">Perks</div></div><div class="t-p">Rolling out with GPU rental and AI models.</div></div>
+<div class="layer" id="s6"><div class="t-h2">Only trust the official address.</div><div class="t-panel t-capanel" id="capanel"></div><div class="t-p" style="font-size:24px">We never DM first. We never ask for your seed phrase.</div></div>
+<div id="endwrap"></div><div class="t-nfa" id="nfa">Not financial advice · Crypto is risky</div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="../kit.js"></script><script src="tsra.js"></script>
+<script>
+window.DUR = 40;
+setupBg(110);
+document.getElementById("endwrap").outerHTML = endCardHTML("The token of Tensora", END_SUB);
+$("c1slot").outerHTML = coinHTML("c1"); $("capanel").innerHTML = caHTML();
+function render(t) {
+  drawBg(t, { tide: .35 + .5 * seg(t, 0, 30), bandPeriod: 10 });
+
+  env($("s1"), t, .2, 5.0);
+  env($("s2"), t, 4.9, 11.0);
+  env($("s3"), t, 10.9, 15.4);
+  if (env($("s4"), t, 15.3, 20.6, { rise: 0, scale: .9 })) spinCoin($("c1"), t, 15.3, 2);
+  if (env($("s5"), t, 20.5, 26.6)) stagger($("s5").querySelectorAll(".t-three div"), t, 20.8, .45, .5, 30);
+  env($("s6"), t, 26.5, 36.5, { rise: 20 });
+  $("flash").style.opacity = Math.max(0, .4 - Math.abs(t - 36.4) * 3);
+  endCard(t, 36.4, 40);
+  nfa(t, 36.4, 40);
+  document.body.style.opacity = Math.min(1, seg(t, 0, .25) + .0001) * (1 - seg(t, 40 - .25, 40));
+}
+render(0);
+</script></body></html>
