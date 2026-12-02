@@ -6,7 +6,7 @@ import { createReceipt } from "./receipts.js";
 import { extractUrls } from "../providers/fal.js";
 
 
-export function outputsService({ db, cfg, fal, log = () => {} }) {
+export function outputsService({ db, cfg, fal, tsra, log = () => {} }) {
   const webhookUrl = () =>
     cfg.FAL_WEBHOOK_SECRET ? `${cfg.PUBLIC_URL.replace(/\/$/, "")}/v1/webhooks/fal/${cfg.FAL_WEBHOOK_SECRET}` : undefined;
 
@@ -19,10 +19,19 @@ export function outputsService({ db, cfg, fal, log = () => {} }) {
     return { model: m, input, units, price: priceFor(m, units) };
   }
 
+  /** $TSRA holder perks for this output: a free daily image, else the tier discount. Runs inside the reserve tx. */
+  async function applyPerks(q, uid, q0, perks) {
+    if (!perks || !perks.tier) return { price: q0.price, discountPct: 0, free: false };
+    if (q0.model.type === "image" && perks.freeImagesLeft > 0 && (await tsra.takeFreeImage(q, uid, perks.freeImagesPerDay)))
+      return { price: 0n, discountPct: 0, free: true };
+    return { price: tsra.discounted(q0.price, perks.discountPct), discountPct: perks.discountPct, free: false };
+  }
+
   /** Create an output for a user. Returns the output row (public shape). */
   async function create({ uid, apiKeyId, modelId, params, idempotencyKey }) {
     if (!fal.configured) throw err.providerNotConfigured("fal.ai");
     const q0 = await quote(modelId, params);
+    const perks = tsra ? await tsra.perksFor(uid) : null;
     const oid = newId("out");
     const key = idempotencyKey ? `out:${uid}:${idempotencyKey}` : `reserve:${oid}`;
     if (idempotencyKey) {
@@ -30,10 +39,12 @@ export function outputsService({ db, cfg, fal, log = () => {} }) {
       if (ex.rows[0]) return toPublic(ex.rows[0]);
     }
     await db.tx(async (q) => {
-      await L.reserve(q, { uid, amount: q0.price, key, apiKeyId, meta: { output: oid, model: modelId } });
+      const p = await applyPerks(q, uid, q0, perks);
+      const meta = { output: oid, model: modelId, ...(p.discountPct ? { discountPct: p.discountPct } : {}), ...(p.free ? { freePerk: true } : {}) };
+      await L.reserve(q, { uid, amount: p.price, key, apiKeyId, meta });
       await q.query(
-        `INSERT INTO outputs(id, user_id, api_key_id, model_id, input, units, price, status) VALUES ($1,$2,$3,$4,$5,$6,$7,'queued')`,
-        [oid, uid, apiKeyId ?? null, modelId, JSON.stringify(q0.input), q0.units, q0.price.toString()],
+        `INSERT INTO outputs(id, user_id, api_key_id, model_id, input, units, price, status, discount_pct, free_perk) VALUES ($1,$2,$3,$4,$5,$6,$7,'queued',$8,$9)`,
+        [oid, uid, apiKeyId ?? null, modelId, JSON.stringify(q0.input), q0.units, p.price.toString(), p.discountPct, p.free],
       );
     });
     try {
@@ -55,6 +66,7 @@ export function outputsService({ db, cfg, fal, log = () => {} }) {
       const o = rows[0];
       if (!o || o.status === "completed" || o.status === "failed") return;
       await L.release(q, { uid: o.user_id, held: big(o.price), key: `release:${oid}`, apiKeyId: o.api_key_id, meta: { output: oid, reason } });
+      if (o.free_perk && tsra) await tsra.giveBackFreeImage(q, o.user_id, new Date(o.created_at).toISOString().slice(0, 10));
       await q.query("UPDATE outputs SET status='failed', error=$2, updated_at=now() WHERE id=$1", [oid, String(reason).slice(0, 500)]);
     });
   }
@@ -69,7 +81,11 @@ export function outputsService({ db, cfg, fal, log = () => {} }) {
       const rc = await createReceipt(q, {
         userId: o.user_id,
         kind: "output",
-        body: { output: oid, model: o.model_id, units: String(o.units), credits: fmtCredits(price), user: String(o.user_id) },
+        body: {
+          output: oid, model: o.model_id, units: String(o.units), credits: fmtCredits(price), user: String(o.user_id),
+          ...(o.discount_pct ? { tsraDiscountPct: String(o.discount_pct) } : {}),
+          ...(o.free_perk ? { tsraFreeDaily: "true" } : {}),
+        },
       });
       await q.query("UPDATE outputs SET status='completed', result=$2, urls=$3, receipt_id=$4, updated_at=now() WHERE id=$1", [
         oid, JSON.stringify(result), JSON.stringify(extractUrls(result)), rc.id,
@@ -121,7 +137,7 @@ export function outputsService({ db, cfg, fal, log = () => {} }) {
     const { rows } = await db.query("SELECT * FROM outputs WHERE user_id=$1 ORDER BY created_at DESC LIMIT $2", [uid, limit]);
     return rows.map(toPublic);
   }
-  return { quote, create, poll, pollOpen, onWebhook, get, list, fail, complete };
+  return { quote, applyPerks, create, poll, pollOpen, onWebhook, get, list, fail, complete };
 }
 
 export const toPublic = (o) => ({
@@ -131,6 +147,8 @@ export const toPublic = (o) => ({
   input: o.input,
   units: Number(o.units),
   credits: fmtCredits(o.price),
+  ...(o.discount_pct ? { discountPct: Number(o.discount_pct) } : {}),
+  ...(o.free_perk ? { freePerk: true } : {}),
   urls: o.urls || [],
   error: o.error || undefined,
   receipt: o.receipt_id || undefined,

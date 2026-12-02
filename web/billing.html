@@ -120,7 +120,7 @@
   });
 
   /* demo rates: units of token per 1 USDC */
-  const RATES = { USDC: [1, 'Sent to the treasury on Elysium and checked onchain.'], HYPE: [1 / 34.2, 'Sent to the treasury on Elysium, priced at the Hyperliquid mid minus 2% when you claim.'], kHYPE: [1 / 35.1, 'Not accepted yet (coming later).'], TENSORA: [1 / 0.00058, 'Rolling out: paying with $TSRA is not switched on yet.'] };
+  const RATES = { USDC: [1, 'Sent to the treasury on Elysium and checked onchain.'], HYPE: [1 / 34.2, 'Sent to the treasury on Elysium, priced at the Hyperliquid mid minus 2% when you claim.'], kHYPE: [1 / 35.1, 'Not accepted yet (coming later).'], TENSORA: [1 / 0.00058, 'Demo rate. Live pricing comes from the onchain $TSRA pool: min of spot and the 30-minute average, minus 5%.'] };
   let tok = 'USDC';
   const amt = document.getElementById('amt'), buyBtn = document.getElementById('buyBtn');
   function calc() {

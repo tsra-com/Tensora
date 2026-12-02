@@ -13,6 +13,7 @@ import * as L from "./ledger.js";
 import { createReceipt } from "./receipts.js";
 
 export function depositsService({ db, cfg, chainClient, fetch: fetchImpl = fetch }) {
+  const self = {};
   function info() {
     return {
       enabled: cfg.depositsEnabled,
@@ -26,10 +27,21 @@ export function depositsService({ db, cfg, chainClient, fetch: fetchImpl = fetch
       minUsdc: cfg.MIN_DEPOSIT_USDC,
       maxUsdc: cfg.MAX_DEPOSIT_USDC,
       minConfirmations: cfg.MIN_CONFIRMATIONS,
-      payWithToken: cfg.tokenLaunched ? "coming_soon" : "token_not_launched",
+      payWithToken: !cfg.tokenLaunched ? "token_not_launched" : cfg.tsraDepositsEnabled ? "live" : "price_source_not_configured",
       assets: {
         usdc: { enabled: cfg.depositsEnabled, address: cfg.USDC_ADDRESS || null, decimals: cfg.USDC_DECIMALS },
         hype: { enabled: cfg.hypeDepositsEnabled, native: true, decimals: 18, haircut: cfg.HYPE_PRICE_HAIRCUT, priceSource: "Hyperliquid info API (allMids)" },
+        tsra: {
+          enabled: cfg.tsraDepositsEnabled,
+          status: !cfg.tokenLaunched ? "token_not_launched" : cfg.tsraDepositsEnabled ? "live" : "price_source_not_configured",
+          address: cfg.TOKEN_ADDRESS || null,
+          symbol: cfg.TOKEN_SYMBOL,
+          decimals: cfg.TOKEN_DECIMALS,
+          haircut: cfg.TSRA_PRICE_HAIRCUT,
+          twapMinutes: cfg.TSRA_TWAP_MINUTES,
+          minPoolUsd: cfg.TSRA_MIN_POOL_USD,
+          priceSource: cfg.tsraPriceConfigured ? { kind: cfg.TSRA_PRICE_KIND, pool: cfg.TSRA_PRICE_POOL, quote: cfg.TSRA_PRICE_QUOTE } : null,
+        },
         khype: { enabled: false, status: "coming_soon" },
         ubtc: { enabled: false, status: "coming_soon" },
       },
@@ -164,11 +176,69 @@ export function depositsService({ db, cfg, chainClient, fetch: fetchImpl = fetch
     });
   }
 
+  /** $TSRA (ERC-20) to the treasury. Same checks as USDC; priced at min(spot, TWAP) minus the haircut. */
+  async function claimTsra(uid, userAddress, txHash) {
+    if (!cfg.tokenLaunched) throw new AppError(409, "token_not_launched", "$TSRA is not launched.");
+    if (!cfg.tsraPriceConfigured) throw new AppError(503, "price_source_not_configured", "Paying with $TSRA is not switched on: the price source is not configured (TSRA_PRICE_POOL).");
+    if (!cfg.tsraDepositsEnabled || !chainClient) throw new AppError(503, "deposits_not_configured", "Token deposits are not configured yet (CHAIN_RPC_URL, TREASURY_ADDRESS).");
+    if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) throw err.badRequest("txHash must be a 0x-prefixed 32-byte hash.");
+    const dup = await db.query("SELECT id FROM deposits WHERE chain_id=$1 AND lower(tx_hash)=lower($2)", [cfg.CHAIN_ID, txHash]);
+    if (dup.rows.length) throw err.conflict("This transaction was already credited.");
+    let receipt;
+    try {
+      receipt = await chainClient.getTransactionReceipt({ hash: txHash });
+    } catch {
+      throw err.notFound("Transaction not found on this chain yet. Wait a few seconds and retry.");
+    }
+    if (receipt.status !== "success") throw err.badRequest("Transaction failed onchain.");
+    const head = await chainClient.getBlockNumber();
+    const confs = Number(head - receipt.blockNumber) + 1;
+    if (confs < cfg.MIN_CONFIRMATIONS) throw new AppError(409, "not_confirmed", `Waiting for confirmations (${confs}/${cfg.MIN_CONFIRMATIONS}).`, { confirmations: confs });
+    const token = getAddress(cfg.TOKEN_ADDRESS), treasury = getAddress(cfg.TREASURY_ADDRESS), from = getAddress(userAddress);
+    const logs = parseEventLogs({ abi: erc20Abi, eventName: "Transfer", logs: receipt.logs.filter((l) => getAddress(l.address) === token) });
+    const match = logs.find((l) => getAddress(l.args.from) === from && getAddress(l.args.to) === treasury);
+    if (!match) throw err.badRequest(`No $${cfg.TOKEN_SYMBOL} transfer from your wallet to the treasury in this transaction.`);
+    const raw = match.args.value;
+
+    const q0 = await self.tsra.quote(); // throws 503 when the pool is thin or the TWAP is not ready
+    const price = q0.priceUsd;
+    const { usdMicro, credits } = self.tsra.creditsFor(raw, price);
+    const usd = Number(usdMicro) / 1e6;
+    if (usd < cfg.MIN_DEPOSIT_USDC) throw err.badRequest(`Minimum deposit is worth ${cfg.MIN_DEPOSIT_USDC} USD (this one is worth ${usd.toFixed(2)} USD).`);
+    if (usd > cfg.MAX_DEPOSIT_USDC) throw err.badRequest(`Maximum deposit is worth ${cfg.MAX_DEPOSIT_USDC} USD. Contact support for larger amounts.`);
+    const amount = self.tsra.fmtToken(raw);
+    const snap = { spotUsd: q0.spotUsd.toPrecision(10), twapUsd: q0.twapUsd.toPrecision(10), haircut: cfg.TSRA_PRICE_HAIRCUT, liquidityUsd: q0.liquidityUsd };
+
+    return db.tx(async (q) => {
+      const ins = await q.query(
+        `INSERT INTO deposits(user_id, chain_id, tx_hash, log_index, asset, amount_raw, credits, block_number, kind, price_usd, usd_value)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'tsra',$9,$10) ON CONFLICT DO NOTHING RETURNING id`,
+        [uid, cfg.CHAIN_ID, txHash.toLowerCase(), match.logIndex, token.toLowerCase(), raw.toString(), credits.toString(), receipt.blockNumber.toString(), price.toFixed(18), usd.toFixed(6)],
+      );
+      if (!ins.rows.length) throw err.conflict("This transaction was already credited.");
+      await L.post(q, {
+        key: `deposit:${cfg.CHAIN_ID}:${txHash.toLowerCase()}:${match.logIndex}`,
+        kind: "deposit",
+        userId: uid,
+        meta: { txHash, tsra: amount, priceUsd: price.toPrecision(10), usd: usd.toFixed(6), ...snap },
+        entries: [{ account: L.acct.deposits, amount: -credits }, { account: L.acct.user(uid), amount: credits }],
+      });
+      await self.tsra.addLot(q, { uid, depositId: ins.rows[0].id, credits, raw });
+      const rc = await createReceipt(q, {
+        userId: uid,
+        kind: "deposit",
+        body: { chainId: cfg.CHAIN_ID, txHash: txHash.toLowerCase(), asset: cfg.TOKEN_SYMBOL, tsra: amount, priceUsd: price.toPrecision(10), ...snap, usd: usd.toFixed(6), credits: fmtCredits(credits), user: String(uid) },
+      });
+      return { credited: fmtCredits(credits), asset: "tsra", tsra: amount, priceUsd: +price.toPrecision(10), spotUsd: +snap.spotUsd, twapUsd: +snap.twapUsd, usd: +usd.toFixed(6), txHash, receipt: rc.id };
+    });
+  }
+
   async function claim(uid, userAddress, txHash, asset = "usdc") {
+    if (asset === "tsra") return claimTsra(uid, userAddress, txHash);
     if (asset === "hype") return claimHype(uid, userAddress, txHash);
     if (asset === "usdc") return claimUsdc(uid, userAddress, txHash);
     if (asset === "khype" || asset === "ubtc") throw new AppError(409, "coming_soon", `Paying with ${asset.toUpperCase()} is not available yet.`);
-    throw err.badRequest("asset must be usdc or hype.");
+    throw err.badRequest("asset must be usdc, hype or tsra.");
   }
 
   async function list(uid) {
@@ -176,8 +246,8 @@ export function depositsService({ db, cfg, chainClient, fetch: fetchImpl = fetch
     return rows.map((r) => ({
       txHash: r.tx_hash,
       asset: r.kind || "usdc",
-      amount: r.kind === "hype" ? Number(r.amount_raw) / 1e18 : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
-      usdc: r.kind === "hype" ? null : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
+      amount: r.kind === "hype" ? Number(r.amount_raw) / 1e18 : r.kind === "tsra" ? Number(r.amount_raw) / 10 ** cfg.TOKEN_DECIMALS : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
+      usdc: r.kind === "hype" || r.kind === "tsra" ? null : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
       usd: r.usd_value !== null && r.usd_value !== undefined ? Number(r.usd_value) : Number(r.amount_raw) / 10 ** cfg.USDC_DECIMALS,
       priceUsd: r.price_usd !== null && r.price_usd !== undefined ? Number(r.price_usd) : undefined,
       credits: fmtCredits(r.credits),
@@ -222,5 +292,5 @@ export function depositsService({ db, cfg, chainClient, fetch: fetchImpl = fetch
     });
   }
 
-  return { info, claim, list, requestRefund, resolveWithdrawal, creditsFor, hypeCredits, hypePrice };
+  return Object.assign(self, { info, claim, list, requestRefund, resolveWithdrawal, creditsFor, hypeCredits, hypePrice });
 }

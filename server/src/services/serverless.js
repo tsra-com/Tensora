@@ -16,7 +16,8 @@ const DONE = new Set(["COMPLETED", "FAILED", "CANCELLED", "TIMED_OUT"]);
 const HF_REPO = /^[A-Za-z0-9][\w.-]*\/[\w.-]+$/;
 const IMAGE_REF = /^[a-z0-9][a-z0-9._\-/]*(:[\w.-]+)?(@sha256:[a-f0-9]{64})?$/;
 
-export function serverlessService({ db, cfg, runpod, log = () => {} }) {
+export function serverlessService(ctx) {
+  const { db, cfg, runpod, log = () => {} } = ctx;
   const need = () => {
     if (!runpod.configured) throw err.providerNotConfigured("Runpod");
   };
@@ -120,15 +121,17 @@ export function serverlessService({ db, cfg, runpod, log = () => {} }) {
     if (job.charged > 0 || job.receipt_id) return;
     const execMs = Math.max(0, Number(st.executionTime || 0));
     const secs = BigInt(Math.max(1, Math.ceil(execMs / 1000)));
-    const amount = big(ep.rate_per_sec) * secs;
+    const perks = ctx.tsra ? await ctx.tsra.perksFor(job.user_id) : null;
+    const discountPct = perks?.tier ? perks.discountPct : 0;
+    const amount = discountPct ? ctx.tsra.discounted(big(ep.rate_per_sec) * secs, discountPct) : big(ep.rate_per_sec) * secs;
     await db.tx(async (q) => {
-      const r = await L.charge(q, { uid: job.user_id, amount, key: `serverless:${job.id}`, apiKeyId: job.api_key_id, kind: "meter", meta: { serverlessJob: job.id, endpoint: ep.id, seconds: String(secs) } });
+      const r = await L.charge(q, { uid: job.user_id, amount, key: `serverless:${job.id}`, apiKeyId: job.api_key_id, kind: "meter", meta: { serverlessJob: job.id, endpoint: ep.id, seconds: String(secs), ...(discountPct ? { discountPct } : {}) } });
       let rid = null;
       if (r.charged > 0n) {
         const rc = await createReceipt(q, {
           userId: job.user_id,
           kind: "serverless_seconds",
-          body: { endpoint: ep.id, job: job.id, pool: ep.gpu_pool, seconds: String(secs), credits: fmtCredits(r.charged), user: String(job.user_id) },
+          body: { endpoint: ep.id, job: job.id, pool: ep.gpu_pool, seconds: String(secs), credits: fmtCredits(r.charged), user: String(job.user_id), ...(discountPct ? { tsraDiscountPct: String(discountPct) } : {}) },
         });
         rid = rc.id;
       }

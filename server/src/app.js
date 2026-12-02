@@ -46,7 +46,7 @@ function rateLimiter(limit) {
 }
 
 export function createApp(ctx) {
-  const { db, cfg, auth, outputs, gpus, deposits, x402, log } = ctx;
+  const { db, cfg, auth, outputs, gpus, deposits, x402, log, tsra } = ctx;
   const app = new Hono();
 
   app.use("*", async (c, next) => {
@@ -104,7 +104,9 @@ export function createApp(ctx) {
       creditPriceUsdc: cfg.CREDIT_PRICE_USDC,
       providers: { models: outputs && ctx.fal.configured, gpus: ctx.runpod.configured, serverless: ctx.runpod.configured, uploads: ctx.fal.configured },
       deposits: cfg.depositsEnabled,
-      depositAssets: { usdc: cfg.depositsEnabled, hype: cfg.hypeDepositsEnabled, khype: false, ubtc: false },
+      depositAssets: { usdc: cfg.depositsEnabled, hype: cfg.hypeDepositsEnabled, tsra: cfg.tsraDepositsEnabled, khype: false, ubtc: false },
+      tokenPayments: !cfg.tokenLaunched ? "token_not_launched" : cfg.tsraDepositsEnabled ? "live" : "price_source_not_configured",
+      perks: cfg.perkTiers.length ? { tiers: cfg.perkTiers, maxDiscountPct: cfg.PERK_MAX_DISCOUNT_PCT } : false,
       x402: cfg.x402Enabled ? { network: cfg.X402_NETWORK, asset: cfg.X402_ASSET } : false,
     }),
   );
@@ -114,18 +116,48 @@ export function createApp(ctx) {
     return c.json({ models: rows.map((m) => toPublicModel(m, cfg.CREDIT_PRICE_USDC)) });
   });
   app.get("/v1/gpus", async (c) => c.json({ gpus: await gpus.catalog() }));
-  app.get("/v1/stats", async (c) => c.json(await stats(db, cfg)));
+  app.get("/v1/stats", async (c) => c.json(await stats(db, cfg, tsra)));
 
-  app.get("/v1/token", (c) => {
+  app.get("/v1/token", async (c) => {
     if (!cfg.tokenLaunched) throw err.tokenNotLaunched(cfg.TOKEN_SYMBOL);
-    return c.json({ symbol: cfg.TOKEN_SYMBOL, address: cfg.TOKEN_ADDRESS, chainId: cfg.CHAIN_ID, burns: "phase 2", earn: "phase 2" });
-  });
-  for (const p of ["/v1/token/burns", "/v1/token/earn", "/v1/deposits/token"]) {
-    app.all(p, () => {
-      if (!cfg.tokenLaunched) throw err.tokenNotLaunched(cfg.TOKEN_SYMBOL);
-      throw new AppError(501, "not_implemented", "Token payments, burns and Earn ship with the onchain contracts (phase 2).");
+    const b = await tsra.burns();
+    return c.json({
+      symbol: cfg.TOKEN_SYMBOL,
+      address: cfg.TOKEN_ADDRESS,
+      chainId: cfg.CHAIN_ID,
+      decimals: cfg.TOKEN_DECIMALS,
+      payments: cfg.tsraDepositsEnabled ? "live" : "price_source_not_configured",
+      priceSource: cfg.tsraPriceConfigured ? { kind: cfg.TSRA_PRICE_KIND, pool: cfg.TSRA_PRICE_POOL, quote: cfg.TSRA_PRICE_QUOTE, haircut: cfg.TSRA_PRICE_HAIRCUT, twapMinutes: cfg.TSRA_TWAP_MINUTES, minPoolUsd: cfg.TSRA_MIN_POOL_USD } : null,
+      burns: { burned: b.burned, pending: b.pending, burnAddress: b.burnAddress },
+      perks: cfg.perkTiers.length ? { tiers: cfg.perkTiers, maxDiscountPct: cfg.PERK_MAX_DISCOUNT_PCT } : null,
+      earn: "not_available",
     });
-  }
+  });
+  // The price a $TSRA deposit would be credited at right now (min(spot, TWAP) minus the haircut), or why not.
+  app.get("/v1/token/price", async (c) => {
+    if (!cfg.tokenLaunched) throw err.tokenNotLaunched(cfg.TOKEN_SYMBOL);
+    try {
+      const q = await tsra.quote();
+      return c.json({ ok: true, ...q, creditPriceUsdc: cfg.CREDIT_PRICE_USDC });
+    } catch (e) {
+      if (e instanceof AppError && e.status === 503) return c.json({ ok: false, code: e.code, message: e.message, ...(e.details || {}) });
+      throw e;
+    }
+  });
+  app.get("/v1/token/burns", async (c) => {
+    if (!cfg.tokenLaunched) throw err.tokenNotLaunched(cfg.TOKEN_SYMBOL);
+    return c.json(await tsra.burns());
+  });
+  app.all("/v1/token/earn", () => {
+    if (!cfg.tokenLaunched) throw err.tokenNotLaunched(cfg.TOKEN_SYMBOL);
+    throw new AppError(501, "not_implemented", "Earn is not available.");
+  });
+  app.post("/v1/deposits/token", async (c) => {
+    const w = await who(c);
+    if (!cfg.tokenLaunched) throw err.tokenNotLaunched(cfg.TOKEN_SYMBOL);
+    const b = parse(z.object({ txHash: z.string() }), await json(c));
+    return c.json(await deposits.claim(w.uid, w.address, b.txHash, "tsra"), 201);
+  });
 
   app.get("/v1/receipts/:id", async (c) => {
     const r = await getReceipt(db, c.req.param("id"));
@@ -161,7 +193,12 @@ export function createApp(ctx) {
     const { rows } = await db.query("SELECT id, address, settings, created_at FROM users WHERE id=$1", [w.uid]);
     const bal = await L.balanceOf(db, L.acct.user(w.uid));
     const hold = await L.balanceOf(db, L.acct.hold(w.uid));
-    return c.json({ id: String(rows[0].id), address: rows[0].address, settings: rows[0].settings, credits: fmtCredits(bal), reserved: fmtCredits(hold), admin: cfg.admins.includes(rows[0].address), via: w.via });
+    const perks = await tsra.perksFor(w.uid);
+    return c.json({
+      id: String(rows[0].id), address: rows[0].address, settings: rows[0].settings, credits: fmtCredits(bal), reserved: fmtCredits(hold),
+      admin: cfg.admins.includes(String(rows[0].address).toLowerCase()), via: w.via,
+      tsraBalance: perks.balance, tier: perks.tier, perks,
+    });
   });
   app.patch("/v1/settings", async (c) => {
     const w = await who(c);
@@ -262,7 +299,7 @@ export function createApp(ctx) {
   app.get("/v1/deposits", async (c) => c.json({ deposits: await deposits.list((await who(c)).uid) }));
   app.post("/v1/deposits", async (c) => {
     const w = await who(c);
-    const b = parse(z.object({ txHash: z.string(), asset: z.enum(["usdc", "hype", "khype", "ubtc"]).default("usdc") }), await json(c));
+    const b = parse(z.object({ txHash: z.string(), asset: z.enum(["usdc", "hype", "tsra", "khype", "ubtc"]).default("usdc") }), await json(c));
     return c.json(await deposits.claim(w.uid, w.address, b.txHash, b.asset), 201);
   });
   app.post("/v1/refunds", async (c) => {
@@ -417,6 +454,22 @@ export function createApp(ctx) {
     const b = parse(z.object({ status: z.enum(["paid", "rejected"]), payoutTx: z.string().regex(/^0x[0-9a-fA-F]{64}$/).optional(), note: z.string().max(300).optional() }), await json(c));
     if (b.status === "paid" && !b.payoutTx) throw err.badRequest("payoutTx is required when marking paid.");
     return c.json(await deposits.resolveWithdrawal(c.req.param("id"), b));
+  });
+
+  // $TSRA burns: the server holds no keys. An admin sends the pending amount from the treasury to the burn
+  // address with their wallet, then posts the transaction hash here; the server verifies it onchain.
+  app.get("/v1/admin/burns", async (c) => {
+    await admin(c);
+    return c.json(await tsra.adminBurns());
+  });
+  app.post("/v1/admin/burns/run", async (c) => {
+    await admin(c);
+    return c.json({ batch: await db.withLock(70_006, () => tsra.attribute()) });
+  });
+  app.post("/v1/admin/burns", async (c) => {
+    await admin(c);
+    const b = parse(z.object({ txHash: z.string() }), await json(c));
+    return c.json(await tsra.confirmBurn(b.txHash), 201);
   });
 
   // ---------- MCP (streamable HTTP, stateless) ----------

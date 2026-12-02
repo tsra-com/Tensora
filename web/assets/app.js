@@ -523,7 +523,7 @@ const ANSWERS = [
   [/gpu|rent|instance|ssh|jupyter/i, `Pick a GPU in the <a href="marketplace.html">Marketplace</a>. Every instance has SSH and Jupyter and is billed per second.`],
   [/agent|x402|mcp|api/i, `Agents can pay per request with x402 or connect once over MCP. Keys live in <a href="api.html">API &amp; x402</a>.`],
   [/refund|fail/i, `If a GPU does not start within 10 minutes you are not charged for it. Unused credits can be refunded from Billing.`],
-  [/token|contract|burn|tsra|\bca\b/i, `The official $${CONFIG.TICKER} contract on Elysium is <code style="word-break:break-all">${CONFIG.CONTRACT}</code>. Only trust the address shown on entertensora.com. Paying with $${CONFIG.TICKER}, burns and holder perks are rolling out. See <a href="docs.html#token">Docs → $TSRA token</a>.`]
+  [/token|contract|burn|tsra|\bca\b/i, `The official $${CONFIG.TICKER} contract on Elysium is <code style="word-break:break-all">${CONFIG.CONTRACT}</code>. Only trust the address shown on entertensora.com. Paying with $${CONFIG.TICKER}, burns and holder perks are built in; Billing and Settings show whether each is switched on. See <a href="docs.html#token">Docs → $TSRA token</a>.`]
 ];
 document.addEventListener("click", e => {
   if (e.target.closest("#supportBtn")) $("#chat").classList.toggle("open");

@@ -794,13 +794,13 @@ footer{padding:60px 0 30px}
     <div class="duo">
       <div class="wc rv" id="utility">
         <span class="eyebrow grad">Utility</span>
-        <h2 class="h2">Pay with $<span data-cfg="TICKER">TSRA</span>, <span class="grad">burned when used</span> <span class="badge-s plan" style="vertical-align:middle">Rolling out</span></h2>
-        <p>Buy credits with $<span data-cfg="TICKER">TSRA</span>, and the tokens behind credits that get used are sent to the burn address on a published schedule. Rolling out: not switched on yet.</p>
+        <h2 class="h2">Pay with $<span data-cfg="TICKER">TSRA</span>, <span class="grad">burned when used</span> <span class="badge-s next" style="vertical-align:middle">Built in</span></h2>
+        <p>Buy credits with $<span data-cfg="TICKER">TSRA</span>, priced from its onchain pool. Credits bought with $<span data-cfg="TICKER">TSRA</span> are spent first, and the tokens behind them are sent to the burn address in public transactions you can check on <a href="analytics.html" style="color:var(--g1)">Analytics</a>. Billing shows whether paying with $<span data-cfg="TICKER">TSRA</span> is switched on.</p>
       </div>
       <div class="wc rv" id="token">
         <span class="eyebrow grad">$<span data-cfg="TICKER">TSRA</span></span>
         <h2 class="h2">$<span data-cfg="TICKER">TSRA</span> <span class="grad">is live</span> <span class="badge-s live" style="vertical-align:middle">Live on Elysium</span></h2>
-        <p>The token of Tensora, on Elysium (the Hyperliquid L2). Rolling out next: pay for compute with $<span data-cfg="TICKER">TSRA</span>, burns of the tokens behind used credits, and holder perks such as free daily outputs. This is the only official address: check it character by character before you trade. <a href="https://elysium.kinetiq.xyz/explorer/address/0x40B64599c11e749c5Cef575e27267f1570b57Ffd" target="_blank" rel="noopener" style="color:var(--g1)">View on the Elysium explorer</a>.</p>
+        <p>The token of Tensora, on Elysium (the Hyperliquid L2). Built into Tensora: pay for compute with $<span data-cfg="TICKER">TSRA</span>, burns of the tokens behind used credits, and holder perks such as discounts and free daily images, each switched on by the team's published settings. This is the only official address: check it character by character before you trade. <a href="https://elysium.kinetiq.xyz/explorer/address/0x40B64599c11e749c5Cef575e27267f1570b57Ffd" target="_blank" rel="noopener" style="color:var(--g1)">View on the Elysium explorer</a>.</p>
         <div style="font-size:13px;font-weight:500;margin-top:22px">Contract address</div>
         <button class="ca" id="copyCa"><span id="caTxt"></span><svg class="ico"><use href="#i-copy"/></svg></button>
       </div>
@@ -872,7 +872,7 @@ const FAQ = [
   ["How do I pay?","Top up {N} credits with USDC or HYPE on Elysium, the Hyperliquid L2. During launch a credit costs 0.70 USDC, so everything is 30% off. Every output and rental takes its price from those credits."],
   ["What is a {N} credit?","One credit covers $1 of outputs and rentals at their listed prices. At launch a credit costs 0.70 USDC, which makes everything 30% off."],
   ["What comes with a rental?","An instance on the GPU you choose, with SSH and Jupyter. Its disk is wiped when the rental ends, so keep your data somewhere else."],
-  ["What can I do with ${T}?","${T} is live on Elysium. Rolling out next: paying for credits with ${T}, burning the tokens behind used credits, and holder perks such as free daily outputs. None of these is switched on yet, and ${T} carries no promise of value."],
+  ["What can I do with ${T}?","${T} is live on Elysium. Tensora can take ${T} for credits (priced from its onchain pool), burns the ${T} behind credits that get used, and gives holder tiers discounts and free daily images. Each is switched on by the team's settings: Billing and Settings show what is on. ${T} carries no promise of value."],
   ["Is ${T} live?","Yes. The official ${T} contract on Elysium (chain 99901) is 0x40B64599c11e749c5Cef575e27267f1570b57Ffd. This site and @entertensora on X are the only official sources for the address. We never DM first and never ask for your seed phrase."],
   ["When can I start?","Connect your wallet, top up credits, then make your first output in the Playground or rent a GPU in the Marketplace."]
 ];

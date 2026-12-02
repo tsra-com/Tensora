@@ -21,7 +21,9 @@ Every response carries `X-Request-Id`; include it when reporting a problem.
 | GET | `/v1/models` | `{ models: [{ id, name, type, unit, credits, usdc, enabled, note? }] }` — `credits` = price per unit |
 | GET | `/v1/gpus` | live Runpod catalog: `{ gpus: [{ id, name, vram, availability, creditsPerHour, usdcPerHour, creditsPerSecond }] }` |
 | GET | `/v1/stats` | analytics from real data: GPU hours, outputs by type, wallets, deposits, latest receipt roots |
-| GET | `/v1/token` | 409 `token_not_launched` until `TOKEN_ADDRESS` is set |
+| GET | `/v1/token` | symbol, address, decimals, `payments` (`live` / `price_source_not_configured`), price source, burn totals, perk tiers. 409 `token_not_launched` until `TOKEN_ADDRESS` is set |
+| GET | `/v1/token/price` | the price a $TSRA deposit would get now: `{ ok: true, priceUsd, spotUsd, twapUsd, samples, liquidityUsd, haircut, ... }` or `{ ok: false, code, message }` |
+| GET | `/v1/token/burns` | `{ pending, burned, burnAddress, onchainFromTreasury, burns: [{ txHash, amount, at, explorer }] }` |
 | GET | `/v1/deposits/info` | chain id, USDC address, treasury, credit price, min/max |
 | GET | `/v1/receipts/:id` | `{ body, leaf, root, proof, sealed }` |
 | POST | `/v1/receipts/verify` | `{ id }` or `{ body, proof, root }` → `{ valid, reason?, leaf }` |
@@ -40,7 +42,7 @@ Nonces expire after 10 minutes and work once. Smart-contract wallets are verifie
 
 | Method | Path | Body / notes |
 |---|---|---|
-| GET | `/v1/me` | `{ id, address, credits, reserved, settings, admin, via }` |
+| GET | `/v1/me` | `{ id, address, credits, reserved, settings, admin, via, tsraBalance, tier, perks }`. `perks`: `{ enabled, balance, tier, discountPct, freeImagesPerDay, freeImagesLeft }` (balance cached up to `PERK_BALANCE_CACHE_SEC`) |
 | PATCH | `/v1/settings` *session* | `{ routing?: "cheapest"|"fastest"|"secure", notifications?: { [k]: bool } }` |
 | GET | `/v1/balance` | `{ credits, reserved }` (reserved = held for running outputs) |
 | GET | `/v1/activity` | last 100 ledger transactions: `{ kind, credits (delta), meta, at }` |
@@ -62,14 +64,21 @@ Nonces expire after 10 minutes and work once. Smart-contract wallets are verifie
 
 1. Read `/v1/deposits/info` (`assets.usdc.enabled`, `assets.hype.enabled`, `treasury`, `minConfirmations`, limits in USD).
 2. Send **USDC** (ERC-20 transfer) or **HYPE** (native transfer, the gas token on Elysium) from the signed-in wallet to `treasury`.
-3. `POST /v1/deposits { txHash, asset: "usdc" | "hype" }` → 201. 409 `not_confirmed` means wait and retry.
+3. `POST /v1/deposits { txHash, asset: "usdc" | "hype" | "tsra" }` → 201 (`POST /v1/deposits/token { txHash }` is the same as `asset: "tsra"`). 409 `not_confirmed` means wait and retry.
    - USDC: a `Transfer` log of `USDC_ADDRESS` from **your** wallet to the treasury. Credits = USDC / `creditPriceUsdc`.
      Response `{ credited, asset: "usdc", usdc, receipt }`.
    - HYPE: the transaction itself must be from your wallet to the treasury with `value > 0` (transfers made inside a contract call
      are not detected). Priced at claim time with Hyperliquid `POST /info {"type":"allMids"}` → `HYPE`, minus `HYPE_PRICE_HAIRCUT`.
      The price used is stored on the deposit. Response `{ credited, asset: "hype", hype, priceUsd, usd, receipt }`.
      503 `price_unavailable` if the price cannot be fetched (nothing is credited; claim again later).
-   - Both: success, ≥ `minConfirmations`, not used before, worth between `MIN_DEPOSIT_USDC` and `MAX_DEPOSIT_USDC` USD.
+   - $TSRA: a `Transfer` log of `TOKEN_ADDRESS` from your wallet to the treasury. Priced from the pool in `TSRA_PRICE_POOL`
+     (Uniswap v4 StateView `getSlot0`/`getLiquidity` by default; univ3/univ2 supported) with the quote side in USD (HYPE via
+     Hyperliquid). Price used = min(spot, average of one-minute samples over `TSRA_TWAP_MINUTES`) × (1 − `TSRA_PRICE_HAIRCUT`).
+     503 `price_source_not_configured` (no pool set), `price_warming_up` (fewer than `TSRA_TWAP_MIN_SAMPLES` samples),
+     `price_unsafe` (in-range liquidity under `TSRA_MIN_POOL_USD`), `price_unavailable` (RPC or price feed down). Nothing is
+     credited on a 503; claim again later. Response `{ credited, asset: "tsra", tsra, priceUsd, spotUsd, twapUsd, usd, receipt }`;
+     the snapshot is stored on the deposit, its ledger entry and its receipt. Credits bought with $TSRA are recorded as lots.
+   - All: success, ≥ `minConfirmations`, not used before, worth between `MIN_DEPOSIT_USDC` and `MAX_DEPOSIT_USDC` USD.
    - `asset: "khype" | "ubtc"` → 409 `coming_soon`.
 4. `GET /v1/deposits/hype-price` → `{ mid, haircut, priceUsd, creditPriceUsdc }` (indicative; the claim fetches a fresh price).
 5. `GET /v1/deposits` history: `{ txHash, asset, amount, usd, priceUsd?, credits, explorer }`.
@@ -148,10 +157,25 @@ Example client config:
 
 `GET /v1/admin/withdrawals`, `POST /v1/admin/withdrawals/:id { status: "paid", payoutTx }` or `{ status: "rejected", note }` (rejected credits go back to the user).
 
+$TSRA burns (the server holds no keys):
+- `GET /v1/admin/burns` → public burn data plus `treasury`, `token`, `decimals`, `pendingRaw` and every batch.
+- `POST /v1/admin/burns/run` → queue spent $TSRA now instead of waiting for the hourly job.
+- `POST /v1/admin/burns { txHash }` → 201 after checking onchain: success, confirmations, a `Transfer` of `TOKEN_ADDRESS` from
+  `TREASURY_ADDRESS` to `BURN_ADDRESS`. Marks pending batches burned, oldest first, as far as the amount covers them. 400 if the
+  transfer is smaller than the oldest pending batch, 409 if the hash was already recorded.
+
 ## Webhooks
 
 `POST /v1/webhooks/fal/:FAL_WEBHOOK_SECRET` — used by fal.ai. The payload is treated only as a hint; the server re-reads the status through the authenticated API.
 
-## Token (phase 2)
+## Token
 
-`/v1/token`, `/v1/token/burns`, `/v1/token/earn`, `/v1/deposits/token` return 409 `token_not_launched` until `TOKEN_ADDRESS` is set, then 501 until the contracts ship.
+Every token endpoint returns 409 `token_not_launched` until `TOKEN_ADDRESS` is set. `/v1/token/earn` returns 501: there is no Earn.
+
+- **Burns.** Credits bought with $TSRA are spent first (FIFO across a user's lots). Spending is credits moved to revenue on the
+  user's ledger transactions, counted from their first $TSRA deposit. Every hour the $TSRA behind newly spent lot credits
+  (lot tokens × spent / lot credits, rounded down) is queued as a burn batch. Admins burn it as described above.
+- **Holder perks.** `PERK_TIERS` (JSON, empty = off) maps `balanceOf` to `discountPct` (capped at `PERK_MAX_DISCOUNT_PCT`) and
+  `freeImagesPerDay`. The discount applies to outputs (price held and charged), GPU metering and serverless jobs, and is written to
+  the receipt as `tsraDiscountPct`. A free daily image is charged 0 and marked `tsraFreeDaily`; if it fails, it is given back.
+  If the balance cannot be read, no perks apply.

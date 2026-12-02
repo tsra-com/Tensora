@@ -11,7 +11,8 @@ const toMicroPerSec = (usdPerHour, markup) => {
   return (microPerHour + 3599n) / 3600n;
 };
 
-export function gpusService({ db, cfg, runpod, log = () => {} }) {
+export function gpusService(ctx) {
+  const { db, cfg, runpod, log = () => {} } = ctx;
   let cache = { at: 0, data: null };
 
   async function catalog() {
@@ -116,7 +117,9 @@ export function gpusService({ db, cfg, runpod, log = () => {} }) {
     if (secs <= 0n) return { charged: 0n };
     // Prefer the pod's actual billed rate from Runpod when known.
     const rate = row.cost_per_hour ? toMicroPerSec(row.cost_per_hour, cfg.GPU_MARKUP) : big(row.rate_per_sec);
-    const amount = rate * secs;
+    const perks = ctx.tsra ? await ctx.tsra.perksFor(row.user_id) : null;
+    const discountPct = perks?.tier ? perks.discountPct : 0;
+    const amount = discountPct ? ctx.tsra.discounted(rate * secs, discountPct) : rate * secs;
     let out = { charged: 0n, remaining: 0n, budgetHit: false };
     await db.tx(async (q) => {
       let budgetHit = false;
@@ -126,12 +129,12 @@ export function gpusService({ db, cfg, runpod, log = () => {} }) {
         budgetHit = true;
       }
       const key = `meter:${row.id}:${new Date(row.last_metered_at).getTime()}`;
-      const r = await L.charge(q, { uid: row.user_id, amount, key, apiKeyId: row.api_key_id, meta: { instance: row.id, seconds: String(secs) } });
+      const r = await L.charge(q, { uid: row.user_id, amount, key, apiKeyId: row.api_key_id, meta: { instance: row.id, seconds: String(secs), ...(discountPct ? { discountPct } : {}) } });
       if (r.charged > 0n) {
         await createReceipt(q, {
           userId: row.user_id,
           kind: "gpu_seconds",
-          body: { instance: row.id, gpu: row.gpu_type, count: row.gpu_count, seconds: String(secs), credits: fmtCredits(r.charged), user: String(row.user_id) },
+          body: { instance: row.id, gpu: row.gpu_type, count: row.gpu_count, seconds: String(secs), credits: fmtCredits(r.charged), user: String(row.user_id), ...(discountPct ? { tsraDiscountPct: String(discountPct) } : {}) },
         });
       }
       await q.query("UPDATE instances SET last_metered_at=$2, charged_total=charged_total+$3, updated_at=now() WHERE id=$1", [

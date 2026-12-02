@@ -28,8 +28,10 @@ website (../web/*.html) ──fetch /v1──►  Hono app (src/app.js)
   GPU credits/hour = Runpod USD/hour × `GPU_MARKUP` (default 1.6 → you earn 1.12× cost). Re-check provider prices regularly.
 - **Jobs.** Poll fal outputs every 5 s, meter/sync GPUs every 60 s, seal receipts every 5 min. Each job holds a Postgres advisory
   lock, so you can run several app instances.
-- **Token.** No contract yet. With `TOKEN_ADDRESS` empty, token endpoints answer `token_not_launched`. Burns/Earn/onchain receipt roots
-  are phase 2 (smart contracts).
+- **Token.** $TSRA is live on Elysium (`0x40B64599c11e749c5Cef575e27267f1570b57Ffd`). With `TOKEN_ADDRESS` set: pay for credits
+  with $TSRA (priced from its onchain pool, min of spot and a 30-minute average, minus 5%, refused when the pool is thin), hourly
+  burn batches for the $TSRA behind spent credits (an admin sends them from the treasury; the server verifies the transaction), and
+  holder perks from `PERK_TIERS`. A price sample job runs every minute and the burn job every hour.
 
 ## Run locally
 
@@ -74,8 +76,10 @@ See `.env.example` for every variable with comments and sources. The important o
 | `FAL_KEY` | for outputs | fal.ai API key |
 | `RUNPOD_API_KEY` | for GPUs | Runpod API key |
 | `X402_FACILITATOR_URL`, `X402_PAY_TO`, `X402_ASSET` | for x402 | Facilitator and where agent payments go |
-| `TOKEN_ADDRESS` | later | Set once $TSRA launches |
-| `ADMIN_ADDRESSES` | ops | Wallets that can process refund payouts |
+| `TOKEN_ADDRESS` | for $TSRA | The $TSRA contract |
+| `TSRA_PRICE_POOL`, `TSRA_PRICE_KIND`, `TSRA_PRICE_QUOTE` | for paying with $TSRA | Pool the price is read from. Empty = token payments off |
+| `PERK_TIERS` | for perks | JSON tiers by $TSRA held. Empty = no perks |
+| `ADMIN_ADDRESSES` | ops | Wallets that can process refund payouts and confirm $TSRA burns |
 | `GPU_MARKUP`, `CREDIT_PRICE_USDC` | pricing | See money model |
 
 Missing provider keys never fake success: the matching endpoints return `503 provider_not_configured`.
@@ -115,14 +119,15 @@ When building the Docker image from the repository root, keep the `.dockerignore
 
 ## Status
 
-Works and is tested (66 tests, PGlite and real Postgres 16): SIWE auth, sessions, API keys with budgets and kill switch,
+Works and is tested (81 tests, PGlite and real Postgres 16): SIWE auth, sessions, API keys with budgets and kill switch,
 ledger invariants, USDC and HYPE deposit verification (HYPE priced from Hyperliquid allMids with a haircut), refund queue,
 fal.ai outputs (reserve/settle/refund), image uploads to fal storage, Runpod pods (create/start/stop/terminate, metering,
 empty-balance/budget/idle stop, start timeout, queued-pod cancel), Runpod Serverless endpoints (create/delete, run/runsync,
 status polling, per-job billing with receipts, budgets), x402 v2 (402 shape, verify/settle, replay protection), receipts
-with Merkle proofs, MCP over HTTP and stdio, `/v1/config`.
+with Merkle proofs, MCP over HTTP and stdio, `/v1/config`, $TSRA payments (pool pricing, TWAP and liquidity guards), FIFO burn
+batches with onchain burn verification, and holder perks (tiers, capped discounts, free daily images).
 The website pages are wired to this API (`web/assets/live.js`) and fall back to demo mode when the API is unreachable.
 
-Not done yet: token contract features (pay with $TSRA, burns, Earn), posting receipt roots onchain (`RECEIPTS_CONTRACT`),
+Not done yet: Earn (not planned), posting receipt roots onchain (`RECEIPTS_CONTRACT`),
 kHYPE/UBTC payments, automatic GPU routing, image-to-video from uploads.
 Provider calls were tested against mocks shaped from the official docs; do one real run with small amounts after adding keys.

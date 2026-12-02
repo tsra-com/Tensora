@@ -43,6 +43,17 @@ const errMsg = e => e && e.code === "provider_not_configured" ? "This provider i
   e && e.code === "token_not_launched" ? SOON : e && e.code === "insufficient_credits" ? "Not enough credits. Top up in Billing." : (e && e.message) || "Something went wrong.";
 const statusBadge = s => { const m = { completed: "live", running: "live", ready: "live", paid: "live", failed: "err", terminated: "err", rejected: "err", stopped: "plan", pending: "plan", starting: "next", queued: "next", creating: "next" }; return `<span class="badge-s ${m[s] || "next"}">${esc(s)}</span>`; };
 const credits = v => `${esc(v)} <span class="muted small">credits</span>`;
+const usdPx = v => { const n = Number(v); return !isFinite(n) ? "—" : n >= 0.01 ? n.toFixed(4) : n.toPrecision(3); };
+const fmtTok = v => { const n = Number(v); return !isFinite(n) ? esc(v) : n.toLocaleString(undefined, { maximumFractionDigits: 2 }); };
+const TX_URL = h => `${String(V.config.chain.explorer || "").replace(/\/$/, "")}/tx/${h}`;
+/* $TSRA holder tier: one line for Overview and Settings. */
+function tierHtml(me) {
+  const p = me.perks || {};
+  if (!p.enabled) return `<p class="small muted">Holder perks are not switched on yet: the operator has not published tiers.</p>`;
+  if (p.error) return `<p class="small muted">Your $${esc(T)} balance could not be read right now.</p>`;
+  if (!p.tier) return `<p>No tier yet. You hold <b>${fmtTok(p.balance || 0)}</b> $${esc(T)}.${(V.config.perks && V.config.perks.tiers[0]) ? ` The first tier starts at ${fmtTok(V.config.perks.tiers[0].min)} $${esc(T)}.` : ""}</p>`;
+  return `<p><span class="badge-s live">${esc(p.tier)}</span> You hold <b>${fmtTok(p.balance)}</b> $${esc(T)}: ${p.discountPct}% off outputs, GPU time and serverless${p.freeImagesPerDay ? `, ${p.freeImagesLeft} of ${p.freeImagesPerDay} free images left today` : ""}.</p><p class="small muted">Balance is read from the chain and cached for up to 10 minutes.</p>`;
+}
 function gate(title, sub) {
   if (V.me) return true;
   mount(appHead(title, sub) + `<div class="card center rv" style="padding:56px 20px"><div class="ic" style="margin:0 auto 16px">${svg("i-wallet")}</div><h3>Sign in with your wallet</h3><p style="max-width:440px;margin:6px auto 20px">Your wallet is your ${esc(V.config.brand)} account. Signing in costs no gas and moves no funds.</p><button class="btn btn-dark" data-connect>Connect wallet</button></div>`);
@@ -92,6 +103,7 @@ R.overview = async () => {
       <div class="stat"><div class="k">Running GPUs</div><div class="v">${running.length}</div><div class="d">${running.reduce((a, i) => a + (i.creditsPerHour || 0), 0).toFixed(2)} credits / hr</div></div>
       <div class="stat"><div class="k">Outputs</div><div class="v">${outs.outputs.length}</div><div class="d">Most recent 100</div></div>
     </div>
+    <div class="card flat rv mt"><div class="card-head"><h3>$${esc(T)} holder tier</h3><a href="settings.html" class="btn btn-line btn-sm">Details</a></div>${tierHtml(V.me)}</div>
     <div class="g2 mt">
       <div class="card flat rv"><div class="card-head"><h3>Running instances</h3><a href="instances.html" class="btn btn-line btn-sm">Manage</a></div>
         ${running.length ? running.map(i => `<div class="list-row">${V.gpuBadge(i.gpu)}<div><div>${esc(i.gpu)}</div><div class="sub">since ${when(i.runningSince)}</div></div><div class="price">${esc(i.creditsPerHour)} / hr</div></div>`).join("") : empty("i-server", "Nothing running", "Rent a GPU from the marketplace when you need one.", `<a href="marketplace.html" class="btn btn-line btn-sm">Open marketplace</a>`)}</div>
@@ -112,26 +124,30 @@ R.billing = async () => {
   const m = mount(appHead("Billing", `One credit pays for $1 of listed prices and costs ${price} USDC. Balance: <b>${esc(V.me.credits)}</b> credits.`) + `
     <div class="g2">
       <div class="card rv">
-        <h3>Buy credits</h3><p>Send USDC or HYPE on ${esc(info.chainName)} (the Hyperliquid L2) from your signed-in wallet. Credits arrive after ${info.minConfirmations} confirmations.</p>
-        <div class="seg mt" id="l-asset"><button data-as="usdc" class="on">USDC</button><button data-as="hype">HYPE</button><button data-as="khype" disabled title="Coming soon">kHYPE · soon</button><button data-as="ubtc" disabled title="Coming soon">UBTC · soon</button></div>
+        <h3>Buy credits</h3><p>Send USDC, HYPE or $${esc(T)} on ${esc(info.chainName)} (the Hyperliquid L2) from your signed-in wallet. Credits arrive after ${info.minConfirmations} confirmations.</p>
+        <div class="seg mt" id="l-asset"><button data-as="usdc" class="on">USDC</button><button data-as="hype">HYPE</button><button data-as="tsra">$${esc(T)}</button><button data-as="khype" disabled title="Coming soon">kHYPE · soon</button><button data-as="ubtc" disabled title="Coming soon">UBTC · soon</button></div>
         <div id="l-anote"></div>
         <div class="field mt"><label for="l-amt" id="l-amtl">Amount (USDC)</label><input class="inp" id="l-amt" type="number" step="0.01"><span class="hint" id="l-amth"></span></div>
-        <dl class="kv"><dt>You get</dt><dd id="l-get">—</dd><dt id="l-pxk" style="display:none">HYPE price</dt><dd id="l-pxv" style="display:none">—</dd><dt>Treasury</dt><dd class="mono small">${info.treasury ? esc(V.short(info.treasury)) : "not set"}</dd></dl>
+        <dl class="kv"><dt>You get</dt><dd id="l-get">—</dd><dt id="l-pxk" style="display:none">Price</dt><dd id="l-pxv" style="display:none">—</dd><dt>Treasury</dt><dd class="mono small">${info.treasury ? esc(V.short(info.treasury)) : "not set"}</dd></dl>
         <button class="btn btn-dark mt" id="l-send" style="width:100%">Send USDC</button>
         <p class="small muted mt" id="l-dstat"></p>
         <details class="mt"><summary class="small" style="cursor:pointer">Already sent? Claim with a transaction hash</summary>
           <div class="row mt"><input class="inp mono" id="l-txh" placeholder="0x…" style="flex:1"><button class="btn btn-line" id="l-claim">Claim</button></div></details>
       </div>
       <div class="card rv">
-        <h3>Pay with $${esc(T)}</h3><p>Planned for after $${esc(T)} launches. It is not available today.</p>
-        ${tokenLaunched() ? "" : notice(esc(SOON), false)}
+        <h3>Pay with $${esc(T)}</h3>${(() => {
+          const ta = (info.assets || {}).tsra || {};
+          if (!tokenLaunched()) return notice(esc(SOON), false);
+          if (!ta.enabled) return `<p>Choose $${esc(T)} on the left once the operator switches it on.</p>` + notice(`Paying with $${esc(T)} is not switched on: ${ta.status === "price_source_not_configured" ? "the price source is not configured" : "the treasury or chain RPC is not configured"} on this server.`, false);
+          return `<p>Credits are priced at the lower of the pool's spot price and its ${ta.twapMinutes}-minute average, minus ${(ta.haircut * 100).toFixed(0)}%. Payments pause while the pool holds less than $${V.fmt(ta.minPoolUsd, 0)}.</p><p class="small muted">Credits bought with $${esc(T)} are spent first. The $${esc(T)} behind spent credits is sent to the burn address in public transactions: see <a href="analytics.html" style="color:var(--g1)">Analytics</a>.</p>`;
+        })()}
         <h3 class="mt2">Refund unused credits</h3><p>Unused credits go back to the wallet that bought them. Requests are paid out manually by the team.</p>
         <div class="row mt"><input class="inp" id="l-rcr" type="number" min="0.0001" step="0.0001" placeholder="Credits" style="flex:1"><button class="btn btn-line" id="l-refund">Request refund</button></div>
       </div>
     </div>
     <div class="section-t"><b>Deposits</b></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>When</th><th>Transaction</th><th>Asset</th><th class="num">Amount</th><th class="num">USD</th><th class="num">Credits</th></tr></thead><tbody>
-      ${deps.deposits.length ? deps.deposits.map(d => `<tr><td>${when(d.createdAt)}</td><td class="mono">${d.explorer ? `<a href="${esc(d.explorer)}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(d.txHash))}</a>` : esc(V.short(d.txHash))}</td><td>${esc((d.asset || "usdc").toUpperCase())}</td><td class="num">${esc(d.amount ?? d.usdc)}</td><td class="num">${d.usd != null ? "$" + esc(Number(d.usd).toFixed(2)) : "—"}${d.priceUsd ? `<div class="small muted">@ $${esc(Number(d.priceUsd).toFixed(4))}</div>` : ""}</td><td class="num up">+${esc(d.credits)}</td></tr>`).join("") : `<tr><td colspan="6">${empty("i-card", "No deposits yet", "Your USDC and HYPE deposits show up here with a link to the explorer.")}</td></tr>`}
+      ${deps.deposits.length ? deps.deposits.map(d => `<tr><td>${when(d.createdAt)}</td><td class="mono">${d.explorer ? `<a href="${esc(d.explorer)}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(d.txHash))}</a>` : esc(V.short(d.txHash))}</td><td>${d.asset === "tsra" ? "$" + esc(T) : esc((d.asset || "usdc").toUpperCase())}</td><td class="num">${d.asset === "tsra" ? fmtTok(d.amount) : esc(d.amount ?? d.usdc)}</td><td class="num">${d.usd != null ? "$" + esc(Number(d.usd).toFixed(2)) : "—"}${d.priceUsd ? `<div class="small muted">@ $${esc(usdPx(d.priceUsd))}</div>` : ""}</td><td class="num up">+${esc(d.credits)}</td></tr>`).join("") : `<tr><td colspan="6">${empty("i-card", "No deposits yet", "Your deposits show up here with a link to the explorer.")}</td></tr>`}
     </tbody></table></div>
     <div class="section-t"><b>Refund requests</b></div>
     <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>When</th><th>Status</th><th class="num">Credits</th><th class="num">USDC</th><th>Payout</th></tr></thead><tbody>
@@ -139,7 +155,16 @@ R.billing = async () => {
     </tbody></table></div>`);
   const amt = $("#l-amt", m), get = $("#l-get", m), dstat = $("#l-dstat", m), sendBtn = $("#l-send", m), claimBtn = $("#l-claim", m);
   const A = info.assets || { usdc: { enabled: info.enabled }, hype: { enabled: false } };
-  let asset = "usdc", hypeUsd = null;
+  let asset = "usdc", hypeUsd = null, tsraUsd = null;
+  async function loadTsraPrice() {
+    tsraUsd = null;
+    try {
+      const q = await api("/v1/token/price", { quiet: true });
+      if (q.ok) { tsraUsd = q.priceUsd; $("#l-pxv", m).textContent = `$${usdPx(q.priceUsd)} (min of spot $${usdPx(q.spotUsd)} and ${q.twapMinutes}-min avg $${usdPx(q.twapUsd)}, − ${(q.haircut * 100).toFixed(0)}%)`; }
+      else $("#l-pxv", m).textContent = q.message || "unavailable right now";
+    } catch (e) { $("#l-pxv", m).textContent = "unavailable right now"; }
+    upd();
+  }
   async function loadHypePrice() {
     try {
       const q = await api("/v1/deposits/hype-price", { quiet: true });
@@ -150,18 +175,26 @@ R.billing = async () => {
   }
   function upd() {
     const v = parseFloat(amt.value) || 0;
-    const usd = asset === "hype" ? (hypeUsd ? v * hypeUsd : null) : v;
-    get.textContent = usd == null ? "—" : (Math.floor(usd / price * 10000) / 10000).toFixed(4) + " credits" + (asset === "hype" ? ` (≈ $${usd.toFixed(2)})` : "");
+    const px = asset === "hype" ? hypeUsd : asset === "tsra" ? tsraUsd : 1;
+    const usd = px ? v * px : null;
+    get.textContent = usd == null ? "—" : (Math.floor(usd / price * 10000) / 10000).toFixed(4) + " credits" + (asset !== "usdc" ? ` (≈ $${usd.toFixed(2)})` : "");
   }
   function setAsset(a) {
     asset = a;
     $$("#l-asset button", m).forEach(b => b.classList.toggle("on", b.dataset.as === a));
     const on = !!(A[a] && A[a].enabled);
     sendBtn.disabled = claimBtn.disabled = !on;
-    sendBtn.textContent = a === "hype" ? "Send HYPE" : "Send USDC";
-    $("#l-amtl", m).textContent = a === "hype" ? "Amount (HYPE)" : "Amount (USDC)";
-    $("#l-pxk", m).style.display = $("#l-pxv", m).style.display = a === "hype" ? "" : "none";
-    if (a === "hype") {
+    const label = a === "hype" ? "HYPE" : a === "tsra" ? "$" + T : "USDC";
+    sendBtn.textContent = "Send " + label;
+    $("#l-amtl", m).textContent = `Amount (${label})`;
+    $("#l-pxk", m).style.display = $("#l-pxv", m).style.display = a === "usdc" ? "none" : "";
+    $("#l-pxk", m).textContent = label + " price";
+    if (a === "tsra") {
+      amt.min = "1"; amt.removeAttribute("max"); amt.step = "1"; amt.value = "1000000";
+      $("#l-amth", m).textContent = `Worth between ${info.minUsdc} and ${info.maxUsdc} USD. Priced from the onchain pool when you claim.`;
+      $("#l-pxv", m).textContent = "—";
+      if (on) loadTsraPrice();
+    } else if (a === "hype") {
       amt.min = "0.01"; amt.removeAttribute("max"); amt.step = "0.01"; amt.value = "1";
       $("#l-amth", m).textContent = `Worth between ${info.minUsdc} and ${info.maxUsdc} USD. Priced with the Hyperliquid mid when you claim. Send directly from your wallet, not through a contract.`;
       if (on) loadHypePrice();
@@ -169,7 +202,7 @@ R.billing = async () => {
       amt.min = info.minUsdc; amt.max = info.maxUsdc; amt.step = "0.01"; amt.value = Math.max(info.minUsdc, 20);
       $("#l-amth", m).textContent = `Between ${info.minUsdc} and ${info.maxUsdc} USDC.`;
     }
-    $("#l-anote", m).innerHTML = on ? "" : notice(a === "hype" ? "HYPE deposits are not open on this server yet: the operator has not set the treasury address." : "USDC deposits are not open on this server yet: the operator has not set the USDC and treasury addresses.");
+    $("#l-anote", m).innerHTML = on ? "" : notice(a === "tsra" ? (A.tsra && A.tsra.status === "price_source_not_configured" ? `Paying with $${esc(T)} is not switched on: the price source is not configured on this server.` : A.tsra && A.tsra.status === "token_not_launched" ? esc(SOON) : `$${esc(T)} deposits are not open on this server yet: the operator has not set the treasury address.`) : a === "hype" ? "HYPE deposits are not open on this server yet: the operator has not set the treasury address." : "USDC deposits are not open on this server yet: the operator has not set the USDC and treasury addresses.");
     upd();
   }
   $$("#l-asset button", m).forEach(b => b.onclick = () => { if (!b.disabled) setAsset(b.dataset.as); });
@@ -181,7 +214,8 @@ R.billing = async () => {
         V.toast(`+${r.credited} credits`); await V.refreshMe(); setTimeout(() => location.reload(), 900); return;
       } catch (e) {
         if (e.code === "not_confirmed") { dstat.textContent = `Waiting for ${info.minConfirmations} confirmations… (${i + 1})`; await new Promise(r => setTimeout(r, 6000)); continue; }
-        if (e.code === "price_unavailable") { dstat.textContent = "The HYPE price is unavailable right now. Your HYPE is in the treasury; claim again in a minute with the transaction hash."; return; }
+        if (e.code === "price_unavailable") { dstat.textContent = `The ${asset === "tsra" ? "$" + T : "HYPE"} price is unavailable right now. Your tokens are in the treasury; claim again in a minute with the transaction hash.`; return; }
+        if (["price_warming_up", "price_unsafe"].includes(e.code)) { dstat.textContent = e.message + " Your $" + T + " is in the treasury; claim again later with the transaction hash."; return; }
         dstat.textContent = errMsg(e); V.toast(errMsg(e), "i-warn"); return;
       }
     }
@@ -193,13 +227,18 @@ R.billing = async () => {
     if (asset === "usdc" && !(v >= info.minUsdc && v <= info.maxUsdc)) return V.toast(`Enter between ${info.minUsdc} and ${info.maxUsdc} USDC.`, "i-warn");
     if (asset === "hype" && !(v > 0)) return V.toast("Enter an amount of HYPE.", "i-warn");
     if (asset === "hype" && hypeUsd && v * hypeUsd < info.minUsdc) return V.toast(`The minimum deposit is worth ${info.minUsdc} USD.`, "i-warn");
+    if (asset === "tsra" && !(v > 0)) return V.toast(`Enter an amount of $${T}.`, "i-warn");
+    if (asset === "tsra" && !tsraUsd) return V.toast(`The $${T} price is not available right now, so nothing was sent. Try again in a few minutes.`, "i-warn");
+    if (asset === "tsra" && v * tsraUsd < info.minUsdc) return V.toast(`The minimum deposit is worth ${info.minUsdc} USD.`, "i-warn");
     const wp = V.provider(); if (!wp) return V.toast("No browser wallet found. Open this page in your wallet app.", "i-warn");
     try {
       await V.ensureChain();
       const [from] = await wp.request({ method: "eth_requestAccounts" });
       if (from.toLowerCase() !== V.me.address.toLowerCase()) return V.toast("Switch your wallet to the signed-in account first.", "i-warn");
+      const erc20 = (token, dec) => ({ from, to: token, data: "0xa9059cbb" + info.treasury.slice(2).toLowerCase().padStart(64, "0") + toUnits(amt.value, dec).toString(16).padStart(64, "0") });
       const tx = asset === "hype"
         ? { from, to: info.treasury, value: "0x" + toUnits(amt.value, 18).toString(16) }
+        : asset === "tsra" ? erc20(A.tsra.address, A.tsra.decimals)
         : { from, to: info.asset, data: "0xa9059cbb" + info.treasury.slice(2).toLowerCase().padStart(64, "0") + toUnits(amt.value, info.decimals).toString(16).padStart(64, "0") };
       dstat.textContent = "Confirm the transfer in your wallet…";
       const txHash = await wp.request({ method: "eth_sendTransaction", params: [tx] });
@@ -276,9 +315,12 @@ R.settings = async () => {
       <div class="card rv"><h3>Default routing</h3><p>Your saved preference. Using it to pick a GPU for you automatically is coming next.</p>
         <div class="seg mt" id="l-route">${["cheapest", "fastest", "secure"].map(r => `<button data-lr="${r}" class="${(s.routing || "cheapest") === r ? "on" : ""}">${r[0].toUpperCase() + r.slice(1)}</button>`).join("")}</div></div>
     </div>
+    <div class="card rv mt"><h3>$${esc(T)} holder tier</h3>${tierHtml(V.me)}${V.config.perks ? `<div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>Tier</th><th class="num">Hold at least</th><th class="num">Discount</th><th class="num">Free images / day</th></tr></thead><tbody>${V.config.perks.tiers.map(t => `<tr><td>${esc(t.name)}</td><td class="num">${fmtTok(t.min)} $${esc(T)}</td><td class="num">${t.discountPct}%</td><td class="num">${t.freeImagesPerDay}</td></tr>`).join("")}</tbody></table></div>` : ""}</div>
+    ${V.me.admin ? `<div class="card rv mt" id="l-burns"><h3>Admin: $${esc(T)} burns</h3><p class="muted">Loading…</p></div>` : ""}
     <div class="card rv mt"><h3>Notifications</h3>${NOTI.map(([k, t, d]) => `<div class="spread" style="padding:12px 0;border-bottom:1px solid var(--border)"><div><div>${t}</div><div class="small muted">${d}</div></div><label class="switch"><input type="checkbox" data-ln="${k}" ${n[k] ? "checked" : ""}><span></span></label></div>`).join("")}</div>
     <div class="card rv mt"><h3>Your data</h3><p>Download your account data as JSON: profile, activity, API keys (without secrets), SSH keys, deposits, refunds, outputs, and instances.</p><button class="btn btn-line mt" id="l-exp">${svg("i-download")}Export JSON</button></div>`);
   $("#l-out", m).onclick = async () => { await V.signOut(); location.href = "index.html"; };
+  if (V.me.admin) adminBurns($("#l-burns", m));
   $$("#l-route button", m).forEach(b => b.addEventListener("click", async () => { try { await api("/v1/settings", { method: "PATCH", body: { routing: b.dataset.lr } }); V.toast("Routing set to " + b.dataset.lr); } catch (e) {} }));
   $$("[data-ln]", m).forEach(i => i.onchange = async () => { try { await api("/v1/settings", { method: "PATCH", body: { notifications: { [i.dataset.ln]: i.checked } } }); V.toast("Saved"); } catch (e) { i.checked = !i.checked; } });
   $("#l-exp", m).onclick = async () => {
@@ -287,6 +329,49 @@ R.settings = async () => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "tensora-account.json"; a.click();
   };
 };
+
+/* Admin: the server holds no keys. The admin sends the pending $TSRA from the treasury wallet to the burn
+   address with their own wallet; the server then verifies that transaction onchain. */
+async function adminBurns(box) {
+  let a;
+  try { a = await api("/v1/admin/burns", { quiet: true }); } catch (e) { box.innerHTML = `<h3>Admin: $${esc(T)} burns</h3>` + notice(esc(errMsg(e))); return; }
+  const pending = BigInt(a.pendingRaw || "0");
+  box.innerHTML = `<h3>Admin: $${esc(T)} burns</h3>
+    <p>Credits bought with $${esc(T)} are spent first; every hour the $${esc(T)} behind spent credits is queued here. Burned so far: <b>${fmtTok(a.burned)}</b> $${esc(T)}.</p>
+    <dl class="kv"><dt>Pending</dt><dd><b>${fmtTok(a.pending)}</b> $${esc(T)} in ${a.pendingBatches} batch${a.pendingBatches === 1 ? "" : "es"}</dd><dt>Send from</dt><dd class="mono small">${a.treasury ? esc(a.treasury) : "treasury not set"}</dd><dt>Send to</dt><dd class="mono small">${esc(a.burnAddress)}</dd></dl>
+    <div class="row mt"><button class="btn btn-dark" id="l-bnow" ${pending > 0n && a.treasury && a.token ? "" : "disabled"}>${svg("i-spark")}Burn now</button><button class="btn btn-line" id="l-brun">Queue spent $${esc(T)} now</button></div>
+    <p class="small muted mt" id="l-bst">Connect the treasury wallet. "Burn now" asks it to send exactly the pending amount to the burn address, then submits the transaction hash for verification.</p>
+    <details class="mt"><summary class="small" style="cursor:pointer">Burned from another app? Submit the transaction hash</summary><div class="row mt"><input class="inp mono" id="l-bh" placeholder="0x…" style="flex:1"><button class="btn btn-line" id="l-bsub">Verify burn</button></div></details>
+    <div class="tbl-wrap mt"><table class="tbl"><thead><tr><th>Batch</th><th>Status</th><th class="num">$${esc(T)}</th><th class="num">Credits</th><th>Created</th><th>Burn tx</th></tr></thead><tbody>
+      ${a.batches.length ? a.batches.map(b => `<tr><td>#${esc(b.id)}</td><td>${statusBadge(b.status)}</td><td class="num">${fmtTok(b.tsra)}</td><td class="num">${esc(b.credits)}</td><td>${when(b.createdAt)}</td><td class="mono small">${b.burnTx ? `<a href="${esc(TX_URL(b.burnTx))}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(b.burnTx))}</a>` : "—"}</td></tr>`).join("") : `<tr><td colspan="6">${empty("i-list", "No batches yet", "Batches appear after credits bought with $" + esc(T) + " are spent.")}</td></tr>`}
+    </tbody></table></div>`;
+  const st = $("#l-bst", box);
+  const submit = async (txHash) => {
+    for (let i = 0; i < 40; i++) {
+      try { const r = await api("/v1/admin/burns", { method: "POST", body: { txHash }, quiet: true, timeout: 30000 }); V.toast(`Burn verified: ${r.burned} $${T}`); return adminBurns(box); }
+      catch (e) {
+        if (e.code === "not_confirmed" || e.status === 404) { st.textContent = `Waiting for confirmations… (${i + 1})`; await new Promise(r => setTimeout(r, 6000)); continue; }
+        st.textContent = errMsg(e); return;
+      }
+    }
+    st.textContent = "Still not confirmed. Submit the transaction hash again later.";
+  };
+  $("#l-brun", box).onclick = async () => { try { const r = await api("/v1/admin/burns/run", { method: "POST" }); V.toast(r.batch ? "New batch queued" : "Nothing new to queue"); adminBurns(box); } catch (e) {} };
+  $("#l-bsub", box).onclick = () => { const h = $("#l-bh", box).value.trim(); if (!/^0x[0-9a-fA-F]{64}$/.test(h)) return V.toast("Paste a valid transaction hash.", "i-warn"); submit(h); };
+  $("#l-bnow", box).onclick = async () => {
+    const wp = V.provider(); if (!wp) return V.toast("No browser wallet found.", "i-warn");
+    try {
+      await V.ensureChain();
+      const [from] = await wp.request({ method: "eth_requestAccounts" });
+      if (from.toLowerCase() !== a.treasury.toLowerCase()) { st.textContent = `Switch your wallet to the treasury (${V.short(a.treasury)}) to send the burn.`; return; }
+      const data = "0xa9059cbb" + a.burnAddress.slice(2).toLowerCase().padStart(64, "0") + pending.toString(16).padStart(64, "0");
+      st.textContent = `Confirm sending ${a.pending} $${T} to the burn address in your wallet…`;
+      const txHash = await wp.request({ method: "eth_sendTransaction", params: [{ from, to: a.token, data }] });
+      st.textContent = "Sent. Verifying onchain…";
+      await submit(txHash);
+    } catch (e) { st.textContent = e && e.code === 4001 ? "Rejected in the wallet." : errMsg(e); }
+  };
+}
 
 /* ---------- instances ---------- */
 R.instances = async () => {
@@ -566,6 +651,7 @@ R.serverless = async () => {
 R.analytics = async () => {
   const s = await api("/v1/stats");
   const totalOut = Object.values(s.outputsByType).reduce((a, b) => a + b, 0);
+  const B = s.token && s.token.burns;
   const m = mount(pubHead("Analytics", `${esc(s.brand)} <span class="grad">in numbers</span>`, "Live figures from the Tensora server: GPU hours from receipts, outputs, wallets, and deposits.") + `
     <div class="g3 rv">
       <div class="stat"><div class="k">GPU hours rented</div><div class="v">${V.fmt(s.gpuHoursRented, 2)}</div><div class="d">${s.gpusRunningNow} GPU${s.gpusRunningNow === 1 ? "" : "s"} running now</div></div>
@@ -573,8 +659,12 @@ R.analytics = async () => {
       <div class="stat"><div class="k">Outputs made</div><div class="v">${V.fmt(totalOut, 0)}</div><div class="d">Images, video, voice, and 3D</div></div>
       <div class="stat"><div class="k">Wallets</div><div class="v">${V.fmt(s.wallets, 0)}</div><div class="d">Signed in at least once</div></div>
       <div class="stat"><div class="k">Deposits</div><div class="v">${V.fmt(s.deposits.count, 0)}</div><div class="d">${esc(s.deposits.credits)} credits bought</div></div>
-      <div class="stat"><div class="k">$${esc(T)} burned</div><div class="v" style="font-size:18px">${tokenLaunched() ? "Rolling out" : "Not launched"}</div><div class="d">${tokenLaunched() ? "Burns start with paying in $" + esc(T) : esc(SOON)}</div></div>
+      <div class="stat"><div class="k">$${esc(T)} burned</div>${B ? `<div class="v">${fmtTok(B.burned)}</div><div class="d">${fmtTok(B.pending)} queued for the next burn${B.onchainFromTreasury ? ` · ${fmtTok(B.onchainFromTreasury.burned)} sent treasury → burn onchain` : ""}</div>` : `<div class="v" style="font-size:18px">${tokenLaunched() ? "—" : "Not launched"}</div><div class="d">${tokenLaunched() ? "Not reported by this server" : esc(SOON)}</div>`}</div>
     </div>
+    ${B ? `<div class="section-t"><b>$${esc(T)} burns</b><span>Sent from the treasury to ${esc(V.short(B.burnAddress))}</span></div>
+    <div class="tbl-wrap rv"><table class="tbl"><thead><tr><th>When</th><th class="num">$${esc(T)}</th><th>Transaction</th></tr></thead><tbody>
+      ${B.burns.length ? B.burns.map(b => `<tr><td>${when(b.at)}</td><td class="num">${fmtTok(b.amount)}</td><td class="mono small"><a href="${esc(b.explorer)}" target="_blank" rel="noopener" style="color:var(--g1)">${esc(V.short(b.txHash))}</a></td></tr>`).join("") : `<tr><td colspan="3">${empty("i-spark", "No burns yet", s.token.payments === "live" ? "Burns start once credits bought with $" + esc(T) + " are spent." : "Burns start once paying with $" + esc(T) + " is switched on.")}</td></tr>`}
+    </tbody></table></div>` : ""}
     <div class="g2 mt">
       <div class="card rv"><h3>Receipts per hour</h3><div id="l-ch"></div></div>
       <div class="card rv"><h3>Outputs by type</h3><div id="l-ob" class="mt"></div></div>

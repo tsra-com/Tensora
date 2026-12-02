@@ -93,7 +93,7 @@
               <tr><td>USDC on Elysium</td><td>Send USDC to the treasury from your signed-in wallet. The server reads the transfer onchain and adds credits after the confirmations.</td><td>Live</td></tr>
               <tr><td>HYPE on Elysium</td><td>Send HYPE (the network's gas token) to the treasury. It is priced with the Hyperliquid mid price minus a 2% haircut at the moment you claim, and that price is saved with the deposit.</td><td>Live</td></tr>
               <tr><td>kHYPE, UBTC</td><td>Not accepted yet. They will be added once their onchain pricing is verified.</td><td>Next</td></tr>
-              <tr><td>$TSRA</td><td>Paying for credits with $TSRA, with the tokens behind used credits burned on a published schedule.</td><td>Rolling out</td></tr>
+              <tr><td>$TSRA on Elysium</td><td>Send $TSRA to the treasury. It is priced from its onchain DEX pool at the lower of the spot price and the 30-minute average, minus 5%, and that price is saved with the deposit. Payments pause while the pool is thin or the price feed is warming up. See <a href="#token">$TSRA token</a>.</td><td>Built; on when the operator sets the price source</td></tr>
             </tbody>
           </table>
           <ul>
@@ -230,13 +230,26 @@
         <section class="doc-sec" id="token">
           <h2>$TSRA token</h2>
           <p>$TSRA is <strong>live on Elysium</strong> (chain 99901). The official contract is <code class="i" style="word-break:break-all">0x40B64599c11e749c5Cef575e27267f1570b57Ffd</code>. This page, entertensora.com and @entertensora on X are the only official sources for the address. <a href="https://elysium.kinetiq.xyz/explorer/address/0x40B64599c11e749c5Cef575e27267f1570b57Ffd" target="_blank" rel="noopener">View it on the Elysium explorer</a>.</p>
-          <p>Rolling out next, and not switched on yet:</p>
+          <p>Three uses are built into the Tensora server. Each one is switched on by the operator's configuration, and <a href="billing.html">Billing</a>, <a href="settings.html">Settings</a> and <a href="analytics.html">Analytics</a> show whether it is on for this server.</p>
+          <h3>Pay with $TSRA</h3>
           <ul>
-            <li><strong>Pay with $TSRA</strong>, with the tokens behind used credits burned on a schedule.</li>
-            <li><strong>Holder perks</strong>: discounts or free daily outputs in the Playground.</li>
-            <li><strong>Free daily outputs</strong> in the Playground for holders.</li>
+            <li>Send $TSRA from your signed-in wallet to the treasury and claim it, like USDC. The transfer is checked onchain: right token, from your wallet, to the treasury, confirmed, never credited twice.</li>
+            <li>$TSRA has no price oracle, so the server reads its Uniswap v4 pool on Elysium (native HYPE / $TSRA) once a minute and prices HYPE with the Hyperliquid mid. You are credited at <strong>the lower of the spot price and the 30-minute average, minus 5%</strong>. The spot price, the average and the haircut are saved on the deposit and its receipt.</li>
+            <li>Deposits are refused, and nothing is credited, while the pool holds less than $5,000 of liquidity or before 30 minutes of price samples exist. Your tokens stay in the treasury; claim again later with the transaction hash.</li>
           </ul>
-          <p>Details such as amounts and schedules will be published in these docs and the <a href="changelog.html">changelog</a> before anything goes live.</p>
+          <h3>Burns</h3>
+          <ul>
+            <li>Credits bought with $TSRA are spent first. Every hour the server works out how much $TSRA stands behind the credits that were spent and queues it for burning.</li>
+            <li>The server holds no keys. A team member sends the queued amount from the treasury to <code class="i" style="word-break:break-all">0x000000000000000000000000000000000000dEaD</code>, and the server checks that transaction onchain before marking it burned.</li>
+            <li>Every burn is listed on <a href="analytics.html">Analytics</a> and at <code class="i">GET /v1/token/burns</code>, with a link to the explorer. The total sent from the treasury to the burn address is also read directly from the chain.</li>
+          </ul>
+          <h3>Holder perks</h3>
+          <ul>
+            <li>Holding $TSRA in your signed-in wallet can unlock a tier: a discount on outputs, GPU time and serverless (never more than 25%), and free image outputs each UTC day.</li>
+            <li>Your balance is read from the chain and cached for up to 10 minutes. Your tier is shown on Overview and Settings, and discounts are noted on your receipts.</li>
+            <li>The tiers and thresholds are set by the team and listed in Settings. Until they are published, no perks apply.</li>
+          </ul>
+          <div class="callout warn"><svg class="ico"><use href="#i-warn"/></svg><div>$TSRA is a utility token. Burns and perks do not promise any price or return. Not financial advice.</div></div>
         </section>
 
         <section class="doc-sec" id="receipts">
@@ -271,7 +284,7 @@
           <h3>Can I get my credits back?</h3><p>Yes. Request a refund of unused credits in Billing. The team reviews it and pays it out in USDC.</p>
           <h3>Which GPUs are available?</h3><p>Whatever the GPU provider has available right now, with live rates in the <a href="marketplace.html">Marketplace</a>.</p>
           <h3>Is there a minimum rental?</h3><p>No term, but your balance must cover about 10 minutes to start an instance. Billing is per second.</p>
-          <h3>Is $TSRA live?</h3><p>Yes, on Elysium. See <a href="#token">$TSRA token</a> for the official address.</p>
+          <h3>Is $TSRA live?</h3><p>Yes, on Elysium. See <a href="#token">$TSRA token</a> for the official address and how paying, burns and holder perks work.</p>
         </section>
 
         <section class="doc-sec" id="glossary">

@@ -19,7 +19,7 @@ window.TENSORA_POSTS = [
 <h2>What works today</h2>
 <ul><li>Sign in with your wallet, and top up with USDC or HYPE on Elysium.</li><li>Outputs, GPU rental and Serverless, each turned on as soon as its provider key is connected on the server.</li><li>A receipt for every charge and deposit, sealed every hour into a Merkle root you can verify.</li><li>A REST API, an MCP server and x402 pay-per-request.</li></ul>
 <h2>What is not live yet</h2>
-<ul><li>$TSRA is live on Elysium; paying with it, burns and holder perks are rolling out.</li><li>kHYPE and UBTC payments, and posting receipt roots onchain, are next on the <a href="roadmap.html">roadmap</a>.</li></ul>
+<ul><li>$TSRA is live on Elysium; paying with it, burns and holder perks are built in and switch on with the team's settings (see the <a href="changelog.html">changelog</a>).</li><li>kHYPE and UBTC payments, and posting receipt roots onchain, are next on the <a href="roadmap.html">roadmap</a>.</li></ul>
 <p>Connect a wallet, top up a few credits, and try it. We would love to hear what you build.</p>`
 },
 {

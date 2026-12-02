@@ -68,6 +68,9 @@
       ["Wallet sign-in", "Sign in with your wallet (Sign-In With Ethereum). No email, no password, no gas.", "Dec 1, 2026", "docs.html#get-started", "Get started"],
       ["Credits and USDC deposits", "Send USDC on Elysium, the Hyperliquid L2. The server checks the transfer onchain and adds credits at 0.70 USDC each.", "Dec 1, 2026", "billing.html", "Open Billing", "Needs the operator's treasury address"],
       ["Pay with HYPE", "Send HYPE on Elysium. It is priced with the Hyperliquid mid price minus a 2% haircut when you claim it.", "Dec 2, 2026", "billing.html", "Open Billing", "Needs the operator's treasury address"],
+      [`Pay with $${T}`, `Send $${T} on Elysium. Priced from its onchain pool at the lower of spot and the 30-minute average, minus 5%.`, "Dec 2, 2026", "billing.html", "Open Billing", "Needs the operator's price pool setting"],
+      [`$${T} burns`, `The $${T} behind spent credits is sent from the treasury to the burn address and verified onchain. Every burn is listed with an explorer link.`, "Dec 2, 2026", "analytics.html", "See burns", `Starts once paying with $${T} is on`],
+      [`$${T} holder perks`, "Tiers by tokens held: a discount on outputs, GPU time and serverless (up to 25%) and free daily images.", "Dec 2, 2026", "settings.html", "See your tier", "Needs the team to publish tiers"],
       ["Refund requests", "Ask for unused credits back. Requests are reviewed and paid out by the team.", "Dec 1, 2026", "billing.html", "Open Billing"],
       ["Outputs per request", "Images, video, voice and 3D from ready models. Credits are held first and charged only when the output is ready.", "Dec 1, 2026", "playground.html", "Open Playground", "Needs the model provider key"],
       ["3D from your own image", "Upload a PNG, JPEG or WebP and turn it into a textured GLB asset.", "Dec 2, 2026", "3d.html", "Open 3D", "Needs the model provider key"],
@@ -87,7 +90,6 @@
       ["Smarter support", "Answers in the chat that can see your own balance, instances and receipts once you sign in."]
     ],
     plan: [
-      [`$${T} utility`, `Pay with $${T}, burns of the tokens behind used credits, and holder perks such as free daily outputs. The token is live on Elysium; these features are rolling out.`],
       ["Persistent volumes", "Network storage that survives between rentals, billed per GB-month."],
       ["Spot GPUs", "Interruptible instances at a deeper discount for jobs that can checkpoint and resume."],
       ["Team wallets", "Share one balance across several wallets with roles and per-member caps."],
