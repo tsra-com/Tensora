@@ -271,19 +271,42 @@ async function api(path, { method = "GET", body, timeout = 20000, quiet = false,
   return data;
 }
 let live = false, config = null, me = null;
+// On a real site (http/https) the backend serves these pages, so wait for it instead of flashing demo data.
+// Hide data views while checking; retry the health check because phones on mobile data can be slow.
+const servedOnline = /^https?:$/.test(location.protocol);
+if (servedOnline) {
+  document.documentElement.classList.add("checking");
+  setTimeout(() => document.documentElement.classList.remove("checking"), 25000); // never hide forever
+}
 const ready = (async () => {
-  if (!/^https?:$/.test(location.protocol)) return false;
+  if (!servedOnline) return false;
   try {
-    const h = await api("/healthz", { timeout: 3000, quiet: true });
-    if (!h || !h.ok) return false;
+    let h = null;
+    for (const t of [6000, 9000, 12000]) {
+      try { h = await api("/healthz", { timeout: t, quiet: true }); break; } catch (e) { h = null; }
+    }
+    if (!h || !h.ok) { offlineNotice(); return false; }
     config = await api("/v1/config", { quiet: true });
     live = true;
     document.documentElement.classList.add("is-live");
     try { me = await api("/v1/me", { quiet: true }); } catch (e) { me = null; }
     applyMe();
     return true;
-  } catch (e) { return false; }
+  } catch (e) { offlineNotice(); return false; }
 })();
+ready.finally(() => document.documentElement.classList.remove("checking"));
+function offlineNotice() {
+  // The live server did not answer: say so instead of silently showing demo numbers.
+  const show = () => {
+    if (document.getElementById("offlineBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "offlineBar"; bar.className = "demo-bar";
+    bar.style.cssText = "position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:150;max-width:min(680px,calc(100% - 24px))";
+    bar.innerHTML = `${svg("i-warn")}<span>Can't reach the Tensora server right now. Numbers below are a demo, not your account.</span><button class="btn btn-line btn-sm" onclick="location.reload()">Retry</button>`;
+    document.body.appendChild(bar);
+  };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", show) : show();
+}
 function applyMe() {
   if (!live) return;
   wallet = me ? me.address : null;

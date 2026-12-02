@@ -197,3 +197,7 @@ code.i{font-family:var(--mono);font-size:.88em;padding:2px 6px;border-radius:5px
 /* ---------- perbaikan bersama ---------- */
 .g2>*,.g3>*,.g4>*,.app-main{min-width:0}
 .side .bal .btn{color:#00140f}
+
+/* ---------- while checking the live server: hide data views, show a loader ---------- */
+html.checking .page{visibility:hidden}
+html.checking body::after{content:"";position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(140,255,215,.18);border-top-color:var(--g1);animation:spin .8s linear infinite;z-index:120}
