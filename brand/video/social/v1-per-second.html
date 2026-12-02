@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.meter{width:820px;padding:46px 54px;text-align:left}
+.meter .top{display:flex;justify-content:space-between;align-items:center}
+.live{display:inline-flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.16em;color:#00c99a}
+.live i{width:14px;height:14px;border-radius:50%;background:#00c99a;box-shadow:0 0 0 6px rgba(0,201,154,.18)}
+.gpu{font-size:34px;font-weight:600}
+.clock{font-family:'Geist Mono',monospace;font-size:150px;font-weight:500;letter-spacing:-.02em;margin:26px 0 8px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:22px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00c99a,#2fd4ff,#a6f04a)}
+.stopped .live{color:#ffcf4a}.stopped .live i{background:#ffcf4a;box-shadow:0 0 0 6px rgba(255,207,74,.18)}
+</style></head><body>
+<div class="layer" id="s1"><div class="kicker" id="k1">GPU rental</div>
+  <div class="card meter" id="meter" style="margin-top:34px"><div class="top"><span class="gpu">H100 SXM · 80 GB</span><span class="live"><i></i><span id="st">RUNNING</span></span></div>
+  <div class="clock" id="clock">00:00:00</div><div class="muted" style="font-size:28px">Billed for every second it runs.</div><div class="bar"><i id="bar"></i></div></div></div>
+<div class="layer" id="s2"><div class="h1">Stop paying<br>for <span class="grad">idle hours.</span></div><div class="h3 muted" style="margin-top:30px;font-weight:500">Pay for the seconds your GPU ran.</div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 8;
+setupBg(11);
+document.getElementById("endwrap").outerHTML = endCardHTML("GPUs billed by the second", "LAUNCHING SOON · ENTERTENSORA.COM");
+function render(t) {
+  drawBg(t, { tide: .55 + .35 * seg(t, 0, 3) });
+  if (env($("s1"), t, 0, 3.9)) {
+    // timer runs fast: 00:12:07 after 3 s, then stops
+    const run = eio(seg(t, .5, 3.0)), secs = Math.floor(run * 727);
+    const h = String(Math.floor(secs / 3600)).padStart(2, "0"), m = String(Math.floor(secs % 3600 / 60)).padStart(2, "0"), s = String(secs % 60).padStart(2, "0");
+    $("clock").textContent = `${h}:${m}:${s}`;
+    $("bar").style.width = (run * 20.2) + "%";
+    const stopped = t > 3.05; $("meter").classList.toggle("stopped", stopped); $("st").textContent = stopped ? "STOPPED" : "RUNNING";
+  }
+  env($("s2"), t, 3.9, 6.0);
+  endCard(t, 5.9, 8);
+  document.body.style.opacity = 1 - seg(t, 7.75, 8);
+}
+render(0);
+</script></body></html>

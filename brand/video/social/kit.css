@@ -1,0 +1,23 @@
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1080px;overflow:hidden;background:#000;font-family:Geist,sans-serif;color:#eef8f4}
+#bg{position:absolute;inset:0}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;padding:0 80px}
+.grad{background:linear-gradient(90deg,#2fd4ff,#00c99a 35%,#a6f04a 68%,#ffcf4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.h1{font-size:96px;font-weight:700;letter-spacing:-.04em;line-height:1.02}
+.h2{font-size:66px;font-weight:650;letter-spacing:-.03em;line-height:1.08}
+.h3{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.mono{font-family:'Geist Mono',monospace}
+.kicker{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.24em;text-transform:uppercase;color:#7fd9bd}
+.muted{color:#93a8a2}
+.card{background:rgba(3,20,17,.82);border:1px solid rgba(140,255,215,.16);border-radius:28px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9)}
+.pill{display:inline-flex;align-items:center;gap:10px;font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.14em;padding:12px 22px;border-radius:999px;border:1px solid rgba(140,255,215,.25);background:rgba(0,0,0,.45);color:#b9d6cd;text-transform:uppercase}
+.pill b{color:#00c99a;font-weight:500}
+.cube{width:100%;height:100%;overflow:visible}
+.endcube{width:240px;height:240px;filter:drop-shadow(0 30px 80px rgba(0,201,154,.5))}
+.word{font-size:118px;font-weight:600;letter-spacing:.08em;margin-top:26px}
+.word span{display:inline-block}
+.tag{font-family:'Geist Mono',monospace;font-size:24px;letter-spacing:.26em;color:#93a8a2;margin-top:18px;text-transform:uppercase}
+.url{font-family:'Geist Mono',monospace;font-size:28px;letter-spacing:.18em;margin-top:34px;padding:14px 26px;border-radius:999px;border:1px solid rgba(0,201,154,.4);background:rgba(0,201,154,.08);color:#00c99a}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.6));pointer-events:none}
+#grain{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#flash{position:absolute;inset:0;background:#e9fff8;opacity:0;pointer-events:none}

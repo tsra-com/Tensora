@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.term{width:900px;text-align:left;padding:30px 36px;font-family:'Geist Mono',monospace;font-size:26px;line-height:1.85;margin-top:30px}
+.term .hd{font-size:18px;letter-spacing:.22em;color:#5d7a72;margin-bottom:10px;display:flex;justify-content:space-between}
+.ln{white-space:pre;min-height:48px}
+.d{color:#5d7a72}.y{color:#ffcf4a}.g{color:#00c99a}.c{color:#7fe6ff}
+.badge{font-size:20px;padding:2px 10px;border-radius:999px;margin-right:8px}
+.b402{background:rgba(255,207,74,.15);color:#ffcf4a}.b200{background:rgba(0,201,154,.18);color:#00c99a}
+.budget{width:900px;margin-top:22px;padding:26px 32px;text-align:left;display:flex;gap:30px;align-items:center}
+.budget .lbl{font-family:'Geist Mono',monospace;font-size:18px;letter-spacing:.2em;color:#7fa69b}
+.budget .bar{height:12px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+.budget .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00c99a,#a6f04a,#ffcf4a)}
+.sw{width:96px;height:52px;border-radius:999px;background:#00c99a;position:relative;flex:none;transition:none}
+.sw i{position:absolute;top:6px;left:50px;width:40px;height:40px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(255,255,255,.15)} .sw.off i{left:6px}
+</style></head><body>
+<div class="layer" id="s0"><div class="h1">Your agent<br>needs a <span class="grad">GPU.</span></div></div>
+<div class="layer" id="s1">
+  <div class="h3">Let it rent one. <span class="grad">On a budget.</span></div>
+  <div class="card term"><div class="hd"><span>AGENT.LOG</span><span>x402 · MCP</span></div>
+    <div class="ln" id="l0"></div><div class="ln" id="l1"></div><div class="ln" id="l2"></div><div class="ln" id="l3"></div><div class="ln" id="l4"></div><div class="ln" id="l5"></div></div>
+  <div class="card budget"><div style="flex:1"><div class="lbl">DAILY BUDGET</div><div style="font-size:34px;font-weight:600;margin-top:6px"><span id="spent">0.00</span> <span class="muted" style="font-size:24px;font-weight:500">of 20 credits</span></div><div class="bar"><i id="bbar"></i></div></div>
+  <div style="text-align:center"><div class="lbl" id="swl">AGENT ON</div><div class="sw" id="sw" style="margin-top:10px"><i></i></div></div></div>
+</div>
+<div class="layer" id="s2"><div class="h2">Budgets. Kill switch.<br><span class="grad">Pay per request.</span></div><div style="display:flex;gap:16px;margin-top:40px"><span class="pill"><b>x402</b> payments</span><span class="pill"><b>MCP</b> tools</span></div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 15;
+setupBg(37);
+document.getElementById("endwrap").outerHTML = endCardHTML("GPUs and models for agents", "LAUNCHING SOON · ENTERTENSORA.COM");
+const L = [
+  ['<span class="d">→</span> <span class="c">list_gpus</span> vram&gt;=24', 2.9],
+  ['<span class="d">←</span> RTX 4090 · 24 GB · lowest price', 3.6],
+  ['<span class="d">→</span> <span class="c">rent_gpu</span> gpu=rtx-4090', 4.4],
+  ['<span class="d">←</span> <span class="badge b402">402</span>Payment required', 5.1],
+  ['<span class="d">→</span> retry + signed USDC authorization', 5.9],
+  ['<span class="d">←</span> <span class="badge b200">200</span>Instance running', 6.7],
+];
+function render(t) {
+  drawBg(t, { tide: .6, bandPeriod: 6 });
+  env($("s0"), t, 0, 2.3);
+  if (env($("s1"), t, 2.3, 10.8, { rise: 24 })) {
+    L.forEach(([html, at], i) => { const el = $("l" + i), k = eo(seg(t, at, at + .35)); el.innerHTML = t >= at ? html : ""; el.style.opacity = k; el.style.transform = `translateX(${(1 - k) * -20}px)`; });
+    const sp = 20 * eio(seg(t, 6.9, 9.3)) * .96; $("spent").textContent = sp.toFixed(2); $("bbar").style.width = (sp / 20 * 100) + "%";
+    const off = t > 9.5; $("sw").classList.toggle("off", off); $("swl").textContent = off ? "AGENT STOPPED" : "AGENT ON"; $("swl").style.color = off ? "#ffcf4a" : "";
+  }
+  env($("s2"), t, 10.7, 12.9);
+  endCard(t, 12.8, 15);
+  document.body.style.opacity = 1 - seg(t, 14.75, 15);
+}
+render(0);
+</script></body></html>

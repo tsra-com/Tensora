@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.big{font-size:104px;font-weight:750;letter-spacing:-.045em;line-height:1.0}
+.words span{display:inline-block;margin:0 .12em}
+.strike{position:relative;color:#5d7a72}
+.strike::after{content:"";position:absolute;left:-4px;right:-4px;top:54%;height:6px;border-radius:6px;background:#ff6b6b;transform-origin:left;transform:scaleX(var(--k,0))}
+.list{display:flex;flex-direction:column;gap:18px;margin-top:10px}
+.row{display:flex;align-items:baseline;gap:22px;font-size:64px;font-weight:650;letter-spacing:-.03em;text-align:left}
+.row .n{font-family:'Geist Mono',monospace;font-size:22px;letter-spacing:.2em;color:#00c99a;width:60px}
+.row em{font-style:normal;color:#93a8a2;font-weight:500}
+.lines{position:absolute;inset:0}
+</style></head><body>
+<div class="layer" id="s1"><div class="big words"><span>The</span><span>GPU</span><span>rush</span><span>is</span><span class="grad">real.</span></div></div>
+<div class="layer" id="s2"><div class="h2">But compute is locked behind</div>
+  <div class="h2" style="margin-top:22px"><span class="strike" id="x0">accounts</span>, <span class="strike" id="x1">contracts</span></div>
+  <div class="h2" style="margin-top:12px">and <span class="strike" id="x2">monthly bills.</span></div></div>
+<div class="layer" id="s3"><div class="h2">We think it should work</div><div class="big" style="margin-top:20px">like a <span class="grad">wallet.</span></div></div>
+<div class="layer" id="s4"><div class="list">
+  <div class="row"><span class="n">01</span><span>Any GPU. <em>By the second.</em></span></div>
+  <div class="row"><span class="n">02</span><span>Any model. <em>By the output.</em></span></div>
+  <div class="row"><span class="n">03</span><span>Any agent. <em>By the request.</em></span></div></div></div>
+<div class="layer" id="s5"><div class="h2">One balance. Topped up with</div><div class="big" style="margin-top:18px"><span class="grad">USDC</span> or <span class="grad">HYPE.</span></div>
+  <div style="display:flex;gap:16px;margin-top:40px"><span class="pill">Built on <b>Elysium</b></span><span class="pill">Settled on <b>Hyperliquid</b></span></div></div>
+<div id="endwrap"></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 30;
+setupBg(71);
+document.getElementById("endwrap").outerHTML = endCardHTML("The onchain GPU cloud", "COMING SOON · ENTERTENSORA.COM");
+function render(t) {
+  drawBg(t, { tide: .35 + .5 * seg(t, 0, 22), bandPeriod: 9 });
+  if (env($("s1"), t, .2, 4.6)) stagger($("s1").querySelectorAll(".words span"), t, .4, .28, .5, 40);
+  if (env($("s2"), t, 4.5, 10.6)) ["x0", "x1", "x2"].forEach((id, i) => $(id).style.setProperty("--k", eio(seg(t, 7.0 + i * .7, 7.5 + i * .7))));
+  env($("s3"), t, 10.5, 14.4);
+  if (env($("s4"), t, 14.3, 20.4)) stagger($("s4").querySelectorAll(".row"), t, 14.7, 1.3, .6, 40);
+  env($("s5"), t, 20.3, 24.8);
+  $("flash").style.opacity = Math.max(0, .6 - Math.abs(t - 24.75) * 3);
+  endCard(t, 24.7, 30);
+  document.body.style.opacity = Math.min(seg(t, 0, .4) * 1 + .0001, 1) * (1 - seg(t, 29.6, 30));
+}
+render(0);
+</script></body></html>
