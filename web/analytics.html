@@ -174,7 +174,7 @@ function render(key) {
 
   const top = ["RTX 4090", "H100 SXM", "RTX 5090", "L40S", "A100 SXM", "RTX 3090", "H200 SXM", "B200"].map(n => GPUS.find(g => g[0] === n));
   const shares = [.24, .19, .15, .12, .1, .08, .07, .05];
-  document.getElementById("topGpus").innerHTML = top.map((g, i) => `<tr><td class="muted">${i + 1}</td><td>${svg("i-gpu")} ${g[0]}</td><td class="muted">${g[1]} GB</td><td class="num">${fmt(hours * shares[i], 1)}</td><td class="num">${fmt(shares[i] * 100, 0)}%</td><td class="num"><span class="strike">${money(g[2], 2)}</span>${money(g[3], 2)}</td></tr>`).join("");
+  document.getElementById("topGpus").innerHTML = top.map((g, i) => `<tr><td class="muted">${i + 1}</td><td><span class="gpu-cell">${V.gpuBadge(g[0])}${g[0]}</span></td><td class="muted">${g[1]} GB</td><td class="num">${fmt(hours * shares[i], 1)}</td><td class="num">${fmt(shares[i] * 100, 0)}%</td><td class="num"><span class="strike">${money(g[2], 2)}</span>${money(g[3], 2)}</td></tr>`).join("");
 }
 
 /* tabel burns & buybacks */

@@ -114,7 +114,7 @@
     $("#count").textContent = list.length + " GPUs";
     $("#rows").innerHTML = list.length ? list.map(g => {
       const st = status(g);
-      return `<tr><td><div class="gname">${svg("i-gpu")}<div><b>${g[0]}</b>${g[3] === minPrice ? '<span class="cheap">Lowest price</span>' : `<small>${g[4]}</small>`}</div></div></td>
+      return `<tr><td><div class="gname">${V.gpuBadge(g[0])}<div><b>${g[0]}</b>${g[3] === minPrice ? '<span class="cheap">Lowest price</span>' : `<small>${g[4]}</small>`}</div></div></td>
       <td>${g[1]} GB</td><td class="muted">${g[4]}</td>
       <td class="num"><span class="strike">${money(g[2], 2)}</span></td><td class="num"><b style="font-weight:500">${money(g[3], 2)}</b></td>
       <td class="num mono muted">${money(g[3] / 3600, 6)}</td><td>${badge(st)}</td>

@@ -268,3 +268,15 @@ html.checking body::after{content:"";position:fixed;left:50%;top:50%;width:34px;
 .wm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .wm-actions .btn{justify-content:center}
 .wm-actions .btn-danger{grid-column:1/-1}
+
+/* GPU architecture badge: names the NVIDIA generation as text, no third-party logos */
+.arch{display:inline-flex;align-items:center;justify-content:center;flex:none;width:72px;height:28px;border-radius:7px;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;border:1px solid;line-height:1}
+.arch-ada{color:#00c99a;background:rgba(0,201,154,.1);border-color:rgba(0,201,154,.35)}
+.arch-blackwell{color:#a6f04a;background:rgba(166,240,74,.09);border-color:rgba(166,240,74,.35)}
+.arch-hopper{color:#2fd4ff;background:rgba(47,212,255,.09);border-color:rgba(47,212,255,.35)}
+.arch-ampere{color:#ffcf4a;background:rgba(255,207,74,.09);border-color:rgba(255,207,74,.35)}
+.arch-gpu{color:var(--ink-2);background:rgba(255,255,255,.04);border-color:var(--border)}
+.gpu-cell{display:inline-flex;align-items:center;gap:10px}
+.mq-item .arch{width:76px;height:30px}
+.cell .arch{margin-bottom:8px}
+@media(max-width:600px){.arch{width:56px;height:24px;font-size:8px;letter-spacing:.06em;border-radius:6px}.list-row .arch{margin-right:-2px}}

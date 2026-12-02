@@ -878,6 +878,10 @@ const FAQ = [
   ["When can I start?","Connect your wallet, top up credits, then make your first output in the Playground or rent a GPU in the Marketplace."]
 ];
 
+/* ---------- GPU architecture badge (no third-party logos) ---------- */
+function gpuArch(n){n=String(n||"");if(/B200|B300|5090|PRO \d/i.test(n))return"Blackwell";if(/H100|H200/i.test(n))return"Hopper";if(/\bA\d|3090/i.test(n))return"Ampere";if(/Ada|4090|\bL4|L40/i.test(n))return"Ada";return"GPU";}
+function gpuBadge(n){const a=gpuArch(n);return `<span class="arch arch-${a.toLowerCase()}" title="NVIDIA ${a}">${a.toUpperCase()}</span>`;}
+
 /* ---------- apply config ---------- */
 document.querySelectorAll('[data-cfg]').forEach(e => e.textContent = CONFIG[e.dataset.cfg]);
 document.querySelectorAll('[data-link]').forEach(e => e.href = CONFIG.links[e.dataset.link] || '#');
@@ -903,13 +907,13 @@ const priceRow = m => `<div class="list-row">${svg(icoFor(m[1]))}<div><div>${m[0
 document.getElementById('priceList').innerHTML = MODELS.map(priceRow).join('');
 document.querySelector('.priceList2').innerHTML = MODELS.map(priceRow).join('');
 const rateRows = ["RTX 4090","L40S","RTX 5090","A100 SXM","H100 SXM","H200 SXM","B200"].map(n => GPUS.find(g => g[0] === n))
-  .map(g => `<div class="list-row">${svg('i-gpu')}<div><div>${g[0]}</div><div class="sub">${g[1]} GB VRAM</div></div><div class="price"><span class="strike">${money(g[2])}</span>${money(g[3])} <span style="color:var(--ink-2)">/ hr</span></div></div>`).join('');
+  .map(g => `<div class="list-row">${gpuBadge(g[0])}<div><div>${g[0]}</div><div class="sub">NVIDIA · ${g[1]} GB</div></div><div class="price"><span class="strike">${money(g[2])}</span>${money(g[3])} <span style="color:var(--ink-2)">/ hr</span></div></div>`).join('');
 document.getElementById('rateBox').insertAdjacentHTML('beforeend', rateRows);
 document.getElementById('rateBox2').insertAdjacentHTML('beforeend', rateRows);
 document.getElementById('typeList').innerHTML = MODELS.map(m => `<div class="item">${svg(icoFor(m[1]))}${m[0]}</div>`).join('');
 
 /* marquees */
-const gpuItems = GPUS.map(g => `<div class="mq-item">${svg('i-gpu','')}<div><b>${g[0]}</b><small>${g[1]} GB VRAM</small></div></div>`).join('');
+const gpuItems = GPUS.map(g => `<div class="mq-item">${gpuBadge(g[0])}<div><b>${g[0]}</b><small>${g[1]} GB VRAM</small></div></div>`).join('');
 document.getElementById('mqGpu').innerHTML = gpuItems + gpuItems;
 const allModels = [...MODELS.map(m => [m[0], m[1]]), ...MORE_MODELS, ["USDC","Hyperliquid"],["Elysium","Built on"],["x402","Payments"]];
 const modelItems = allModels.map(m => `<div class="mq-item">${svg(icoFor(m[1]) || 'i-layers','')}<div><b>${m[0]}</b><small>${m[1]}</small></div></div>`).join('');
@@ -918,7 +922,7 @@ document.querySelectorAll('[data-chips]').forEach(t => { const h = t.dataset.chi
 
 /* grids */
 document.getElementById('gpuCells').innerHTML = ["RTX 3090","RTX 4090","L40S","RTX 5090","A100 SXM","H100 SXM","H200 SXM","B200","B300"].map(n => GPUS.find(g => g[0] === n))
-  .map(g => `<div class="cell">${svg('i-gpu','')}<b>${g[0]}</b><span><span class="strike">${money(g[2])}</span>${money(g[3])} / hr · ${g[1]} GB</span></div>`).join('');
+  .map(g => `<div class="cell">${gpuBadge(g[0])}<b>${g[0]}</b><span><span class="strike">${money(g[2])}</span>${money(g[3])} / hr · ${g[1]} GB</span></div>`).join('');
 document.getElementById('modelCells').innerHTML = MODELS.map(m => `<div class="cell">${svg(icoFor(m[1]),'')}<b>${m[0]}</b><span>${m[1]} · <span class="strike">${money(m[3])}</span>${money(m[4])}</span></div>`).join('')
   + `<div class="cell">${svg('i-coin','')}<b>USDC</b></div><div class="cell">${svg('i-hl','')}<b>Hyperliquid</b></div><div class="cell"><b style="font-size:30px;font-family:var(--mono);font-weight:400;letter-spacing:-.04em">x402</b></div>`;
 

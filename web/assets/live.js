@@ -93,7 +93,7 @@ R.overview = async () => {
     </div>
     <div class="g2 mt">
       <div class="card flat rv"><div class="card-head"><h3>Running instances</h3><a href="instances.html" class="btn btn-line btn-sm">Manage</a></div>
-        ${running.length ? running.map(i => `<div class="list-row"><span>${svg("i-gpu")}</span><div><div>${esc(i.gpu)}</div><div class="sub">since ${when(i.runningSince)}</div></div><div class="price">${esc(i.creditsPerHour)} / hr</div></div>`).join("") : empty("i-server", "Nothing running", "Rent a GPU from the marketplace when you need one.", `<a href="marketplace.html" class="btn btn-line btn-sm">Open marketplace</a>`)}</div>
+        ${running.length ? running.map(i => `<div class="list-row">${V.gpuBadge(i.gpu)}<div><div>${esc(i.gpu)}</div><div class="sub">since ${when(i.runningSince)}</div></div><div class="price">${esc(i.creditsPerHour)} / hr</div></div>`).join("") : empty("i-server", "Nothing running", "Rent a GPU from the marketplace when you need one.", `<a href="marketplace.html" class="btn btn-line btn-sm">Open marketplace</a>`)}</div>
       <div class="card flat rv"><div class="card-head"><h3>Recent outputs</h3><a href="outputs.html" class="btn btn-line btn-sm">All outputs</a></div>
         ${outs.outputs.length ? outs.outputs.slice(0, 5).map(o => `<div class="list-row"><span>${svg("i-spark")}</span><div><div>${esc(o.model)}</div><div class="sub">${when(o.createdAt)}</div></div><div class="price">${statusBadge(o.status)}</div></div>`).join("") : empty("i-img", "No outputs yet", "Make your first image in the Playground.", `<a href="playground.html" class="btn btn-line btn-sm">Open Playground</a>`)}</div>
     </div>
@@ -376,7 +376,7 @@ R.marketplace = async () => {
   const draw = () => {
     const q = $("#l-q", m).value.toLowerCase();
     const list = gpus.filter(g => (g.vram || 0) >= minV && (g.name + g.id).toLowerCase().includes(q));
-    $("#l-rows", m).innerHTML = list.map(g => `<tr><td>${svg("i-gpu")} ${esc(g.name)}</td><td>${esc(g.vram)} GB</td><td>${g.availability == null ? `<span class="muted small">checked at rent</span>` : statusBadge(String(g.availability).toLowerCase())}</td><td class="num">${esc(g.creditsPerHour)}</td><td class="num">$${esc(g.usdcPerHour)}</td><td class="num mono">${esc(g.creditsPerSecond)}</td><td class="num"><button class="btn btn-dark btn-sm" data-lrent="${esc(g.id)}">Rent</button></td></tr>`).join("") || `<tr><td colspan="7">${empty("i-search", "No GPU matches", "Lower the VRAM filter.")}</td></tr>`;
+    $("#l-rows", m).innerHTML = list.map(g => `<tr><td><span class="gpu-cell">${V.gpuBadge(g.name)}${esc(g.name)}</span></td><td>${esc(g.vram)} GB</td><td>${g.availability == null ? `<span class="muted small">checked at rent</span>` : statusBadge(String(g.availability).toLowerCase())}</td><td class="num">${esc(g.creditsPerHour)}</td><td class="num">$${esc(g.usdcPerHour)}</td><td class="num mono">${esc(g.creditsPerSecond)}</td><td class="num"><button class="btn btn-dark btn-sm" data-lrent="${esc(g.id)}">Rent</button></td></tr>`).join("") || `<tr><td colspan="7">${empty("i-search", "No GPU matches", "Lower the VRAM filter.")}</td></tr>`;
     $$("[data-lrent]", m).forEach(b => b.onclick = () => rent(gpus.find(g => g.id === b.dataset.lrent)));
   };
   const rent = g => {

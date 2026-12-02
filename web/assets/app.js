@@ -62,6 +62,8 @@ const SIDE = [
 ];
 
 /* ---------- helper ---------- */
+function gpuArch(n){n=String(n||"");if(/B200|B300|5090|PRO \d/i.test(n))return"Blackwell";if(/H100|H200/i.test(n))return"Hopper";if(/\bA\d|3090/i.test(n))return"Ampere";if(/Ada|4090|\bL4|L40/i.test(n))return"Ada";return"GPU";}
+function gpuBadge(n){const a=gpuArch(n);return `<span class="arch arch-${a.toLowerCase()}" title="NVIDIA ${a}">${a.toUpperCase()}</span>`;}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const svg = (id, cls = "ico", style = "") => `<svg class="${cls}" ${style ? `style="${style}"` : ""}><use href="#${id}"/></svg>`;
@@ -576,6 +578,6 @@ document.addEventListener("click", e => {
 
 /* ---------- ekspor ---------- */
 window.V = { CONFIG, GPUS, MODELS, DISCOUNT, $, $$, svg, money, fmt, icoFor, rnd, hex, short, store, toast, codeBlock, chart, reveal,
-  get wallet() { return wallet; }, provider: () => getProvider(), ensureChain, onWallet, openConnect, get balance() { return balance; }, setBalance, spend,
+  gpuArch, gpuBadge, get wallet() { return wallet; }, provider: () => getProvider(), ensureChain, onWallet, openConnect, get balance() { return balance; }, setBalance, spend,
   api, ApiError, ready, get live() { return live; }, get config() { return config; }, get me() { return me; }, refreshMe, signIn, signOut, ensureChain, clearWalletSubs };
 })();

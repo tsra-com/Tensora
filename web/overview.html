@@ -131,7 +131,7 @@
     const run = insts.filter(i => i.status === 'running');
     document.getElementById('runCount').textContent = run.length;
     document.getElementById('runRate').textContent = money(run.reduce((a, i) => a + i.rate, 0), 2);
-    document.getElementById('runList').innerHTML = run.length ? run.map(i => `<div class="li">${svg('i-gpu')}<div><div>${i.gpu}</div><div class="sub mono">${i.id}</div></div>
+    document.getElementById('runList').innerHTML = run.length ? run.map(i => `<div class="li">${V.gpuBadge(i.gpu)}<div><div>${i.gpu}</div><div class="sub mono">${i.id}</div></div>
       <div class="r"><div class="mono" data-el="${i.id}">${hms(elapsed(i))}</div><div class="sub">${money(i.rate, 2)} / hr · <span class="badge-s live" style="padding:1px 7px">Running</span></div></div></div>`).join('')
       : `<div class="empty">${'<div class="ic">' + svg('i-server') + '</div>'}<h3>Nothing running</h3><p class="small">Rent a GPU and it shows up here.</p><a href="marketplace.html" class="btn btn-dark btn-sm mt">Open marketplace</a></div>`;
   }

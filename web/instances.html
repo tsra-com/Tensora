@@ -104,7 +104,7 @@
     if (!shown.length) {
       L.innerHTML = `<div class="empty"><div class="ic">${svg('i-server')}</div><h3>${filt === 'all' ? 'No instances yet' : 'Nothing ' + filt}</h3><p class="small">Pick a GPU in the Marketplace. It starts in about a minute and shows up here.</p><a href="marketplace.html" class="btn btn-dark btn-sm mt">Rent a GPU</a></div>`;
     } else L.innerHTML = shown.map(i => `<div class="inst ${open === i.id ? 'open' : ''}" data-id="${i.id}">
-      <div class="nm"><span class="ic">${svg('i-gpu')}</span><div><div style="font-weight:500">${i.gpu} <span class="muted small">· ${vram(i.gpu)} GB</span></div><div class="mono small muted">${i.id}</div></div></div>
+      <div class="nm">${V.gpuBadge(i.gpu)}<div><div style="font-weight:500">${i.gpu} <span class="muted small">· ${vram(i.gpu)} GB</span></div><div class="mono small muted">${i.id}</div></div></div>
       <div><div class="lbl">Status</div>${i.status === 'running' ? '<span class="badge-s live">Running</span>' : '<span class="badge-s">Stopped</span>'}</div>
       <div><div class="lbl">Elapsed</div><div class="val mono" data-e="${i.id}">${hms(el(i))}</div></div>
       <div><div class="lbl">Cost · ${money(i.rate, 2)}/hr</div><div class="val" data-c="${i.id}">${fmt(cost(i), 4)}</div></div>
