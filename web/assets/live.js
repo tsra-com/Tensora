@@ -233,8 +233,24 @@ R.billing = async () => {
     const wp = V.provider(); if (!wp) return V.toast("No browser wallet found. Open this page in your wallet app.", "i-warn");
     try {
       await V.ensureChain();
-      const [from] = await wp.request({ method: "eth_requestAccounts" });
-      if (from.toLowerCase() !== V.me.address.toLowerCase()) return V.toast("Switch your wallet to the signed-in account first.", "i-warn");
+      const accts = (await wp.request({ method: "eth_requestAccounts" })) || [];
+      let from = accts.find(x => x.toLowerCase() === V.me.address.toLowerCase());
+      if (!from) {
+        // The wallet's active account is not the one this page signed in with (common after switching
+        // accounts in Bitget, OKX or MetaMask). Credits go to the account that sends, so offer to sign in
+        // again as the wallet's current account instead of failing.
+        const cur = accts[0];
+        if (!cur) return V.toast("Unlock your wallet and try again.", "i-warn");
+        if (cur.toLowerCase() === info.treasury.toLowerCase()) { dstat.textContent = `Your wallet is on the treasury (${V.short(cur)}). Switch to ${V.short(V.me.address)}: the treasury can't pay itself.`; return; }
+        if (!confirm(`Your wallet is using ${V.short(cur)}, but you are signed in here as ${V.short(V.me.address)}.\n\nSign in as ${V.short(cur)} and send from it?`)) {
+          dstat.textContent = `Switch your wallet to ${V.short(V.me.address)}, or sign in again as ${V.short(cur)}.`;
+          return;
+        }
+        dstat.textContent = "Sign the message in your wallet…";
+        await V.signIn(wp);
+        if (!V.me || V.me.address.toLowerCase() !== cur.toLowerCase()) return;
+        from = cur;
+      }
       const erc20 = (token, dec) => ({ from, to: token, data: "0xa9059cbb" + info.treasury.slice(2).toLowerCase().padStart(64, "0") + toUnits(amt.value, dec).toString(16).padStart(64, "0") });
       const tx = asset === "hype"
         ? { from, to: info.treasury, value: "0x" + toUnits(amt.value, 18).toString(16) }
