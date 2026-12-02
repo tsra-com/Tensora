@@ -192,16 +192,16 @@ R.billing = async () => {
     if (asset === "usdc" && !(v >= info.minUsdc && v <= info.maxUsdc)) return V.toast(`Enter between ${info.minUsdc} and ${info.maxUsdc} USDC.`, "i-warn");
     if (asset === "hype" && !(v > 0)) return V.toast("Enter an amount of HYPE.", "i-warn");
     if (asset === "hype" && hypeUsd && v * hypeUsd < info.minUsdc) return V.toast(`The minimum deposit is worth ${info.minUsdc} USD.`, "i-warn");
-    if (!window.ethereum) return V.toast("No browser wallet found.", "i-warn");
+    const wp = V.provider(); if (!wp) return V.toast("No browser wallet found. Open this page in your wallet app.", "i-warn");
     try {
       await V.ensureChain();
-      const [from] = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const [from] = await wp.request({ method: "eth_requestAccounts" });
       if (from.toLowerCase() !== V.me.address.toLowerCase()) return V.toast("Switch your wallet to the signed-in account first.", "i-warn");
       const tx = asset === "hype"
         ? { from, to: info.treasury, value: "0x" + toUnits(amt.value, 18).toString(16) }
         : { from, to: info.asset, data: "0xa9059cbb" + info.treasury.slice(2).toLowerCase().padStart(64, "0") + toUnits(amt.value, info.decimals).toString(16).padStart(64, "0") };
       dstat.textContent = "Confirm the transfer in your wallet…";
-      const txHash = await window.ethereum.request({ method: "eth_sendTransaction", params: [tx] });
+      const txHash = await wp.request({ method: "eth_sendTransaction", params: [tx] });
       dstat.textContent = "Sent. Waiting for confirmations…";
       await claim(txHash);
     } catch (e) { dstat.textContent = e && e.code === 4001 ? "Transfer rejected in the wallet." : errMsg(e); }

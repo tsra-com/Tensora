@@ -229,16 +229,51 @@ function setWallet(a) {
 }
 function onWallet(f) { walletSubs.push(f); f(wallet); }
 function clearWalletSubs() { walletSubs.length = 0; }
-document.body.insertAdjacentHTML("beforeend", `<div class="modal-bg" id="walletModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="wmT">
-  <div class="spread"><h3 id="wmT">Connect a wallet</h3><button class="x" data-close>${svg("i-x")}</button></div>
-  <p class="small muted" style="margin:6px 0 10px">Your wallet is your ${CONFIG.NAME} account. Signing in costs no gas and moves no funds.</p>
-  <div id="wmBody">
-    <button class="wallet-opt" data-w="injected"><span class="wl" style="background:linear-gradient(135deg,#f6851b,#e2761b)">M</span>MetaMask<small>Browser</small></button>
-    <button class="wallet-opt" data-w="injected"><span class="wl" style="background:linear-gradient(135deg,#8697ff,#5b6cff)">R</span>Rabby<small>Browser</small></button>
-    <button class="wallet-opt" data-w="wc"><span class="wl" style="background:linear-gradient(135deg,#3b99fc,#2b6ccf)">W</span>WalletConnect<small>Phone</small></button>
-    <button class="wallet-opt" data-w="injected"><span class="wl" style="background:linear-gradient(135deg,#2fd4ff,#00c99a)">+</span>Other browser wallet<small>Injected</small></button>
-  </div>
-  <p class="small muted" style="margin-top:14px">By connecting you agree to the <a href="terms.html" style="color:var(--g1)">Terms</a> and <a href="privacy.html" style="color:var(--g1)">Privacy Policy</a>.</p>
+/* Wallet list. Logos: web3icons (MIT), see assets/wallets/LICENSE.txt. Deep links open this site inside the
+   wallet app's own browser on phones. rdns values come from each wallet's EIP-6963 announcement. */
+const WALLETS = [
+  { id: "metamask", name: "MetaMask", rdns: ["io.metamask", "io.metamask.mobile"], flag: "isMetaMask", install: "https://metamask.io/download/", deep: u => "https://metamask.app.link/dapp/" + u.replace(/^https?:\/\//, "") },
+  { id: "bitget", name: "Bitget Wallet", rdns: ["com.bitget.web3", "com.bitget.wallet"], flag: "isBitKeep", install: "https://web3.bitget.com/en/wallet-download", deep: null },
+  { id: "okx", name: "OKX Wallet", rdns: ["com.okex.wallet"], flag: "isOkxWallet", install: "https://www.okx.com/web3", deep: u => "okx://wallet/dapp/url?dappUrl=" + encodeURIComponent(u) },
+  { id: "rabby", name: "Rabby", rdns: ["io.rabby"], flag: "isRabby", install: "https://rabby.io/", deep: null },
+  { id: "trust", name: "Trust Wallet", rdns: ["com.trustwallet.app"], flag: "isTrust", install: "https://trustwallet.com/download", deep: u => "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(u) },
+  { id: "coinbase", name: "Coinbase Wallet", rdns: ["com.coinbase.wallet"], flag: "isCoinbaseWallet", install: "https://www.coinbase.com/wallet/downloads", deep: u => "https://go.cb-w.com/dapp?cb_url=" + encodeURIComponent(u) },
+  { id: "phantom", name: "Phantom", rdns: ["app.phantom"], flag: "isPhantom", install: "https://phantom.app/download", deep: u => "https://phantom.app/ul/browse/" + encodeURIComponent(u) + "?ref=" + encodeURIComponent(location.origin) },
+];
+const assetBase = (() => { const me = document.currentScript || [...document.scripts].find(x => /assets\/app\.js/.test(x.src)); return me ? new URL(".", me.src).href : "assets/"; })();
+const logoUrl = id => assetBase + "wallets/" + id + ".svg";
+const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const esc6 = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/* EIP-6963: every installed wallet announces itself with a name, an icon and a provider. */
+const found = new Map();
+addEventListener("eip6963:announceProvider", e => {
+  const d = e.detail; if (!d || !d.info || !d.provider) return;
+  found.set(d.info.uuid || d.info.rdns || d.info.name, d);
+  const m = document.getElementById("walletModal"); // may not exist yet: wallets announce as soon as we ask
+  if (m && m.classList.contains("open") && m.dataset.view === "list") renderList();
+});
+dispatchEvent(new Event("eip6963:requestProvider"));
+let activeProvider = null;
+const getProvider = () => activeProvider || window.ethereum || null;
+function detected() {
+  const out = [...found.values()].map(d => ({ name: d.info.name, icon: d.info.icon, rdns: d.info.rdns, provider: d.provider,
+    known: WALLETS.find(w => w.rdns.includes(d.info.rdns)) }));
+  // Older wallets and in-app browsers only expose window.ethereum.
+  if (!out.length && window.ethereum) {
+    const k = WALLETS.find(w => window.ethereum[w.flag] || (w.id === "bitget" && window.ethereum.isBitget));
+    out.push({ name: k ? k.name : "Browser wallet", icon: k ? logoUrl(k.id) : null, rdns: k ? k.rdns[0] : "injected", provider: window.ethereum, known: k });
+  }
+  return out;
+}
+function avatarFor(addr) {
+  const h = [...(addr || "0x0").toLowerCase()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const c1 = `hsl(${h % 360} 80% 55%)`, c2 = `hsl(${(h >> 8) % 360} 85% 60%)`, c3 = `hsl(${(h >> 16) % 360} 75% 45%)`;
+  return `<span class="wm-ava" style="background:conic-gradient(from ${h % 360}deg,${c1},${c2},${c3},${c1})"></span>`;
+}
+document.body.insertAdjacentHTML("beforeend", `<div class="modal-bg" id="walletModal"><div class="modal wm" role="dialog" aria-modal="true" aria-labelledby="wmT">
+  <div class="wm-head"><button class="x wm-back" id="wmBack" aria-label="Back" hidden>${svg("i-chev")}</button><svg class="wm-logo"><use href="#logo"/></svg><h3 id="wmT">Connect wallet</h3><button class="x" data-close aria-label="Close">${svg("i-x")}</button></div>
+  <div id="wmBody"></div>
 </div></div>`);
 const wm = $("#walletModal");
 /* ---------- API client (backend) ----------
@@ -316,60 +351,146 @@ function applyMe() {
   else $$("[data-balance]").forEach(e => e.textContent = "—");
 }
 async function refreshMe() { if (!live) return null; try { me = await api("/v1/me", { quiet: true }); } catch (e) { me = null; } applyMe(); return me; }
-async function signIn() {
-  if (!window.ethereum) { toast("No browser wallet found. Install MetaMask or Rabby.", "i-warn"); return null; }
-  const [addr] = await window.ethereum.request({ method: "eth_requestAccounts" });
+async function signIn(provider = getProvider(), onStep = () => {}) {
+  if (!provider) { toast("No browser wallet found.", "i-warn"); return null; }
+  onStep("connect");
+  const [addr] = await provider.request({ method: "eth_requestAccounts" });
   if (!addr) throw new Error("No account");
+  activeProvider = provider;
+  onStep("sign");
   const n = await api("/v1/auth/nonce?address=" + encodeURIComponent(addr));
-  const signature = await window.ethereum.request({ method: "personal_sign", params: [n.message, addr] });
+  const signature = await provider.request({ method: "personal_sign", params: [n.message, addr] });
   await api("/v1/auth/verify", { method: "POST", body: { message: n.message, signature } });
   await refreshMe();
+  onStep("chain");
+  try { await ensureChain(); } catch (e) { /* the user can switch later from the wallet panel */ }
   toast("Signed in as " + short(wallet));
   return me;
 }
-async function signOut() { if (live) { try { await api("/v1/auth/logout", { method: "POST", quiet: true }); } catch (e) {} me = null; applyMe(); } }
+async function signOut() { if (live) { try { await api("/v1/auth/logout", { method: "POST", quiet: true }); } catch (e) {} me = null; applyMe(); } store.set("walletRdns", null); }
 async function ensureChain() {
-  if (!config || !window.ethereum) return;
+  const p = getProvider();
+  if (!config || !p) return;
   const hex = "0x" + config.chain.id.toString(16);
-  const cur = await window.ethereum.request({ method: "eth_chainId" });
+  const cur = await p.request({ method: "eth_chainId" });
   if (cur && parseInt(cur, 16) === config.chain.id) return;
-  try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
+  try { await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }
   catch (e) {
-    const unknown = e && (e.code === 4902 || /unrecognized|not added/i.test(e.message || ""));
+    const unknown = e && (e.code === 4902 || /unrecognized|not added|unknown chain/i.test(e.message || ""));
     if (unknown && config.chain.rpcUrl) {
-      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: config.chain.name, rpcUrls: [config.chain.rpcUrl], nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 }, blockExplorerUrls: config.chain.explorer ? [config.chain.explorer] : [] }] });
+      await p.request({ method: "wallet_addEthereumChain", params: [{ chainId: hex, chainName: config.chain.name, rpcUrls: [config.chain.rpcUrl], nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 }, blockExplorerUrls: config.chain.explorer ? [config.chain.explorer] : [] }] });
     } else throw e;
   }
 }
 
-function openConnect() {
-  if (wallet) {
-    $("#wmBody").innerHTML = `<div class="card" style="margin-top:6px"><div class="lbl">${live ? "Signed in" : "Connected"}</div><div class="mono" style="margin-top:8px;word-break:break-all;font-size:13px">${wallet}</div>${live && me ? `<div class="small muted" style="margin-top:8px">Balance: ${me.credits} credits</div>` : ""}</div>
-      <div class="row mt"><a href="overview.html" class="btn btn-dark" style="flex:1">Open dashboard</a><button class="btn btn-danger" id="wmOut">${live ? "Sign out" : "Disconnect"}</button></div>`;
-    $("#wmOut").onclick = async () => { if (live) await signOut(); else setWallet(null); wm.classList.remove("open"); toast(live ? "Signed out" : "Wallet disconnected"); setTimeout(() => location.reload(), 500); };
-  }
-  wm.classList.add("open");
+/* ---------- wallet modal views ---------- */
+const wmBody = () => $("#wmBody");
+function wmView(name, html, back = false) {
+  wm.dataset.view = name; wmBody().innerHTML = html;
+  $("#wmBack").hidden = !back;
+  $("#wmT").textContent = name === "account" ? "Your wallet" : name === "help" ? "What is a wallet?" : "Connect wallet";
 }
-wm.addEventListener("click", async e => {
-  if (e.target === wm || e.target.closest("[data-close]")) return wm.classList.remove("open");
-  const o = e.target.closest("[data-w]"); if (!o) return;
-  if (o.dataset.w === "wc") { toast("WalletConnect needs a project ID. See Docs → Get started.", "i-info"); return; }
-  if (!window.ethereum) { toast("No browser wallet found. Install MetaMask or Rabby.", "i-warn"); return; }
-  const small = o.querySelector("small"), was = small.textContent;
+function walletRow(w, right, attrs) {
+  const img = w.icon || (w.known ? logoUrl(w.known.id) : w.id ? logoUrl(w.id) : null);
+  return `<button class="wm-row" ${attrs}>${img ? `<img src="${esc6(img)}" alt="" class="wm-ic">` : `<span class="wm-ic wm-ic-x">${svg("i-wallet")}</span>`}<span class="wm-name">${esc6(w.name)}</span>${right}</button>`;
+}
+function renderList() {
+  const det = detected();
+  const detIds = new Set(det.map(d => d.known && d.known.id).filter(Boolean));
+  const others = WALLETS.filter(w => !detIds.has(w.id));
+  const here = location.href.split("#")[0];
+  wmView("list", `
+    <p class="wm-sub">Your wallet is your ${CONFIG.NAME} account. Signing in is free: no gas, no funds moved.</p>
+    ${det.length ? `<div class="wm-sec">Detected</div><div class="wm-list">${det.map((d, i) => walletRow(d, `<span class="wm-tag on">Detected</span>`, `data-det="${i}"`)).join("")}</div>` : ""}
+    <div class="wm-sec">${det.length ? "More wallets" : isPhone ? "Open in your wallet app" : "Popular wallets"}</div>
+    <div class="wm-list wm-grid">${others.map(w => walletRow(w, `<span class="wm-tag">${isPhone ? (w.deep ? "Open" : "How to") : "Get"}</span>`, `data-other="${w.id}"`)).join("")}</div>
+    <button class="wm-help" id="wmHelp">${svg("i-info")}<span>New to wallets? <b>Learn how to connect</b></span></button>
+    <p class="wm-legal">By connecting you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>`);
+  $$("[data-det]", wmBody()).forEach(b => b.onclick = () => connectWith(det[+b.dataset.det]));
+  $$("[data-other]", wmBody()).forEach(b => b.onclick = () => {
+    const w = WALLETS.find(x => x.id === b.dataset.other);
+    if (isPhone && w.deep) { location.href = w.deep(here); return; }
+    if (isPhone) return renderOpenIn(w, here);
+    window.open(w.install, "_blank", "noopener");
+  });
+  $("#wmHelp").onclick = renderHelp;
+}
+function renderOpenIn(w, here) {
+  wmView("open", `<div class="wm-center"><img src="${logoUrl(w.id)}" alt="" class="wm-big">
+    <h4>Open ${esc6(CONFIG.NAME)} in ${esc6(w.name)}</h4>
+    <ol class="wm-steps"><li>Open the <b>${esc6(w.name)}</b> app.</li><li>Go to its <b>browser</b> (Discover / dApps tab).</li><li>Paste this link and open it, then tap <b>Connect wallet</b>.</li></ol>
+    <button class="wm-copy" data-copy="${esc6(here)}">${svg("i-copy")}<span>${esc6(here.replace(/^https?:\/\//, ""))}</span></button>
+    <a class="btn btn-line" href="${w.install}" target="_blank" rel="noopener" style="margin-top:12px">Don't have it? Get ${esc6(w.name)}</a></div>`, true);
+}
+function renderHelp() {
+  wmView("help", `<div class="wm-help-body">
+    <p>A crypto wallet is an app that holds your keys. ${esc6(CONFIG.NAME)} uses it instead of an email and password.</p>
+    <div class="wm-how"><span>1</span><div><b>Approve the connection</b><small>Your wallet shares your address with this site.</small></div></div>
+    <div class="wm-how"><span>2</span><div><b>Sign a message</b><small>Proves the wallet is yours. Free: no gas, no funds move.</small></div></div>
+    <div class="wm-how"><span>3</span><div><b>Switch to ${esc6(config ? config.chain.name : "Elysium")}</b><small>The Hyperliquid L2 where you top up with USDC or HYPE.</small></div></div>
+    <p class="small muted">Never share your seed phrase. ${esc6(CONFIG.NAME)} will never ask for it.</p></div>`, true);
+}
+const STEP_TEXT = { connect: "Approve the connection in your wallet", sign: "Sign the message to prove it's you (free)", chain: "Switching to " + "Elysium" };
+function renderConnecting(w) {
+  const img = w.icon || (w.known ? logoUrl(w.known.id) : null);
+  wmView("busy", `<div class="wm-center"><div class="wm-pulse">${img ? `<img src="${esc6(img)}" alt="" class="wm-big">` : `<span class="wm-big wm-ic-x">${svg("i-wallet")}</span>`}</div>
+    <h4>Opening ${esc6(w.name)}</h4>
+    <div class="wm-progress">${["connect", "sign", "chain"].map(k => `<div class="wm-st" data-st="${k}"><i></i><span>${k === "chain" && config ? "Switch to " + esc6(config.chain.name) : STEP_TEXT[k]}</span></div>`).join("")}</div></div>`, true);
+}
+function markStep(k) {
+  const order = ["connect", "sign", "chain"], i = order.indexOf(k);
+  $$(".wm-st", wmBody()).forEach((el, j) => { el.classList.toggle("done", j < i); el.classList.toggle("now", j === i); });
+}
+async function connectWith(d) {
+  renderConnecting(d);
   try {
     await ready;
     if (live) {
-      small.textContent = "Sign the message…";
-      await signIn(); wm.classList.remove("open");
-      document.dispatchEvent(new CustomEvent("tensora:auth"));
+      await signIn(d.provider, markStep);
+      store.set("walletRdns", d.rdns || null);
+      $$(".wm-st", wmBody()).forEach(el => el.className = "wm-st done");
+      await renderAccount();
+      // Let the user see their account for a moment, then pages reload their data.
+      setTimeout(() => document.dispatchEvent(new CustomEvent("tensora:auth")), 1500);
     } else {
-      small.textContent = "Waiting…";
-      const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
-      setWallet(a); wm.classList.remove("open"); toast("Connected " + short(a));
+      markStep("connect");
+      const [a] = await d.provider.request({ method: "eth_requestAccounts" });
+      activeProvider = d.provider; setWallet(a); toast("Connected " + short(a)); await renderAccount();
     }
-  } catch (err) { if (!(err instanceof ApiError)) toast(err && err.code === 4001 ? "Request was rejected in the wallet" : "Connection was cancelled", "i-warn"); }
-  small.textContent = was;
-});
+  } catch (err) {
+    if (!(err instanceof ApiError)) toast(err && err.code === 4001 ? "Request was rejected in the wallet" : "Connection was cancelled", "i-warn");
+    renderList();
+  }
+}
+async function renderAccount() {
+  const a = wallet;
+  let netOk = null;
+  try { const p = getProvider(); if (p && config) netOk = parseInt(await p.request({ method: "eth_chainId" }), 16) === config.chain.id; } catch (e) {}
+  const net = config ? config.chain.name : "Elysium";
+  const explorer = config && config.chain.explorer ? config.chain.explorer.replace(/\/$/, "") + "/address/" + a : null;
+  wmView("account", `<div class="wm-acct">${avatarFor(a)}
+      <div class="wm-addr"><b>${short(a)}</b><button class="x" data-copy="${esc6(a)}" title="Copy address">${svg("i-copy")}</button></div>
+      <div class="wm-net ${netOk === false ? "bad" : "ok"}"><i></i>${netOk === false ? "Wrong network" : esc6(net)}${netOk === false ? ` <button class="btn btn-sm btn-dark" id="wmSwitch">Switch to ${esc6(net)}</button>` : ""}</div>
+    </div>
+    ${live && me ? `<div class="wm-bal"><span class="lbl">Credits</span><b>${esc6(me.credits)}</b><small>≈ $${(parseFloat(me.credits) * (config ? config.creditPriceUsdc : 0.7)).toFixed(2)} USDC</small></div>` : ""}
+    <div class="wm-actions">
+      <a href="overview.html" class="btn btn-dark">${svg("i-grid")}Dashboard</a>
+      <a href="billing.html" class="btn btn-line">${svg("i-card")}Buy credits</a>
+      ${explorer ? `<a href="${esc6(explorer)}" target="_blank" rel="noopener" class="btn btn-line">${svg("i-ext")}Explorer</a>` : ""}
+      <button class="btn btn-danger" id="wmOut">${live ? "Sign out" : "Disconnect"}</button>
+    </div>`);
+  const sw = $("#wmSwitch"); if (sw) sw.onclick = async () => { try { await ensureChain(); renderAccount(); } catch (e) { toast("Switch the network in your wallet app", "i-warn"); } };
+  $("#wmOut").onclick = async () => { if (live) await signOut(); else setWallet(null); wm.classList.remove("open"); toast(live ? "Signed out" : "Wallet disconnected"); setTimeout(() => location.reload(), 500); };
+}
+function openConnect() {
+  dispatchEvent(new Event("eip6963:requestProvider"));
+  if (wallet) renderAccount(); else renderList();
+  wm.classList.add("open");
+}
+wm.addEventListener("click", e => { if (e.target === wm || e.target.closest("[data-close]")) wm.classList.remove("open"); });
+$("#wmBack").onclick = () => renderList();
+// After a reload, reuse the wallet the user picked last time (if it is still installed).
+setTimeout(() => { const r = store.get("walletRdns", null); if (r) { const d = [...found.values()].find(x => x.info.rdns === r); if (d) activeProvider = d.provider; } }, 600);
 document.addEventListener("click", e => { if (e.target.closest("[data-connect]")) { e.preventDefault(); openConnect(); } });
 addEventListener("keydown", e => { if (e.key === "Escape") $$(".modal-bg.open").forEach(m => m.classList.remove("open")); });
 setWallet(wallet);
@@ -455,6 +576,6 @@ document.addEventListener("click", e => {
 
 /* ---------- ekspor ---------- */
 window.V = { CONFIG, GPUS, MODELS, DISCOUNT, $, $$, svg, money, fmt, icoFor, rnd, hex, short, store, toast, codeBlock, chart, reveal,
-  get wallet() { return wallet; }, onWallet, openConnect, get balance() { return balance; }, setBalance, spend,
+  get wallet() { return wallet; }, provider: () => getProvider(), ensureChain, onWallet, openConnect, get balance() { return balance; }, setBalance, spend,
   api, ApiError, ready, get live() { return live; }, get config() { return config; }, get me() { return me; }, refreshMe, signIn, signOut, ensureChain, clearWalletSubs };
 })();
