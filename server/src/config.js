@@ -99,6 +99,26 @@ const schema = z.object({
   SERVERLESS_MAX_ENDPOINTS_PER_USER: num(3),
   SERVERLESS_MIN_BALANCE_SECONDS: num(60), // balance must cover this many seconds to submit a job
 
+  // $TSRA (token on CHAIN_ID at TOKEN_ADDRESS). Paying with it needs a price source: a DEX pool read onchain.
+  // On Elysium $TSRA trades in a Uniswap v4 pool (native HYPE / TSRA). Uniswap Elysium addresses:
+  // https://github.com/Uniswap/sdks/blob/main/sdks/sdk-core/src/addresses.ts (ELYSIUM_ADDRESSES).
+  TOKEN_DECIMALS: num(18),
+  TSRA_PRICE_KIND: z.enum(["univ4", "univ3", "univ2"]).default("univ4"),
+  TSRA_PRICE_POOL: str(""), // univ4: the pool id (bytes32); univ3/univ2: the pool contract address. Empty = token payments off.
+  TSRA_PRICE_QUOTE: z.enum(["hype", "usdc"]).default("hype"), // what the other side of the pool is (hype is priced with Hyperliquid)
+  TSRA_V4_STATE_VIEW: addr.default("0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE"), // Uniswap v4 StateView on Elysium
+  TSRA_PRICE_HAIRCUT: num(0.05), // credited price = min(spot, TWAP) x (1 - haircut)
+  TSRA_TWAP_MINUTES: num(30),
+  TSRA_TWAP_MIN_SAMPLES: num(15), // the price job samples once a minute; fewer samples in the window = refuse
+  TSRA_MIN_POOL_USD: num(5000), // refuse when the pool's in-range liquidity is worth less than this
+  TSRA_START_BLOCK: num(15443731), // first block to scan for burns (the token's creation block on Elysium)
+  BURN_ADDRESS: addr.default("0x000000000000000000000000000000000000dEaD"),
+  // Holder perks: JSON list of tiers by $TSRA held, e.g. [{"min":"100000","discountPct":10},{"min":"1000000","discountPct":20,"freeImagesPerDay":20}].
+  // Empty = perks off. Thresholds are a business decision for the operator.
+  PERK_TIERS: str(""),
+  PERK_MAX_DISCOUNT_PCT: num(25),
+  PERK_BALANCE_CACHE_SEC: num(600),
+
   RECEIPTS_CONTRACT: addr, // phase 2: onchain registry for hourly roots
   RATE_LIMIT_PER_MIN: num(120),
   JOBS_ENABLED: bool.default(true),
@@ -129,5 +149,28 @@ export function loadConfig(env = process.env) {
   c.x402Enabled = Boolean(c.X402_FACILITATOR_URL && c.X402_PAY_TO && c.X402_ASSET);
   c.depositsEnabled = Boolean(c.CHAIN_RPC_URL && c.USDC_ADDRESS && c.TREASURY_ADDRESS);
   c.hypeDepositsEnabled = Boolean(c.HYPE_DEPOSITS_ENABLED && c.CHAIN_RPC_URL && c.TREASURY_ADDRESS);
+  c.tsraPriceConfigured = Boolean(c.tokenLaunched && c.TSRA_PRICE_POOL);
+  c.tsraDepositsEnabled = Boolean(c.tsraPriceConfigured && c.CHAIN_RPC_URL && c.TREASURY_ADDRESS);
+  c.perkTiers = parsePerkTiers(c.PERK_TIERS, c.PERK_MAX_DISCOUNT_PCT);
   return c;
+}
+
+/** Parse PERK_TIERS. Each tier: { min: whole tokens (string|number), discountPct?, freeImagesPerDay?, name? }. Sorted by min. */
+export function parsePerkTiers(raw, maxPct = 25) {
+  if (!raw || !String(raw).trim()) return [];
+  let list;
+  try {
+    list = JSON.parse(raw);
+  } catch {
+    throw new Error("Invalid configuration: PERK_TIERS must be JSON, e.g. [{\"min\":\"100000\",\"discountPct\":10}]");
+  }
+  if (!Array.isArray(list)) throw new Error("Invalid configuration: PERK_TIERS must be a JSON array");
+  return list
+    .map((t, i) => {
+      const min = String(t.min ?? "").trim();
+      if (!/^\d+(\.\d+)?$/.test(min)) throw new Error(`Invalid configuration: PERK_TIERS[${i}].min must be a number of tokens`);
+      const pct = Math.max(0, Math.min(Number(t.discountPct || 0), maxPct));
+      return { name: t.name || `Tier ${i + 1}`, min, discountPct: pct, freeImagesPerDay: Math.max(0, Math.floor(Number(t.freeImagesPerDay || 0))) };
+    })
+    .sort((a, b) => Number(a.min) - Number(b.min));
 }
